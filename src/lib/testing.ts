@@ -109,6 +109,12 @@ export function testOut(s: ProgressState, idx: CourseIndexes, course: Course, le
   return { ...s, lessons, placement: { date: today, level } };
 }
 
+/**
+ * Share of a level's lessons a learner needs, once they have started a later level, to keep
+ * that level. Lessons get appended to earlier levels over time; see `currentLevel`.
+ */
+const MOVED_PAST_SHARE = 0.5;
+
 /** The learner's current level: the highest level whose lessons are all done (or tested out). */
 export function currentLevel(s: ProgressState, course: Course): number {
   let reached = 0;
@@ -117,8 +123,10 @@ export function currentLevel(s: ProgressState, course: Course): number {
     if (!ls.length) break;
     const done = ls.filter((l) => s.lessons[l.id]).length;
     // Lessons added to a level later must not send a learner who has moved past it back down.
+    // Half, not more: one release added 9 lessons each to levels 1 and 2, so a learner who had
+    // finished every old lesson there now has only 61% (level 1) or 68% (level 2) of them done.
     const later = course.units.filter((u) => u.level > lvl.id).some((u) => u.lessons.some((l) => s.lessons[l.id]));
-    if (done === ls.length || (later && done / ls.length >= 0.8)) reached = lvl.id;
+    if (done === ls.length || (later && done / ls.length >= MOVED_PAST_SHARE)) reached = lvl.id;
     else break;
   }
   return Math.max(reached, s.placement?.level ?? 0);

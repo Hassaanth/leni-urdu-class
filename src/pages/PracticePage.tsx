@@ -2,8 +2,10 @@ import { useMemo, useState } from 'react';
 import { CardLink, PageHead } from '../components/common';
 import { SessionRunner, type SessionSummary } from '../components/SessionRunner';
 import { useName, useToday } from '../hooks';
-import { buildMatchExercises, buildOrderExercises, buildReviewExercises, rng, shuffle } from '../lib/exercises';
+import { dateKey } from '../lib/dates';
+import { buildMatchExercises, buildOrderExercises, buildReviewExercises, buildUnitReview, rng, shuffle } from '../lib/exercises';
 import { dueQueue, recentMistakes, weakest } from '../lib/srs';
+import type { Phrase, Unit } from '../types';
 import { href, navigate } from '../router';
 import { useCourse } from '../state/course';
 import { store, useProgress, useSettings } from '../state/store';
@@ -78,20 +80,44 @@ export function PracticePage() {
   );
 }
 
+/** '#/practice/unit-<unitId>': the unit a review session is for (undefined for other modes or an unknown unit). */
+export function unitForMode(mode: string, units: Unit[]): Unit | undefined {
+  return mode.startsWith('unit-') ? units.find((u) => u.id === mode.slice('unit-'.length)) : undefined;
+}
+
 export function PracticeSessionPage({ mode }: { mode: string }) {
-  const { idx } = useCourse();
+  const { course, idx } = useCourse();
   const settings = useSettings();
   const name = useName();
   const pool = usePracticePool();
   const [seed, setSeed] = useState(() => Date.now());
   const [summary, setSummary] = useState<SessionSummary | null>(null);
   const [xpStart, setXpStart] = useState(() => store.getState().xp);
-  const meta = MODES[mode];
+  const unitMode = mode.startsWith('unit-');
+  const unit = unitForMode(mode, course.units);
+  const meta = unit ? { title: `Review: ${unit.title}`, icon: '🔁', sub: '' } : MODES[mode];
+  // A unit review goes back to the course; the other modes to the practice menu.
+  const backTo = unitMode ? '/learn' : '/practice';
 
   const exercises = useMemo(() => {
     const rand = rng(seed);
     const phrases = pool.ids.map((id) => idx.phraseById.get(id)!).filter(Boolean);
     const opts = { gender: settings.learnerGender, name, seed };
+    if (unitMode) {
+      if (!unit) return [];
+      const st = store.getState();
+      const lessonIds = unit.lessons.filter((l) => st.lessons[l.id]).map((l) => l.id);
+      // Asked first: this unit's words that are due, then the ones missed lately.
+      const words = new Set(unit.lessons.filter((l) => lessonIds.includes(l.id)).flatMap((l) => l.phrases.map((p) => p.id)));
+      const cards = Object.values(st.cards).filter((c) => words.has(c.id));
+      const due = dueQueue(cards, dateKey()).map((c) => c.id);
+      const missed = cards
+        .filter((c) => c.recent.includes('x'))
+        .sort((a, b) => recentMistakes(b) - recentMistakes(a))
+        .map((c) => c.id);
+      const warmup = [...new Set([...due, ...missed])].map((id) => idx.phraseById.get(id)).filter((p): p is Phrase => !!p);
+      return buildUnitReview(unit, { ...opts, lessonIds, warmup });
+    }
     switch (mode) {
       case 'match':
         return buildMatchExercises(shuffle(phrases.slice(0, 24), rand).slice(0, 12), opts);
@@ -117,8 +143,8 @@ export function PracticeSessionPage({ mode }: { mode: string }) {
   if (!meta) {
     return (
       <>
-        <PageHead title="Practice" backTo="/practice" />
-        <p>Unknown practice mode.</p>
+        <PageHead title="Practice" backTo={backTo} />
+        <p>{unitMode ? "This unit isn't in the course (it may have been removed)." : 'Unknown practice mode.'}</p>
       </>
     );
   }
@@ -151,8 +177,8 @@ export function PracticeSessionPage({ mode }: { mode: string }) {
             : 'Everything recalled — those phrases will come back after a longer gap.'}
         </p>
         <div className="row" style={{ marginTop: 16 }}>
-          <a className="btn" href={href('/practice')}>
-            Practice menu
+          <a className="btn" href={href(backTo)}>
+            {unitMode ? 'Back to course' : 'Practice menu'}
           </a>
           <button
             className="btn primary grow"
@@ -171,7 +197,7 @@ export function PracticeSessionPage({ mode }: { mode: string }) {
   if (exercises.length === 0) {
     return (
       <>
-        <PageHead title={meta.title} backTo="/practice" />
+        <PageHead title={meta.title} backTo={backTo} />
         <p>There aren't enough suitable phrases for this mode yet. Complete a lesson or two first.</p>
         <a className="btn primary" href={href('/learn')}>
           Go to lessons
@@ -179,5 +205,16 @@ export function PracticeSessionPage({ mode }: { mode: string }) {
       </>
     );
   }
-  return <SessionRunner key={seed} title={meta.title} exercises={exercises} review lessonKind="review" onExit={() => navigate('/practice')} onFinish={setSummary} />;
+  return (
+    <SessionRunner
+      key={seed}
+      title={meta.title}
+      exercises={exercises}
+      review
+      lessonKind="review"
+      host={unit?.host}
+      onExit={() => navigate(backTo)}
+      onFinish={setSummary}
+    />
+  );
 }

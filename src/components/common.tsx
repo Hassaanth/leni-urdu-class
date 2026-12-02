@@ -5,6 +5,44 @@ import { audio, type Playable } from '../services/audio';
 import { store, useSettings, useToasts } from '../state/store';
 import { IconBack, IconChevron, IconPlay, IconSlow, IconX } from './Icons';
 
+/**
+ * May a sound start now? Inside a tap always; outside one only once audio has been unlocked by an
+ * earlier tap (iPhone). Browsers that can't tell whether a tap is in progress count as in one.
+ */
+export function canPlaySound(): boolean {
+  if (audio.unlocked) return true;
+  try {
+    const ua = typeof navigator !== 'undefined' ? (navigator as unknown as { userActivation?: { isActive?: boolean } }).userActivation : undefined;
+    return typeof ua?.isActive === 'boolean' ? ua.isActive : true;
+  } catch {
+    return true;
+  }
+}
+
+/** The learner's "reduce motion" choice: the app setting, or the system setting. */
+export function useReducedMotion(): boolean {
+  const motion = useSettings().motion;
+  const [system, setSystem] = useState(() => {
+    try {
+      return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    try {
+      const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+      if (!mq) return;
+      const on = () => setSystem(mq.matches);
+      mq.addEventListener?.('change', on);
+      return () => mq.removeEventListener?.('change', on);
+    } catch {
+      return undefined;
+    }
+  }, []);
+  return motion === 'reduce' || system;
+}
+
 /** English / Roman Urdu / Urdu script, each with correct language and direction. Respects display settings. */
 export function PhraseText({
   en,
@@ -246,10 +284,10 @@ export function CardLink({ to, icon, title, sub, accent, right }: { to: string; 
   );
 }
 
-export function ProgressBar({ value, label }: { value: number; label: string }) {
+export function ProgressBar({ value, label, className }: { value: number; label: string; className?: string }) {
   const pct = Math.round(Math.max(0, Math.min(1, value)) * 100);
   return (
-    <div className="progress" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+    <div className={className ? `progress ${className}` : 'progress'} role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
       <span style={{ width: `${pct}%` }} />
     </div>
   );

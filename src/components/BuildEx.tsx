@@ -35,7 +35,7 @@ export function PatternCard({ ex, api }: { ex: Of<'pattern'>; api: ExApi }) {
   useEffect(() => api.setCheck(null), []); // eslint-disable-line
   const p = ex.pattern;
   return (
-    <div>
+    <div data-kind="pattern">
       <div className="ex-kicker">Sentence pattern</div>
       <h2 className="ex-title">{p.title}</h2>
       <div className="pattern-card">
@@ -106,7 +106,7 @@ export function SayEx({ ex, api }: { ex: Of<'say'>; api: ExApi }) {
   };
 
   return (
-    <div>
+    <div data-kind="say">
       <div className="ex-kicker">Say it in Urdu</div>
       <h2 className="ex-title">
         How would you say: <span className="say-prompt">"{fillSlots(p.en, name)}"</span>

@@ -467,7 +467,7 @@ p {
   width: 100%;
 }
 .btn.small {
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 12px;
   font-size: 0.9rem;
   border-radius: 11px;
@@ -1649,5 +1649,425 @@ strong,
   .update-banner {
     bottom: 24px;
     left: calc(232px + (100% - 232px) / 2);
+  }
+}
+
+/* ===================== Session shell (sx-), results (rs-) and learn path (lp-) ===================== */
+/* Colours come from the tokens above, so light and dark both work. Every animation sits inside
+   prefers-reduced-motion: no-preference (and the app's own "reduce motion" switch stops them too). */
+
+/* Progress bar: only moves forward; gold from five right in a row. */
+.progress.sx-bar {
+  height: 14px;
+}
+.progress.sx-bar.hot {
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.progress.sx-bar.hot > span {
+  background: var(--accent);
+}
+.sx-streak {
+  font-weight: 900;
+  font-size: 0.85rem;
+  color: var(--primary-strong);
+  white-space: nowrap;
+}
+.sx-streak.hot {
+  color: var(--accent);
+}
+
+/* Small pills above an exercise: "One you missed", "Harder one". */
+.sx-pill {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 6px 8px 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.sx-pill.missed {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+}
+.sx-pill.stretch {
+  background: var(--primary-soft);
+  border: 1px solid var(--primary);
+}
+
+/* Feedback sheet: the footer turns into a panel that slides up, above the bottom safe area. It is
+   part of the layout (not laid over it), so it never covers the Check button or the exercise. */
+.session-foot.sx-sheet {
+  border-top: 0;
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -6px 24px rgb(0 0 0 / 12%);
+  padding: 14px 16px calc(14px + var(--safe-b));
+  max-height: 72%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.sx-sheet-in {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sx-sheet-in > .btn:last-child {
+  position: sticky;
+  bottom: 0;
+}
+.session-foot .btn {
+  touch-action: manipulation;
+}
+.sx-sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sx-sheet-head .feedback-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 1.2rem;
+}
+.sx-sheet-icon {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--surface);
+}
+.sx-sheet.correct .sx-sheet-icon {
+  background: var(--success);
+}
+.sx-sheet.wrong .sx-sheet-icon {
+  background: var(--danger);
+}
+.sx-xp {
+  font-weight: 900;
+  font-size: 0.95rem;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.sx-reveal {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.sx-reveal-pic {
+  flex: none;
+  font-size: 2.6rem;
+  line-height: 1.1;
+}
+.sx-reveal-main {
+  flex: 1;
+  min-width: 0;
+}
+.sx-reveal-main .roman {
+  font-size: 1.25rem;
+}
+.sx-reveal-main .urdu {
+  line-height: 1.9;
+}
+.sx-reveal .model-row {
+  margin-top: 6px;
+}
+.sx-meaning {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.sx-answer,
+.sx-explain {
+  overflow-wrap: anywhere;
+}
+
+/* Results screen */
+.rs-hero {
+  padding-top: 12px;
+}
+.rs-avatars {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+.rs-avatar {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 2.6rem;
+  line-height: 1;
+  background: var(--accent-soft);
+  border: 3px solid var(--surface);
+  box-shadow: var(--shadow);
+}
+.rs-avatar.host {
+  margin-left: -14px;
+  background: var(--primary-soft);
+}
+.rs-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 4px 0 6px;
+}
+@media (min-width: 560px) {
+  .rs-tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.rs-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 8px;
+  border-radius: 16px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  text-align: center;
+}
+.rs-tile b {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.rs-tile.xp {
+  border-color: var(--accent);
+}
+.rs-tile.acc {
+  border-color: var(--primary);
+}
+.rs-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.rs-word {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--primary-strong);
+}
+.rs-review-btn {
+  margin-top: 12px;
+}
+.rs-score {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
+}
+.rs-score-tile {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 700;
+  text-align: left;
+  touch-action: manipulation;
+}
+.rs-score-tile.ok {
+  border-color: var(--success);
+  background: var(--success-soft);
+}
+.rs-score-tile.missed {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.rs-score-tile[aria-pressed='true'] {
+  outline: 3px solid var(--primary);
+  outline-offset: 1px;
+}
+.rs-mark {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.85rem;
+  color: var(--surface);
+}
+.rs-score-tile.ok .rs-mark {
+  background: var(--success);
+}
+.rs-score-tile.missed .rs-mark {
+  background: var(--accent);
+}
+.rs-score-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rs-score-detail {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--surface-2);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.rs-week {
+  margin: 14px 0 4px;
+  padding: 14px 12px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.rs-days {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+}
+.rs-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.rs-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  border: 2px solid var(--border);
+  color: var(--surface);
+  font-weight: 900;
+  font-size: 0.9rem;
+}
+.rs-day.on .rs-dot {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.rs-day.today .rs-dot {
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.rs-day.tomorrow .rs-dot {
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--muted);
+}
+.rs-dow {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--muted);
+}
+.rs-day.today .rs-dow {
+  color: var(--text);
+}
+.rs-week-line {
+  margin: 0;
+  text-align: center;
+}
+
+/* Learn path */
+.lp-emoji {
+  display: block;
+  font-size: 1.05rem;
+  letter-spacing: 2px;
+  line-height: 1.4;
+}
+.lp-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  margin-top: 4px;
+  font-weight: 700;
+}
+.lp-review-dot {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  font-size: 1rem;
+}
+.welcome-card .lp-first {
+  font-weight: 700;
+  font-size: 0.98rem;
+}
+
+@keyframes sx-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes sx-pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes rs-rise {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .session-foot.sx-sheet {
+    animation: sx-up 0.2s ease-out;
+  }
+  .sx-xp {
+    animation: sx-pop 0.45s ease-out both;
+  }
+  .sx-streak {
+    animation: sx-pop 0.35s ease-out;
+  }
+  .sx-pill {
+    animation: rs-rise 0.2s ease-out;
+  }
+  .rs-avatar {
+    animation: sx-pop 0.5s ease-out both;
+  }
+  .rs-avatar.host {
+    animation-delay: 0.12s;
+  }
+  .rs-tile {
+    animation: rs-rise 0.3s ease-out both;
+  }
+  .rs-tile:nth-child(2) {
+    animation-delay: 0.06s;
+  }
+  .rs-tile:nth-child(3) {
+    animation-delay: 0.12s;
+  }
+  .rs-tile:nth-child(4) {
+    animation-delay: 0.18s;
   }
 }

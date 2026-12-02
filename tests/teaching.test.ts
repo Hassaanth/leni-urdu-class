@@ -6,11 +6,18 @@ import { join } from 'node:path';
 import { buildIndexes, loadCourse } from '../src/content/loader';
 import {
   buildPatternLesson,
+  buildUnitReview,
   buildWordLesson,
+  checkedPhrases,
   exerciseAudio,
+  exerciseTarget,
+  FIRST_LESSON_CAP,
   forGender,
+  GRADED,
   isGraded,
+  isStretch,
   reteach,
+  skillOf,
   WORD_LESSON_CAP,
   type Exercise,
 } from '../src/lib/exercises';
@@ -18,7 +25,7 @@ import { autoPace, completeLesson, DEFAULT_SETTINGS, initialState, lessonPace, m
 import { clearSession, emptyStats, loadSession, packStats, peekSession, saveSession, unpackStats } from '../src/lib/resume';
 import { ENCOURAGE, FINALE, isStreakMilestone, lessonClosing, lessonOpening, LINES, mistakeLine, praise, teacherLine, type TeacherCtx } from '../src/lib/teacher';
 import { currentLevel } from '../src/lib/testing';
-import { normalizeUrdu } from '../src/lib/text';
+import { normalizeUrdu, romanWords } from '../src/lib/text';
 import { conversationUnlocked, dailyChallengeTheme, levelUnlocked, unitTestOffered, unlockHint } from '../src/lib/unlock';
 import { createStore, memoryAdapter, STORAGE_KEY } from '../src/state/store';
 import type { Lesson, Phrase } from '../src/types';
@@ -30,107 +37,359 @@ const idx = buildIndexes(course);
 const wordLessons = idx.lessons.filter((l) => l.kind === 'words');
 
 /** The phrases an exercise checks (graded exercises only). */
-const checks = (e: Exercise): string[] => {
-  if (!isGraded(e)) return [];
-  const ids = 'phraseIds' in e ? [...e.phraseIds] : [];
-  if ((e.kind === 'listen' || e.kind === 'say' || e.kind === 'translate') && !ids.includes(e.phrase.id)) ids.push(e.phrase.id);
-  return ids;
-};
+const checks = (e: Exercise): string[] => checkedPhrases(e);
 
-function wordLesson(i: number, extra: Partial<Parameters<typeof buildWordLesson>[1]> = {}) {
-  const l = wordLessons[i];
+type Opts = Partial<Parameters<typeof buildWordLesson>[1]>;
+
+/** Earlier words, a callback (the previous lesson's second word) and a review list, as the lesson page passes them. */
+function setupOf(i: number) {
   const earlier = wordLessons.slice(0, i).flatMap((x) => x.phrases);
-  return buildWordLesson(l, { gender: 'masculine', name: 'Ali', seed: 11, earlier, review: earlier.slice(-3), allowTyping: i >= 3, ...extra });
+  const callback = i > 0 ? wordLessons[i - 1].phrases[1] : undefined;
+  return { earlier, callback, review: earlier.slice(-3).filter((p) => p !== callback) };
 }
 
-describe('word lessons: taught like a class', () => {
-  it('opens with the first new word, then checks it with pictures within two steps', () => {
+function wordLesson(i: number, extra: Opts = {}) {
+  const l = wordLessons[i];
+  const { earlier, review } = setupOf(i);
+  return buildWordLesson(l, { gender: 'masculine', name: 'Ali', seed: 11, earlier, review, allowTyping: i >= 3, ...extra });
+}
+
+/** The full set-up of a lesson after the first: callback and review included. */
+const withCallback = (i: number, extra: Opts = {}) => wordLesson(i, { callback: setupOf(i).callback, ...extra });
+
+const kindOf = (e: Exercise) => (e.kind === 'mcq' && e.isNew ? 'mcq(isNew)' : e.kind);
+/** A word spelt the same as its English (a loanword such as bus or charger). */
+const sameAsEnglish = (p: Phrase) => {
+  const k = (s: string) => s.toLowerCase().replace(/\{name\}/g, 'ali').replace(/[^a-z0-9]/g, '');
+  return k(p.roman) === k(p.en);
+};
+const SEEDS = [11, 12, 42];
+
+describe('word lessons: one rhythm, short steps', () => {
+  it(`steady pace with a callback and a review list: 13-${WORD_LESSON_CAP} steps, never more`, () => {
     wordLessons.forEach((l, i) => {
-      const ex = wordLesson(i);
-      expect(ex[0].kind, l.id).toBe('intro');
-      for (const w of l.phrases) {
-        const at = ex.findIndex((e) => e.kind === 'intro' && e.phrase.id === w.id);
-        expect(at, `${l.id}:${w.id} intro`).toBeGreaterThanOrEqual(0);
-        const picture = ex.findIndex((e, k) => k > at && e.kind === 'mcq' && e.id.includes(':picture:') && e.phraseIds[0] === w.id);
-        expect(picture - at, `${l.id}:${w.id} picture check`).toBeGreaterThan(0);
-        expect(picture - at, `${l.id}:${w.id} picture check`).toBeLessThanOrEqual(2);
+      for (const seed of SEEDS) {
+        const n = withCallback(i, { seed }).length;
+        expect(n, `${l.id} seed ${seed}`).toBeGreaterThanOrEqual(13);
+        expect(n, `${l.id} seed ${seed}`).toBeLessThanOrEqual(WORD_LESSON_CAP);
+      }
+    });
+    expect(WORD_LESSON_CAP).toBe(16);
+  });
+
+  it('the first word is introduced by Leni, then picked from pictures', () => {
+    wordLessons.forEach((l, i) => {
+      const plain = wordLesson(i);
+      expect(plain[0].kind, l.id).toBe('intro');
+      expect(plain[0].kind === 'intro' && plain[0].phrase.id, l.id).toBe(l.phrases[0].id);
+      expect(plain[1].kind === 'mcq' && plain[1].id.includes(':picture:') && plain[1].phraseIds[0], l.id).toBe(l.phrases[0].id);
+      if (i === 0) return;
+      // With a callback, the callback (by ear) comes first, then the same opening.
+      const cb = withCallback(i);
+      expect(cb[0].kind === 'listen' && cb[0].id.includes(':warm:'), l.id).toBe(true);
+      expect(cb[1].kind, l.id).toBe('intro');
+      expect(cb[2].kind === 'mcq' && cb[2].id.includes(':picture:'), l.id).toBe(true);
+    });
+  });
+
+  it('every later word is first met as a "New word" picture question, never a passive card', () => {
+    wordLessons.forEach((l, i) => {
+      const ex = withCallback(i);
+      l.phrases.slice(1).forEach((w) => {
+        const first = ex.find((e) => checks(e).includes(w.id));
+        expect(first && first.kind === 'mcq' && first.isNew && first.id.includes(':discover:'), `${l.id}:${w.id}`).toBe(true);
+        expect(ex.some((e) => e.kind === 'intro' && e.phrase.id === w.id), `${l.id}:${w.id} no intro`).toBe(false);
+      });
+    });
+  });
+
+  it('a new-word question only shows words the learner has already met, with picture cards', () => {
+    wordLessons.forEach((l, i) => {
+      const { earlier } = setupOf(i);
+      for (const seed of SEEDS) {
+        const ex = withCallback(i, { seed });
+        ex.forEach((e, k) => {
+          if (e.kind !== 'mcq' || !e.isNew) return;
+          expect(e.id, l.id).toContain(':discover:');
+          const metHere = new Set(ex.slice(0, k).flatMap((x) => (x.kind === 'intro' ? [x.phrase.id] : x.kind === 'mcq' && x.isNew ? x.phraseIds : [])));
+          const met = [...earlier, ...l.phrases.filter((p) => metHere.has(p.id))];
+          expect(e.options.length, e.id).toBeGreaterThanOrEqual(2);
+          expect(e.options.length, e.id).toBeLessThanOrEqual(4);
+          e.options.forEach((o, j) => {
+            expect(o.emoji && o.en && o.roman && o.label === o.en, `${e.id} card ${j}`).toBeTruthy();
+            if (j === e.answer) return;
+            expect(
+              met.some((p) => p.en === o.en && p.roman === o.roman),
+              `${e.id}: "${o.roman}" has not been met yet`,
+            ).toBe(true);
+          });
+          expect(e.prompt, e.id).toBe(`Which one is ${e.phrase!.roman}?`);
+          expect(e.promptPhrase?.id, e.id).toBe(e.phrase?.id);
+        });
       }
     });
   });
 
-  it('checks every new word at least three times and ends with the learner saying the words', () => {
+  it('hear-and-pick questions are picture cards of words already met', () => {
     wordLessons.forEach((l, i) => {
-      for (const variant of [{}, { pace: 'fast' as const }, { pace: 'relaxed' as const }]) {
-        const ex = wordLesson(i, variant);
-        for (const w of l.phrases) {
-          const times = ex.filter((e) => checks(e).includes(w.id)).length;
-          expect(times, `${l.id}:${w.id} graded checks`).toBeGreaterThanOrEqual(3);
+      const { earlier } = setupOf(i);
+      const ex = withCallback(i);
+      ex.forEach((e, k) => {
+        if (e.kind !== 'listen' || !e.id.includes(':hear:')) return;
+        expect(e.optionEmoji?.length, e.id).toBe(e.options.length);
+        const metHere = new Set(ex.slice(0, k).flatMap((x) => (x.kind === 'intro' ? [x.phrase.id] : x.kind === 'mcq' && x.isNew ? x.phraseIds : [])));
+        const met = [...earlier, ...l.phrases.filter((p) => metHere.has(p.id))];
+        e.options.forEach((en, j) => expect(met.some((p) => p.en === en && p.roman === e.optionRoman?.[j]), `${e.id}: ${en}`).toBe(true));
+      });
+    });
+  });
+
+  it('one tap-the-pairs, two says at the end, and never repeat, typing, fill or flashcards', () => {
+    wordLessons.forEach((l, i) => {
+      for (const pace of ['steady', 'relaxed', 'fast'] as const) {
+        const ex = withCallback(i, { pace, allowTyping: true });
+        expect(ex.filter((e) => e.kind === 'match'), `${l.id} ${pace}`).toHaveLength(1);
+        expect(ex.slice(-2).every((e) => e.kind === 'say'), `${l.id} ${pace}`).toBe(true);
+        expect(ex.filter((e) => e.kind === 'say'), `${l.id} ${pace}`).toHaveLength(2);
+        const said = ex.slice(-2).map((e) => (e.kind === 'say' ? e.phrase.id : ''));
+        expect(new Set(said).size, l.id).toBe(2);
+        for (const s of said) expect(l.phrases.map((p) => p.id), l.id).toContain(s);
+        expect(ex.filter((e) => ['repeat', 'translate', 'fill', 'flashcard'].includes(e.kind)), `${l.id} ${pace}`).toHaveLength(0);
+      }
+    });
+  });
+
+  it('every new word is the target of at least three graded steps, at every pace', () => {
+    wordLessons.forEach((l, i) => {
+      for (const pace of ['steady', 'relaxed', 'fast'] as const) {
+        for (const seed of SEEDS) {
+          const ex = withCallback(i, { pace, seed });
+          for (const w of l.phrases) expect(ex.filter((e) => checks(e).includes(w.id)).length, `${l.id}:${w.id} ${pace} ${seed}`).toBeGreaterThanOrEqual(3);
         }
-        const finals = Math.min(l.phrases.length, 4);
-        const tail = ex.slice(-finals);
-        expect(
-          tail.every((e) => e.kind === 'say'),
-          `${l.id} ends with ${finals} says`,
-        ).toBe(true);
-        expect(new Set(tail.map((e) => (e.kind === 'say' ? e.phrase.id : ''))).size, l.id).toBe(finals);
       }
     });
   });
 
-  it(`never runs longer than ${WORD_LESSON_CAP} steps, whatever the options`, () => {
+  it('old words come back in every lesson after the first, even when a tight cap trims it', () => {
     wordLessons.forEach((l, i) => {
-      const callback = i > 0 ? wordLessons[i - 1].phrases[0] : undefined;
-      for (const variant of [{}, { callback }, { pace: 'fast' as const, allowTyping: true }, { pace: 'relaxed' as const, callback }]) {
-        expect(wordLesson(i, variant).length, `${l.id} ${JSON.stringify(Object.keys(variant))}`).toBeLessThanOrEqual(WORD_LESSON_CAP);
+      if (i === 0) return;
+      const own = new Set(l.phrases.map((p) => p.id));
+      for (const extra of [{}, { cap: 13 }, { cap: 14 }, { pace: 'relaxed' as const }, { pace: 'fast' as const }]) {
+        const ex = withCallback(i, extra);
+        expect(ex.some((e) => checks(e).some((id) => !own.has(id))), `${l.id} ${JSON.stringify(extra)}`).toBe(true);
+        if ('cap' in extra) expect(ex.length, l.id).toBeLessThanOrEqual(extra.cap!);
       }
+      // the review step itself, on an earlier word
+      const review = withCallback(i).find((e) => e.id.includes(':review:'));
+      expect(review && checks(review).some((id) => !own.has(id)), l.id).toBe(true);
     });
   });
 
-  it('the very first lesson is about twenty steps: four words, a match, the exchanges, four says', () => {
-    const ex = wordLesson(0);
-    expect(ex.length).toBeGreaterThanOrEqual(16);
-    expect(ex.length).toBeLessThanOrEqual(WORD_LESSON_CAP);
-    expect(ex.filter((e) => e.kind === 'intro')).toHaveLength(wordLessons[0].phrases.length);
-    expect(ex.filter((e) => e.kind === 'match')).toHaveLength(1);
-    expect(ex.filter((e) => e.kind === 'say')).toHaveLength(Math.min(4, wordLessons[0].phrases.length));
-  });
-
-  it("includes the lesson's authored exchanges (up to two) when it has them", () => {
-    wordLessons.forEach((l, i) => {
-      const authored = (l.exercises ?? []).filter((e) => e.type === 'complete' || e.type === 'order');
-      const ex = wordLesson(i);
-      const included = authored.filter((a) => ex.some((e) => e.id === a.id));
-      expect(included.length, l.id).toBe(Math.min(2, authored.length));
-    });
-    // and a lesson without any still gets a small build step from its multi-word items, or none at all
-    const bare: Lesson = { ...wordLessons[0], exercises: [] };
-    expect(buildWordLesson(bare, { gender: 'masculine', name: '', seed: 3 }).some((e) => e.kind === 'complete')).toBe(false);
-  });
-
-  it('never offers a picture option that shows the same emoji as the answer', () => {
+  it('no question offers two cards with the same picture, meaning or Urdu spelling', () => {
+    const key = (s: string) => s.trim().toLowerCase();
     wordLessons.forEach((_l, i) => {
-      for (const seed of [1, 2, 3]) {
-        for (const e of wordLesson(i, { seed })) {
-          if (e.kind !== 'mcq' || !e.id.includes(':picture:')) continue;
-          const right = e.options[e.answer];
-          e.options.forEach((o, k) => k !== e.answer && expect(o.emoji && o.emoji === right.emoji, `${e.id} option ${o.label}`).toBeFalsy());
+      for (const pace of ['steady', 'relaxed', 'fast'] as const) {
+        for (const seed of SEEDS) {
+          for (const e of withCallback(i, { pace, seed })) {
+            if (e.kind === 'mcq') {
+              const emo = e.options.map((o) => o.emoji).filter(Boolean);
+              const en = e.options.map((o) => o.en).filter((x): x is string => !!x).map(key);
+              const ur = e.options.map((o) => o.urdu).filter((x): x is string => !!x).map(normalizeUrdu);
+              expect(new Set(emo).size, `${e.id} pictures`).toBe(emo.length);
+              expect(new Set(en).size, `${e.id} meanings`).toBe(en.length);
+              expect(new Set(ur).size, `${e.id} Urdu`).toBe(ur.length);
+            }
+            if (e.kind === 'listen') {
+              expect(new Set(e.options.map(key)).size, `${e.id} meanings`).toBe(e.options.length);
+              if (e.optionEmoji) expect(new Set(e.optionEmoji).size, `${e.id} pictures`).toBe(e.options.length);
+              if (e.optionUrdu) expect(new Set(e.optionUrdu.map(normalizeUrdu)).size, `${e.id} Urdu`).toBe(e.options.length);
+            }
+          }
         }
       }
     });
   });
 
-  it('the callback word from last time opens the lesson, by ear', () => {
+  it('never asks "How do you say ...?" about a word spelt like its English (bus, charger, TV)', () => {
+    const giveaway = (e: Exercise) =>
+      e.kind === 'mcq' && !e.isNew && e.prompt.startsWith('How do you say') && !!e.phrase && sameAsEnglish(e.phrase);
+    let loanLessons = 0;
+    wordLessons.forEach((l, i) => {
+      if (l.phrases.some(sameAsEnglish)) loanLessons++;
+      for (const pace of ['steady', 'relaxed', 'fast'] as const) {
+        for (const seed of SEEDS) for (const e of withCallback(i, { pace, seed })) expect(giveaway(e), `${l.id} ${pace} ${seed}: ${e.id}`).toBe(false);
+      }
+    });
+    expect(loanLessons).toBeGreaterThan(0); // the course has such words, so the check means something
+    for (const u of course.units.filter((x) => x.lessons.some((l) => l.kind === 'words'))) {
+      for (const seed of SEEDS) for (const e of buildUnitReview(u, { gender: 'masculine', name: 'Ali', seed })) expect(giveaway(e), `${u.id} ${seed}: ${e.id}`).toBe(false);
+    }
+  });
+
+  it('bas and bus are never offered side by side', () => {
+    const bas: Phrase = { id: 'v-bas', roman: 'bas', urdu: 'بس', en: 'enough', emoji: '✋', kind: 'word' };
+    const bus: Phrase = { id: 'v-bus', roman: 'bus', urdu: 'بس', en: 'bus', emoji: '🚌', kind: 'word' };
+    const tea: Phrase = { id: 'v-chai', roman: 'chai', urdu: 'چائے', en: 'tea', emoji: '🍵', kind: 'word' };
+    const lesson: Lesson = { id: 'wz', title: '', objective: '', kind: 'words', phrases: [tea, bus, { ...tea, id: 'v-x', roman: 'doodh', urdu: 'دودھ', en: 'milk', emoji: '🥛' }] };
+    for (let seed = 0; seed < 30; seed++) {
+      for (const e of buildWordLesson(lesson, { gender: 'masculine', name: '', seed, earlier: [bas], review: [bas] })) {
+        if (e.kind === 'mcq') expect(e.options.filter((o) => o.urdu === 'بس').length, e.id).toBeLessThanOrEqual(1);
+        if (e.kind === 'listen') expect((e.optionUrdu ?? []).filter((u) => u === 'بس').length, e.id).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  it(`the first-ever lesson (cap ${FIRST_LESSON_CAP}) is eleven steps: learn, work out, hear, pair, use, say`, () => {
+    expect(FIRST_LESSON_CAP).toBe(11);
+    for (const seed of SEEDS) {
+      const ex = buildWordLesson(wordLessons[0], { gender: 'masculine', name: '', seed, cap: FIRST_LESSON_CAP });
+      expect(ex.map(kindOf)).toEqual(['intro', 'mcq', 'mcq(isNew)', 'listen', 'mcq(isNew)', 'listen', 'mcq(isNew)', 'listen', 'match', 'complete', 'say']);
+      const last = wordLessons[0].phrases[wordLessons[0].phrases.length - 1];
+      expect(ex[10].kind === 'say' && ex[10].phrase.id).toBe(last.id);
+    }
+    // any lesson in the short form keeps every word checked at least twice
+    wordLessons.forEach((l, i) => {
+      const ex = wordLesson(i, { cap: FIRST_LESSON_CAP });
+      expect(ex.length, l.id).toBeLessThanOrEqual(FIRST_LESSON_CAP);
+      for (const w of l.phrases) expect(ex.filter((e) => checks(e).includes(w.id)).length, `${l.id}:${w.id}`).toBeGreaterThanOrEqual(2);
+    });
+  });
+
+  it('tap what you hear: the answer is the line, word for word, and every word is a tile', () => {
+    let built = 0;
+    wordLessons.forEach((l, i) => {
+      const ex = withCallback(i);
+      for (const e of ex) {
+        if (e.kind !== 'listenTap') continue;
+        built++;
+        expect(e.id, l.id).toContain(':tap:');
+        expect(e.answer).toEqual(romanWords(e.roman));
+        expect(e.answer.length).toBeGreaterThanOrEqual(2);
+        expect(e.answer.length).toBeLessThanOrEqual(5);
+        const left = [...e.tokens];
+        for (const a of e.answer) {
+          const k = left.indexOf(a);
+          expect(k, `${e.id}: ${a}`).toBeGreaterThanOrEqual(0);
+          left.splice(k, 1);
+        }
+        expect(left.length, e.id).toBeGreaterThanOrEqual(2);
+        expect(left.length, e.id).toBeLessThanOrEqual(3);
+        expect(e.tokenUrdu?.length, e.id).toBe(e.tokens.length);
+        expect(e.en.length, e.id).toBeGreaterThan(0);
+      }
+    });
+    expect(built).toBeGreaterThan(wordLessons.length / 2);
+  });
+
+  it('every word-pair lesson asks "what does this mean?" with English tiles', () => {
+    const wp1 = course.units.find((u) => u.id === 'wp1')!;
+    for (const l of wp1.lessons) {
+      const i = wordLessons.indexOf(l);
+      for (const seed of SEEDS) {
+        const mean = withCallback(i, { seed }).filter((e): e is Extract<Exercise, { kind: 'tapMeaning' }> => e.kind === 'tapMeaning');
+        expect(mean.length, `${l.id} seed ${seed}`).toBe(1);
+        const m = mean[0];
+        expect(m.id).toContain(':mean:');
+        for (const w of m.answers[0]) expect(m.tokens).toContain(w);
+        expect(m.tokens.length - m.answers[0].length).toBeGreaterThanOrEqual(2);
+        expect(m.tokens.length - m.answers[0].length).toBeLessThanOrEqual(4);
+      }
+    }
+  });
+
+  it('relaxed: Leni introduces every word, no working out, no recall tiles; fast: one harder step before the says', () => {
+    wordLessons.forEach((l, i) => {
+      const relaxed = withCallback(i, { pace: 'relaxed' });
+      expect(relaxed.length, l.id).toBeLessThanOrEqual(18);
+      expect(relaxed.filter((e) => e.kind === 'intro').length, l.id).toBe(l.phrases.length);
+      expect(relaxed.some((e) => (e.kind === 'mcq' && e.isNew) || e.id.includes(':assist:') || e.kind === 'listenTap'), l.id).toBe(false);
+
+      const fast = withCallback(i, { pace: 'fast' });
+      expect(fast.length, l.id).toBeLessThanOrEqual(17);
+      const stretch = fast.filter(isStretch);
+      const first = (l.exercises ?? []).find((a) => a.type === 'complete');
+      const reply = first && first.type === 'complete' ? first.options[first.answer].roman : '';
+      const multi = romanWords(reply).length >= 2 || l.phrases.some((p) => romanWords(p.roman).length >= 2);
+      expect(stretch.length, l.id).toBe(multi ? 1 : 0);
+      if (stretch.length) {
+        expect(stretch[0].kind, l.id).toBe('order');
+        expect(fast.indexOf(stretch[0]), l.id).toBe(fast.length - 3);
+      }
+      expect(withCallback(i).some(isStretch), l.id).toBe(false);
+    });
+  });
+
+  it("includes the lesson's first exchange always and the second when there is room", () => {
+    wordLessons.forEach((l, i) => {
+      const authored = (l.exercises ?? []).filter((e) => e.type === 'complete');
+      const ex = withCallback(i);
+      if (authored.length) expect(ex.some((e) => e.id === authored[0].id), l.id).toBe(true);
+      expect(ex.filter((e) => e.kind === 'complete').length, l.id).toBeLessThanOrEqual(2);
+    });
+  });
+
+  it('the callback word from last time opens the lesson, by ear, with picture cards of earlier words', () => {
     const cb = wordLessons[0].phrases[1];
     const ex = wordLesson(1, { callback: cb });
     expect(ex[0].kind).toBe('listen');
     expect(ex[0].kind === 'listen' && ex[0].phrase.id).toBe(cb.id);
+    expect(ex[0].id).toContain(':warm:');
+    expect(ex[0].kind === 'listen' && ex[0].optionEmoji?.length).toBeGreaterThan(1);
   });
 
   it('lists the audio each step needs (for warming the cache)', () => {
-    const ex = wordLesson(0);
-    const items = ex.flatMap((e) => exerciseAudio(e, { gender: 'masculine', name: 'Ali' }));
-    expect(items.length).toBeGreaterThan(0);
-    for (const p of wordLessons[0].phrases) expect(items.some((x) => x.urdu === p.urdu), p.id).toBe(true);
+    for (const i of [0, 1, wordLessons.length - 1]) {
+      const ex = withCallback(i);
+      const items = ex.flatMap((e) => exerciseAudio(e, { gender: 'masculine', name: 'Ali', host: 'bilal' }));
+      expect(items.length).toBeGreaterThan(0);
+      for (const p of wordLessons[i].phrases) expect(items.some((x) => x.urdu === p.urdu), p.id).toBe(true);
+      const tap = ex.find((e) => e.kind === 'listenTap');
+      if (tap && tap.kind === 'listenTap') expect(exerciseAudio(tap, { gender: 'masculine', name: '', host: 'bilal' })[0]).toMatchObject({ urdu: tap.urdu, voice: 'bilal' });
+    }
+  });
+
+  it('exercises stay plain data (a lesson in progress can be saved)', () => {
+    wordLessons.forEach((_l, i) => {
+      const ex = withCallback(i, { pace: 'fast' });
+      expect(JSON.parse(JSON.stringify(ex))).toEqual(ex);
+    });
+  });
+});
+
+describe('unit review', () => {
+  const wordUnits = course.units.filter((u) => u.lessons.some((l) => l.kind === 'words'));
+
+  it('12-14 graded steps for every word unit, only over that unit\'s words', () => {
+    expect(wordUnits.length).toBeGreaterThan(0);
+    for (const u of wordUnits) {
+      const own = new Set(u.lessons.filter((l) => l.kind === 'words').flatMap((l) => l.phrases.map((p) => p.id)));
+      for (const seed of SEEDS) {
+        const ex = buildUnitReview(u, { gender: 'masculine', name: 'Ali', seed });
+        expect(ex.length, `${u.id} ${seed}`).toBeGreaterThanOrEqual(12);
+        expect(ex.length, `${u.id} ${seed}`).toBeLessThanOrEqual(14);
+        expect(ex.every(isGraded), u.id).toBe(true);
+        for (const e of ex) {
+          expect(e.id.startsWith(`ur:${u.id}:`), e.id).toBe(true);
+          for (const id of checks(e)) expect(own.has(id), `${e.id} checks ${id}`).toBe(true);
+        }
+        expect(ex.slice(-2).every((e) => e.kind === 'say'), u.id).toBe(true);
+        expect(ex.filter((e) => e.kind === 'match').length, u.id).toBe(own.size >= 10 ? 2 : 1);
+        expect(new Set(ex.map((e) => e.id)).size, u.id).toBe(ex.length);
+      }
+    }
+  });
+
+  it('asks the warm-up words first and can be limited to some lessons', () => {
+    const u = wordUnits.find((x) => x.lessons.filter((l) => l.kind === 'words').length >= 2)!;
+    const words = u.lessons.flatMap((l) => l.phrases);
+    const warm = words[words.length - 1];
+    const ex = buildUnitReview(u, { gender: 'masculine', name: '', seed: 5, warmup: [warm] });
+    expect(checks(ex[0])).toContain(warm.id);
+    const one = u.lessons.find((l) => l.kind === 'words')!;
+    const only = buildUnitReview(u, { gender: 'masculine', name: '', seed: 5, lessonIds: [one.id] });
+    const ids = new Set(one.phrases.map((p) => p.id));
+    for (const e of only) for (const id of checks(e)) expect(ids.has(id), e.id).toBe(true);
+    expect(buildUnitReview({ ...u, lessons: [{ ...one, phrases: one.phrases.slice(0, 3) }] }, { gender: 'masculine', name: '' })).toEqual([]);
   });
 });
 
@@ -148,12 +407,21 @@ describe('sentence lessons build on words already known', () => {
       const firstBuild = ex.findIndex((e) => e.id.includes(':build:') || (e.kind === 'say' && !e.id.includes(':warm:')));
       expect(pattern).toBeGreaterThanOrEqual(0);
       expect(pattern).toBeLessThan(firstBuild);
+      // the middle "understand" check is English word tiles
+      const mean = ex.filter((e) => e.kind === 'tapMeaning');
+      expect(mean, `seed ${seed}`).toHaveLength(1);
+      expect(mean[0].id).toContain(':mean:');
     }
+    // a gentle pace keeps the listening check instead
+    const relaxed = buildPatternLesson(b1, idx, { gender: 'masculine', name: 'Ali', seed: 1, known: allKnown, pace: 'relaxed' });
+    expect(relaxed.some((e) => e.kind === 'tapMeaning')).toBe(false);
+    expect(relaxed.length).toBeLessThanOrEqual(17);
   });
 });
 
 describe('mistakes are teaching moments', () => {
   const w1 = wordLesson(0);
+  const w2 = withCallback(1);
   const picture = w1.find((e): e is Extract<Exercise, { kind: 'mcq' }> => e.kind === 'mcq' && e.id.includes(':picture:'))!;
 
   it('a missed picture check: Leni re-teaches the word, then asks again the other way round', () => {
@@ -176,6 +444,49 @@ describe('mistakes are teaching moments', () => {
   it('other steps simply come back', () => {
     const say = w1.find((e) => e.kind === 'say')!;
     expect(reteach(say)).toEqual([{ ...say, id: `${say.id}:again` }]);
+  });
+
+  it('a missed new word: Leni teaches it, then it comes back by ear, still as picture cards', () => {
+    const discover = w2.find((e): e is Extract<Exercise, { kind: 'mcq' }> => e.kind === 'mcq' && !!e.isNew)!;
+    const [card, again] = reteach(discover);
+    expect(card).toMatchObject({ kind: 'intro', id: `${discover.id}:reteach` });
+    expect(card.kind === 'intro' && card.phrase.id).toBe(discover.phraseIds[0]);
+    expect(again.kind).toBe('listen');
+    expect(again.id).toBe(`${discover.id}:again`);
+    if (again.kind !== 'listen') return;
+    expect(again.optionEmoji).toEqual(discover.options.map((o) => o.emoji));
+    expect(again.options[again.answer]).toBe(discover.options[discover.answer].en);
+  });
+
+  it('a missed hear-and-pick comes back as "how do you say…?" with the same pictures', () => {
+    const hear = w2.find((e): e is Extract<Exercise, { kind: 'listen' }> => e.kind === 'listen' && e.id.includes(':hear:'))!;
+    const [card, again] = reteach(hear);
+    expect(card).toMatchObject({ kind: 'intro', id: `${hear.id}:reteach` });
+    expect(again.kind).toBe('mcq');
+    if (again.kind !== 'mcq') return;
+    expect(again.id).toBe(`${hear.id}:again`);
+    expect(again.options.map((o) => o.emoji)).toEqual(hear.optionEmoji);
+    expect(again.options[again.answer].roman).toBe(hear.optionRoman![hear.answer]);
+  });
+
+  it('a missed tap-what-you-hear or what-does-this-mean is asked again as itself, with no card', () => {
+    const tap = w2.find((e) => e.kind === 'listenTap')!;
+    expect(reteach(tap)).toEqual([{ ...tap, id: `${tap.id}:again` }]);
+    const p1 = withCallback(wordLessons.findIndex((l) => l.id === 'p1'));
+    const mean = p1.find((e) => e.kind === 'tapMeaning')!;
+    expect(reteach(mean)).toEqual([{ ...mean, id: `${mean.id}:again` }]);
+  });
+
+  it('the new steps are graded, counted as listening or reading, and name their answer', () => {
+    expect(GRADED).toContain('listenTap');
+    expect(GRADED).toContain('tapMeaning');
+    const tap = w2.find((e) => e.kind === 'listenTap')!;
+    const mean = withCallback(wordLessons.findIndex((l) => l.id === 'p1')).find((e) => e.kind === 'tapMeaning')!;
+    expect(skillOf(tap)).toBe('listening');
+    expect(skillOf(mean)).toBe('reading');
+    expect(isGraded(tap) && isGraded(mean)).toBe(true);
+    if (tap.kind === 'listenTap') expect(exerciseTarget(tap, 'masculine', '')).toEqual({ roman: tap.roman, en: tap.en });
+    if (mean.kind === 'tapMeaning') expect(exerciseTarget(mean, 'masculine', '')).toEqual({ roman: mean.roman, en: mean.en });
   });
 
   it("Leni names what the chosen answer actually means", () => {
@@ -229,7 +540,8 @@ describe("Leni's lines", () => {
     for (const id of ['w18', 'w19']) {
       const i = wordLessons.findIndex((l) => l.id === id);
       expect(i, id).toBeGreaterThanOrEqual(0);
-      const intros = wordLesson(i).filter((e) => e.kind === 'intro');
+      // Relaxed pace: Leni introduces every word, so every word's fallback line is checked.
+      const intros = wordLesson(i, { pace: 'relaxed' }).filter((e) => e.kind === 'intro');
       expect(intros.length, id).toBeGreaterThan(0);
       for (const e of intros)
         for (let seed = 0; seed <= 20; seed++) {
@@ -237,6 +549,31 @@ describe("Leni's lines", () => {
           const t = teacherLine(e, { ...ctx, lessonKind: 'words', seed, word: e.kind === 'intro' ? e.phrase.roman : '' });
           expect(t, `${e.id} seed ${seed}`).not.toContain('You can use');
         }
+    }
+  });
+
+  it('says what to do on every new kind of step, in English', () => {
+    const w = withCallback(1, { pace: 'fast' });
+    const p1 = withCallback(wordLessons.findIndex((l) => l.id === 'p1'));
+    const ur = buildUnitReview(course.units[0], { gender: 'masculine', name: '', seed: 2 });
+    const pickOne = (list: Exercise[], f: (e: Exercise) => boolean) => list.find(f)!;
+    const cases: [Exercise, readonly string[]][] = [
+      [pickOne(w, (e) => e.id.includes(':discover:')), LINES.discover],
+      [pickOne(w, (e) => e.id.includes(':hear:')), LINES.hear],
+      [pickOne(w, (e) => e.id.includes(':assist:')), LINES.assist],
+      [pickOne(w, (e) => e.id.includes(':tap:')), LINES.tap],
+      [pickOne(p1, (e) => e.id.includes(':mean:')), LINES.mean],
+      [pickOne(w, (e) => e.id.includes(':stretch:')), LINES.stretch],
+    ];
+    for (const [e, lines] of cases) {
+      expect(e, String(lines[0])).toBeTruthy();
+      expect(lines).toHaveLength(3);
+      for (let seed = 0; seed < 6; seed++) expect(lines, e.id).toContain(teacherLine(e, { ...ctx, lessonKind: 'words', seed, step: 5 }));
+    }
+    expect(LINES.unitReview).toContain(teacherLine(ur[0], { ...ctx, lessonKind: 'review', step: 1 }));
+    expect(LINES.unitReview).not.toContain(teacherLine(ur[1], { ...ctx, lessonKind: 'review', step: 2 }));
+    for (const l of [...LINES.discover, ...LINES.hear, ...LINES.assist, ...LINES.tap, ...LINES.mean, ...LINES.stretch, ...LINES.unitReview]) {
+      expect(l).toMatch(/^[\x20-\x7E’]+$/);
     }
   });
 
@@ -310,13 +647,25 @@ describe('old saves keep working', () => {
   });
 
   it('lessons added to an earlier level later do not send a learner back down', () => {
-    const added = new Set(['w26', 'w27', 'w28', 'w29']);
+    const added = new Set(['w26', 'w27', 'w28', 'w29', ...Array.from({ length: 18 }, (_, i) => 'w' + (30 + i))]);
     const throughB12 = course.units.filter((u) => u.level <= 3).flatMap((u) => u.lessons);
     expect(throughB12.some((l) => l.id === 'b12')).toBe(true);
+    // the added lessons really sit in the earlier levels, so this test exercises the rule
+    expect(throughB12.filter((l) => added.has(l.id)).length).toBe(added.size);
     const lessons: ProgressState['lessons'] = {};
     for (const l of throughB12) if (!added.has(l.id)) lessons[l.id] = { completedOn: '2026-10-01', bestAccuracy: 0.9, times: 1 };
     expect(currentLevel({ ...initialState(), lessons }, course)).toBeGreaterThanOrEqual(3);
     expect(currentLevel(initialState(), course)).toBe(0);
+  });
+
+  it('a learner who did every older lesson of levels 1-3 keeps levels 2 and 3 open', () => {
+    const newer = new Set(Array.from({ length: 18 }, (_, i) => 'w' + (30 + i)));
+    const lessons: ProgressState['lessons'] = {};
+    for (const l of course.units.filter((u) => u.level <= 3).flatMap((u) => u.lessons))
+      if (!newer.has(l.id)) lessons[l.id] = { completedOn: '2026-10-01', bestAccuracy: 0.9, times: 1 };
+    const s = { ...initialState(), lessons };
+    expect(levelUnlocked(2, s, course)).toBe(true);
+    expect(levelUnlocked(3, s, course)).toBe(true);
   });
 
   it('a store on the same key reads it back', () => {

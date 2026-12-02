@@ -210,6 +210,101 @@ describe('word lessons', () => {
   });
 });
 
+describe('everyday word lessons (w30-w47)', () => {
+  const NEW_LESSONS = Array.from({ length: 18 }, (_, i) => `w${30 + i}`);
+  const keysOf = (s: string) => romanWords(s).map(romanKey).filter(Boolean);
+  async function newLessons(): Promise<Lesson[]> {
+    const idx = buildIndexes(await course());
+    return NEW_LESSONS.map((id) => {
+      const l = idx.lessonById.get(id);
+      expect(l, id).toBeDefined();
+      return l!;
+    });
+  }
+  const completes = (l: Lesson) =>
+    (l.exercises ?? []).filter((e): e is Extract<AuthoredExercise, { type: 'complete' }> => e.type === 'complete');
+
+  it('the first exchange has a right answer of 2-5 words (it becomes "tap what you hear")', async () => {
+    for (const l of await newLessons()) {
+      const first = completes(l)[0];
+      expect(first, l.id).toBeDefined();
+      const right = first.options[first.answer];
+      const n = romanWords(right.roman).length;
+      expect(n, `${l.id}: ${right.roman}`).toBeGreaterThanOrEqual(2);
+      expect(n, `${l.id}: ${right.roman}`).toBeLessThanOrEqual(5);
+      // same number of Urdu words, so each tile can speak its own word
+      expect(urduWords(right.urdu).length, `${l.id}: ${right.urdu}`).toBe(n);
+    }
+  });
+
+  it('every exchange is a "complete" with a speaker, a context line, an explanation and an x-<lesson>-<n> id', async () => {
+    for (const l of await newLessons()) {
+      const exs = l.exercises ?? [];
+      expect(exs.length, l.id).toBeGreaterThanOrEqual(1);
+      expect(exs.length, l.id).toBeLessThanOrEqual(2);
+      exs.forEach((e, i) => {
+        expect(e.type, e.id).toBe('complete');
+        expect(e.id).toBe(`x-${l.id}-${i + 1}`);
+      });
+      for (const e of completes(l)) {
+        expect(e.context.length, e.id).toBeGreaterThan(0);
+        for (const c of e.context) {
+          expect(c.speaker.trim(), e.id).toBeTruthy();
+          expect(c.roman.trim(), e.id).toBeTruthy();
+        }
+        expect(e.explain.trim(), e.id).toBeTruthy();
+        expect(e.prompt.trim(), e.id).toBeTruthy();
+      }
+    }
+  });
+
+  it('level-1 exchanges stay verb-less (no hai, hain, hoon, kya, chahiye, ya, aur)', async () => {
+    const c = await course();
+    const level1 = new Set(c.units.filter((u) => u.level === 1).flatMap((u) => u.lessons.map((l) => l.id)));
+    const banned = new Set(['hai', 'hain', 'hoon', 'kya', 'chahiye', 'ya', 'aur'].map(romanKey));
+    let checked = 0;
+    for (const l of (await newLessons()).filter((x) => level1.has(x.id)))
+      for (const e of completes(l))
+        for (const line of [...e.context, ...e.options]) {
+          checked++;
+          expect(keysOf(line.roman).filter((k) => banned.has(k)), `${e.id}: ${line.roman}`).toEqual([]);
+        }
+    expect(checked).toBeGreaterThan(50);
+  });
+
+  it('teaches no new verb root', async () => {
+    for (const l of await newLessons()) for (const p of l.phrases) expect(p.en, p.id).not.toMatch(/\broot\b/i);
+  });
+});
+
+describe('words that look or sound alike', () => {
+  // Never offered side by side as two options of one question.
+  const clashes: [string, string][] = [
+    ['bas', 'bus'],
+    ['sardi', 'zukaam'],
+  ];
+  it('bas/bus and sardi/zukaam are never two options of the same exchange', async () => {
+    const c = await course();
+    let checked = 0;
+    for (const u of c.units)
+      for (const l of u.lessons)
+        for (const e of l.exercises ?? []) {
+          if (e.type !== 'complete') continue;
+          checked++;
+          const offers = (w: string) => e.options.some((o) => romanWords(o.roman).map(romanKey).includes(romanKey(w)));
+          for (const [a, b] of clashes) expect(offers(a) && offers(b), `${e.id}: ${a} / ${b}`).toBe(false);
+        }
+    expect(checked).toBeGreaterThan(50);
+  });
+
+  it('the glossary gives بس both readings', () => {
+    const gloss = readJson('glossary.json') as Record<string, [string, string]>;
+    expect(gloss['بس'][0]).toBe('bas / bus');
+    expect(gloss['بس'][1]).toMatch(/enough/);
+    expect(gloss['بس'][1]).toMatch(/bus/);
+  });
+});
+
 describe('choice exercises', () => {
   it('do not always put the right answer in the same place', async () => {
     const c = await course();

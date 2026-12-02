@@ -1,5 +1,27 @@
 import { expect, test } from '@playwright/test';
-import { answerCurrentExercise, installFakeRecognition, metCard, queueSpeech, removeRecognitionAndRecorder, seedSettings, seedState } from './helpers';
+import {
+  answerCurrentExercise,
+  barValue,
+  courseUnits,
+  currentExercise,
+  installFakeRecognition,
+  lessonCount,
+  metCard,
+  queueSpeech,
+  removeRecognitionAndRecorder,
+  seedSettings,
+  seedState,
+} from './helpers';
+
+/** The results screen: title, the four counting tiles and what the learner can now say. */
+async function expectResults(page: import('@playwright/test').Page, countLabel = 'New words') {
+  await expect(page.getByRole('heading', { name: 'Lesson complete!' })).toBeVisible();
+  for (const label of ['Total XP', 'Accuracy', 'Time', countLabel]) await expect(page.locator('.rs-tile .rs-label', { hasText: label })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Now you can say' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Review lesson' })).toBeVisible();
+  await expect(page.getByText('See you tomorrow?')).toBeVisible();
+  await expect(page.locator('.rs-day.tomorrow')).toHaveCount(1);
+}
 
 test.describe('core flows', () => {
   test('first run: one welcome card, one tap to the first word, then every main area opens without console errors', async ({ page }) => {
@@ -12,6 +34,8 @@ test.describe('core flows', () => {
     await expect(page.getByText("Today's goal")).toHaveCount(0);
     await expect(page.getByRole('button', { name: "Let's start" })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'I already know some Urdu' })).toBeVisible();
+    const first = courseUnits()[0].lessons[0];
+    await expect(page.getByText(`Your first lesson: ${first.phrases.length} words, about 2 minutes.`)).toBeVisible();
     await page.getByPlaceholder('Your first name (optional)').fill('Sara');
     await page.getByRole('button', { name: 'Start my first lesson' }).click();
     await expect(page).toHaveURL(/#\/lesson\/w1/);
@@ -49,44 +73,128 @@ test.describe('core flows', () => {
       if (!k) break;
       kinds.add(k);
     }
-    await expect(page.getByRole('heading', { name: 'Lesson complete!' })).toBeVisible();
+    await expectResults(page, 'Spoken');
     for (const k of ['intro', 'mcq', 'listen', 'match', 'order', 'translate', 'complete', 'fill', 'repeat', 'spokenQA', 'readAloud']) expect(kinds).toContain(k);
-    await expect(page.getByText('100%')).toBeVisible(); // all first-try correct
+    await expect(page.locator('.rs-tile.acc b')).toHaveText('100%'); // all first-try correct (counts up)
+    await expect(page.locator('.rs-tile.acc .rs-word')).toHaveText('Perfect');
 
     const xp = await page.evaluate(() => JSON.parse(localStorage.getItem('bolo-urdu:v1')!).xp);
     expect(xp).toBeGreaterThan(0);
     await page.reload();
     await page.goto('/#/learn');
     await expect(page.getByText(`${xp}`, { exact: true })).toBeVisible();
-    await expect(page.getByText(`1/${69}`)).toBeVisible();
+    await expect(page.getByText(`1/${lessonCount()}`)).toBeVisible();
   });
 
-  test('first word lesson: four words with pictures, practised until known', async ({ page }) => {
+  test('first word lesson: short, with pictures, a pairs game and a results screen that counts up', async ({ page }) => {
     await installFakeRecognition(page);
     await seedSettings(page, { recognitionConsent: 'granted' });
+    const w1 = courseUnits()[0].lessons[0];
     await page.goto('/#/learn');
-    await page.getByRole('link', { name: /Thank you, yes & no/ }).first().click();
+    await page.getByRole('link', { name: new RegExp(w1.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) }).first().click();
     await page.getByRole('button', { name: 'Start lesson' }).click();
     await expect(page.locator('.ex-kicker')).toHaveText('New word');
     await expect(page.locator('.word-pic')).toHaveText('🙏');
+    // no step counter in lessons: the bar starts with a sliver of colour
+    await expect(page.locator('.session-top .session-count')).toHaveCount(0);
+    const start = await barValue(page);
+    expect(start).toBeGreaterThan(0);
     await page.getByRole('button', { name: 'Continue' }).click();
-    // the first word is said together, then picked from pictures
-    await expect(page.locator('.ex-kicker')).toHaveText('Repeat after me');
-    await answerCurrentExercise(page);
-    await expect(page.locator('.picture-grid .option.picture')).toHaveCount(3);
-    const kinds = new Set<string>();
+    // step 2 is a picture question (no microphone this early)
+    await expect(page.locator('.session-body .options button.option.picture').first()).toBeVisible();
+    expect(await page.locator('.session-body .options button.option.picture').count()).toBeGreaterThanOrEqual(2);
+    await expect(page.locator('.ex-kicker', { hasText: 'Repeat after me' })).toHaveCount(0);
+    expect(await barValue(page)).toBeGreaterThan(start);
+    const kinds = new Set<string>(['intro']); // the one intro card was checked and passed above ('New word' kicker + picture)
+    let last = 0;
     for (let i = 0; i < 60; i++) {
+      if (await page.locator('.session-top').count()) {
+        const v = await barValue(page);
+        expect(v).toBeGreaterThanOrEqual(last); // never moves back
+        last = v;
+      }
       const k = await answerCurrentExercise(page);
       if (!k) break;
       kinds.add(k);
     }
-    await expect(page.getByRole('heading', { name: 'Lesson complete!' })).toBeVisible();
-    for (const k of ['intro', 'mcq', 'listen', 'match', 'say']) expect(kinds).toContain(k);
-    await expect(page.getByRole('heading', { name: 'Now you can say' })).toBeVisible();
+    await expectResults(page);
+    for (const k of ['intro', 'mcq', 'listen', 'match', 'complete', 'say']) expect(kinds).toContain(k);
+    await expect(page.locator('.rs-tile.count b')).toHaveText(String(w1.phrases.length));
     // asked once, after the very first lesson
     await expect(page.getByRole('group', { name: 'Daily goal' })).toBeVisible();
+    // the scorecard: one tile per question, tap one to see it again
+    await page.getByRole('button', { name: 'Review lesson' }).click();
+    const tiles = page.locator('.rs-score-tile');
+    expect(await tiles.count()).toBeGreaterThan(3);
+    await tiles.first().click();
+    await expect(page.locator('.rs-score-detail')).toBeVisible();
+    await page.getByRole('button', { name: 'Close' }).click();
     const cards = await page.evaluate(() => JSON.parse(localStorage.getItem('bolo-urdu:v1')!).cards);
-    for (const id of ['v-suniye', 'v-shukriya', 'v-haan', 'v-nahi']) expect(cards[id].correct).toBeGreaterThan(0);
+    for (const p of w1.phrases) expect(cards[p.id].correct, p.id).toBeGreaterThan(0);
+  });
+
+  test('tap the pairs: a wrong pair is remembered but never fails the step', async ({ page }) => {
+    await installFakeRecognition(page);
+    await seedSettings(page, { recognitionConsent: 'granted' });
+    await page.goto('/#/lesson/w1');
+    await page.getByRole('button', { name: 'Start lesson' }).click();
+    for (let i = 0; i < 30; i++) {
+      if (await page.locator('.session-body [data-kind="match"]').count()) break;
+      await answerCurrentExercise(page);
+    }
+    const ex = await currentExercise(page);
+    expect(ex?.kind).toBe('match');
+    const [a, b] = ex!.pairs!;
+    const before = await barValue(page);
+    // a deliberate wrong pair: English of one word, Urdu of another
+    await page.locator(`.session-body button.pl-match[data-side="en"][data-pair="${a.phraseId}"]`).click();
+    await page.locator(`.session-body button.pl-match[data-side="ur"][data-pair="${b.phraseId}"]`).click();
+    await expect(page.getByText('Not quite')).toHaveCount(0);
+    await expect(page.locator('.session-foot.sx-sheet')).toHaveCount(0);
+    expect(await barValue(page)).toBe(before);
+    const card = await page.evaluate((id) => JSON.parse(localStorage.getItem('bolo-urdu:v1')!).cards[id], a.phraseId);
+    expect(card.incorrect).toBeGreaterThanOrEqual(1);
+    // now every pair, correctly: the step passes
+    for (const p of ex!.pairs!) {
+      await page.locator(`.session-body button.pl-match[data-side="en"][data-pair="${p.phraseId}"]`).click();
+      await page.locator(`.session-body button.pl-match[data-side="ur"][data-pair="${p.phraseId}"]`).click();
+    }
+    await expect(page.locator('.session-foot.correct')).toBeVisible();
+    await page.getByRole('button', { name: 'Continue' }).click();
+    // the bar moved on, and the word is in the lesson's missed words at the end
+    expect(await barValue(page)).toBeGreaterThan(before);
+    for (let i = 0; i < 40; i++) if (!(await answerCurrentExercise(page))) break;
+    await expect(page.getByRole('heading', { name: 'Lesson complete!' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Practise these \d+ now$/ })).toBeVisible();
+  });
+
+  test('the Check button and the feedback sheet stay clear on a 375 x 667 screen; Enter checks and continues', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await seedSettings(page);
+    await page.goto('/#/lesson/w1');
+    await page.getByRole('button', { name: 'Start lesson' }).click();
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.locator('.session-body .options button.option').first().click();
+    const check = page.getByRole('button', { name: 'Check' });
+    await expect(check).toBeEnabled();
+    const uncovered = (sel: string) =>
+      page.evaluate((s) => {
+        const el = [...document.querySelectorAll('button')].find((b) => b.textContent!.trim() === s)!;
+        const r = el.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return r.bottom <= window.innerHeight && r.top >= 0 && !!hit && el.contains(hit);
+      }, sel);
+    await expect.poll(() => uncovered('Check')).toBe(true);
+    await page.locator('.session-body').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.session-foot.sx-sheet')).toBeVisible();
+    await expect(page.locator('.session-foot.sx-sheet')).toHaveAttribute('class', /correct|wrong/);
+    // once the sheet has slid up, Continue is fully on screen and nothing lies over it
+    await expect.poll(() => uncovered('Continue')).toBe(true);
+    const sheetKind = await page.locator('.session-foot.sx-sheet').getAttribute('class');
+    if (sheetKind?.includes('wrong')) await expect(page.getByText('Answer:')).toBeVisible();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.session-foot.sx-sheet')).toHaveCount(0);
   });
 
   test('Building Blocks lesson 1: words, pattern, building sentences, conversation', async ({ page }) => {
@@ -110,34 +218,30 @@ test.describe('core flows', () => {
     expect(cards).toContain('s-b1-3');
   });
 
-  test('wrong answers are re-taught and asked again a few steps later', async ({ page }) => {
+  test('wrong answers are re-taught and asked again a few steps later; the bar waits', async ({ page }) => {
     await seedSettings(page);
     await page.goto('/#/lesson/l2-numbers');
     await page.getByRole('button', { name: 'Start lesson' }).click();
-    // answer correctly up to the first multiple-choice question
+    // answer correctly up to the first choice or listening question
     for (let i = 0; i < 20; i++) {
-      if (await page.locator('.ex-kicker', { hasText: 'Choose the answer' }).count()) break;
+      if (await page.locator('.session-body [data-kind="mcq"], .session-body [data-kind="listen"]').count()) break;
       await answerCurrentExercise(page);
     }
-    const total = await page.locator('.session-top > .session-count').innerText();
+    const before = await barValue(page);
     // pick an option that is wrong (read the answer index from the page props)
-    const wrongIndex = await page.evaluate(() => {
-      const el = document.querySelector('.session-body > :not(.teacher):not(.test-head)')!;
-      const key = Object.keys(el).find((k) => k.startsWith('__reactFiber$'))!;
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      let f: any = (el as any)[key];
-      while (!f.memoizedProps?.ex) f = f.return;
-      return (f.memoizedProps.ex.answer + 1) % f.memoizedProps.ex.options.length;
-    });
+    const ex = (await currentExercise(page))!;
+    const wrongIndex = (ex.answer! + 1) % ex.options!.length;
     await page.locator('.session-body .options button.option').nth(wrongIndex).click();
     await page.getByRole('button', { name: 'Check' }).click();
     await expect(page.getByText('Not quite')).toBeVisible();
+    await expect(page.locator('.session-foot.sx-sheet.wrong')).toBeVisible();
     await expect(page.locator('.leni-says')).toBeVisible(); // Leni explains the mix-up
     await expect(page.getByText("I'll bring it back in a moment.")).toBeVisible();
-    const after = await page.locator('.session-top > .session-count').innerText();
-    expect(Number(after.split('/')[1])).toBeGreaterThan(Number(total.split('/')[1]));
+    // a wrong answer neither moves the bar back nor forward
+    expect(await barValue(page)).toBe(before);
     await page.getByRole('button', { name: 'Continue' }).click();
     await expect(page.locator('.ex-kicker')).toHaveText(/New (word|phrase)/); // re-taught straight away
+    expect(await barValue(page)).toBe(before);
   });
 
   test('a lesson left part-way carries on from the same step', async ({ page }) => {
@@ -146,11 +250,46 @@ test.describe('core flows', () => {
     await page.goto('/#/lesson/w1');
     await page.getByRole('button', { name: 'Start lesson' }).click();
     for (let i = 0; i < 8; i++) await answerCurrentExercise(page);
+    const bar = await barValue(page);
+    const at = (await currentExercise(page))!.id;
     await page.goto('/#/learn');
     await page.getByRole('link', { name: /Continue: Thank you, yes & no/ }).click();
     await expect(page.getByText(/You stopped at step 9 of \d+\. Carry on\?/)).toBeVisible();
     await page.getByRole('button', { name: 'Carry on' }).click();
-    await expect(page.locator('.session-top > .session-count')).toHaveText(/^8\//);
+    expect((await currentExercise(page))!.id).toBe(at);
+    expect(await barValue(page)).toBe(bar);
+    await expect(page.locator('.session-top .session-count')).toHaveCount(0);
+  });
+
+  test('a word unit gets a Review row after two of its lessons, and the review runs', async ({ page }) => {
+    await installFakeRecognition(page);
+    const wu1 = courseUnits().find((u) => u.id === 'wu1')!;
+    const [l1, l2] = wu1.lessons;
+    const done = { completedOn: '2026-01-01', bestAccuracy: 1, times: 1 };
+    const cards = Object.fromEntries([...l1.phrases, ...l2.phrases].map((p) => [p.id, metCard(p.id, '2026-01-01')]));
+    // one lesson done: no Review row yet
+    await seedState(page, { lessons: { [l1.id]: done }, cards }, { recognitionConsent: 'granted' });
+    await page.goto('/#/learn');
+    await expect(page.getByRole('link', { name: `Review: ${wu1.title}` })).toHaveCount(0);
+    await page.evaluate(
+      ({ l2id, d }) => {
+        const st = JSON.parse(localStorage.getItem('bolo-urdu:v1')!);
+        st.lessons[l2id] = d;
+        localStorage.setItem('bolo-urdu:v1', JSON.stringify(st));
+      },
+      { l2id: l2.id, d: done },
+    );
+    await page.reload();
+    // word lessons show their pictures
+    await expect(page.locator('.lp-emoji').first()).toBeVisible();
+    const review = page.getByRole('link', { name: `Review: ${wu1.title}` });
+    await expect(review).toBeVisible();
+    await review.click();
+    await expect(page).toHaveURL(/#\/practice\/unit-wu1$/);
+    await expect(page.locator('.session')).toBeVisible();
+    for (let i = 0; i < 40; i++) if (!(await answerCurrentExercise(page))) break;
+    await expect(page.getByRole('heading', { name: `Review: ${wu1.title} done` })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Back to course' })).toBeVisible();
   });
 
   test('typed answers accept spelling variants but explain gender endings', async ({ page }) => {

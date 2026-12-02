@@ -154,3 +154,8 @@
     display: none;
   }
 }
+
+/* Leni inside the feedback sheet */
+.sx-sheet .leni-says {
+  margin: 0;
+}

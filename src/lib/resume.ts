@@ -27,6 +27,12 @@ export interface SavedSession<Q = unknown> {
   stats: Omit<SessionStats, 'missed' | 'practiced'> & { missed: string[]; practiced: string[] };
   combo: number;
   savedAt: number;
+  /** Steps the progress bar counts to (the starting queue's length). Missing in sessions saved by older builds. */
+  goal?: number;
+  /** Steps passed so far, as the progress bar counts them. */
+  cleared?: number;
+  /** Time on task so far, in seconds. */
+  seconds?: number;
 }
 
 type KV = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -114,4 +120,43 @@ export function clearSession(key?: string, store?: KV): void {
   } catch {
     /* ignore */
   }
+}
+
+// ---------- Progress bar and time on task (pure, so they can be tested) ----------
+
+/** Where an empty progress bar starts, so the first step already shows a sliver of colour. */
+export const BAR_START = 0.06;
+/** A step counts at most this long towards time on task (the app left open is not practice). */
+export const STEP_SECONDS_CAP = 60;
+
+const count = (n: unknown): number | undefined => (typeof n === 'number' && Number.isFinite(n) && n >= 0 ? n : undefined);
+
+/** Goal, cleared steps and seconds of a saved session; sessions saved by older builds fall back to queue length and position. */
+export function resumeCounts(s: Pick<SavedSession, 'queue' | 'pos' | 'goal' | 'cleared' | 'seconds'>): { goal: number; cleared: number; seconds: number } {
+  const goal = count(s.goal) || s.queue.length;
+  return { goal, cleared: Math.min(count(s.cleared) ?? s.pos, goal), seconds: count(s.seconds) ?? 0 };
+}
+
+/**
+ * Progress bar value: BAR_START + the rest in proportion to the steps cleared. Below 100% until the
+ * session has ended, and never below `floor` (the value already shown), so it never moves back.
+ */
+export function barValue(cleared: number, goal: number, opts: { ended?: boolean; floor?: number } = {}): number {
+  if (opts.ended) return 1;
+  const raw = goal > 0 ? BAR_START + (1 - BAR_START) * (Math.max(0, cleared) / goal) : BAR_START;
+  return Math.max(opts.floor ?? 0, Math.min(0.99, raw));
+}
+
+/**
+ * Does moving past this step move the bar? Not for Leni's re-teach card, and not for a wrong answer
+ * that will be asked again (the re-ask counts once it is finally passed).
+ */
+export function clearsStep(exId: string, outcome: { correct: boolean; queued: boolean } | null): boolean {
+  if (exId.endsWith(':reteach')) return false;
+  return !(outcome && !outcome.correct && outcome.queued);
+}
+
+/** Seconds a step counts for: the time it was on screen, at most STEP_SECONDS_CAP. */
+export function stepSeconds(ms: number): number {
+  return Math.min(STEP_SECONDS_CAP, Math.max(0, ms / 1000));
 }

@@ -306,6 +306,118 @@
           "explain": "\"Theek hai\" = okay, fine by me."
         }
       ]
+    },
+    {
+      "id": "w32",
+      "kind": "words",
+      "title": "Paying",
+      "objective": "Talk about money, the bill and how you will pay.",
+      "phrases": [
+        {
+          "id": "v-paise",
+          "emoji": "💸",
+          "roman": "paise",
+          "urdu": "پیسے",
+          "en": "money",
+          "kind": "word",
+          "note": "Paise means money in general. Rupay is the currency itself.",
+          "accept": [
+            "paisay",
+            "pesay",
+            "pese"
+          ]
+        },
+        {
+          "id": "v-bill",
+          "emoji": "🧾",
+          "roman": "bill",
+          "urdu": "بل",
+          "en": "bill",
+          "kind": "word"
+        },
+        {
+          "id": "v-cash",
+          "emoji": "👛",
+          "roman": "cash",
+          "urdu": "کیش",
+          "en": "cash",
+          "kind": "word"
+        },
+        {
+          "id": "v-card",
+          "emoji": "💳",
+          "roman": "card",
+          "urdu": "کارڈ",
+          "en": "card",
+          "kind": "word"
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w32-1",
+          "context": [
+            {
+              "speaker": "Chacha Rashid",
+              "roman": "Cash? Card?",
+              "urdu": "کیش؟ کارڈ؟",
+              "en": "Cash? Card?"
+            }
+          ],
+          "prompt": "You are paying at Chacha Rashid's shop. You only have your bank card with you.",
+          "options": [
+            {
+              "roman": "Card, shukriya.",
+              "urdu": "کارڈ، شکریہ۔",
+              "en": "Card, thank you."
+            },
+            {
+              "roman": "Cash, shukriya.",
+              "urdu": "کیش، شکریہ۔",
+              "en": "Cash, thank you."
+            },
+            {
+              "roman": "Nahi, mehenga.",
+              "urdu": "نہیں، مہنگا۔",
+              "en": "No, it's expensive."
+            }
+          ],
+          "answer": 0,
+          "explain": "Everyone uses the English words: cash and card."
+        },
+        {
+          "type": "complete",
+          "id": "x-w32-2",
+          "context": [
+            {
+              "speaker": "Chacha Rashid",
+              "roman": "Sorry, card nahi. Cash?",
+              "urdu": "سوری، کارڈ نہیں۔ کیش؟",
+              "en": "Sorry, no card. Cash?"
+            }
+          ],
+          "prompt": "Chacha Rashid's card machine isn't working. Luckily you have money in your pocket.",
+          "options": [
+            {
+              "roman": "Ji, card, please.",
+              "urdu": "جی، کارڈ، پلیز۔",
+              "en": "Yes, card, please."
+            },
+            {
+              "roman": "Nahi, paise nahi.",
+              "urdu": "نہیں، پیسے نہیں۔",
+              "en": "No, I have no money."
+            },
+            {
+              "roman": "Koi baat nahi. Cash.",
+              "urdu": "کوئی بات نہیں۔ کیش۔",
+              "en": "No problem. Cash."
+            }
+          ],
+          "answer": 2,
+          "explain": "\"Koi baat nahi\" = no problem. Then say how you will pay: cash."
+        }
+      ]
     }
   ],
   "guide": [

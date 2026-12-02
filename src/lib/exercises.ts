@@ -5,6 +5,7 @@
 import type { CourseIndexes } from '../content/loader';
 import type { Playable } from '../services/audio';
 import type {
+  AuthoredExercise,
   Course,
   DialogueLine,
   FormPair,
@@ -15,9 +16,11 @@ import type {
   Phrase,
   ReadAloudPassage,
   SpokenQuestion,
+  Unit,
 } from '../types';
 import type { Pace, Skill } from './progress';
-import { fillSlots, normalizeUrdu, romanWords } from './text';
+import { lexiconFromPhrases, lookupWord } from './lexicon';
+import { fillSlots, normalizeUrdu, plainEnglishWords, romanKey, romanWords, urduTokens } from './text';
 
 // ---------- Random helpers (seeded, so a session is stable while it runs) ----------
 
@@ -43,6 +46,31 @@ export function shuffle<T>(arr: T[], rand: () => number): T[] {
 
 export function sample<T>(arr: T[], n: number, rand: () => number): T[] {
   return shuffle(arr, rand).slice(0, n);
+}
+
+/** Small stable string hash (FNV-1a), to seed a layout from an exercise id. */
+function hashSeed(s: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
+}
+
+/**
+ * Tap the pairs: the two columns, shuffled so that no pair sits on the same row. Seeded by the
+ * exercise id, so the layout stays the same while a lesson runs and after it is resumed.
+ */
+export function matchColumns<T>(pairs: T[], seed: string): { left: T[]; right: T[] } {
+  const rand = rng(hashSeed(seed));
+  const left = shuffle(pairs, rand);
+  if (left.length < 2) return { left, right: [...left] };
+  let right = shuffle(pairs, rand);
+  for (let tries = 0; tries < 8 && right.some((p, i) => p === left[i]); tries++) right = shuffle(pairs, rand);
+  // Still a pair on one row: turning the left column by one place always separates every pair.
+  if (right.some((p, i) => p === left[i])) right = [...left.slice(1), left[0]];
+  return { left, right };
 }
 
 // ---------- Phrase helpers ----------
@@ -109,6 +137,8 @@ export type Exercise =
       optionsAreRoman: boolean;
       /** The phrase being tested (phrase-based questions only). */
       phrase?: Phrase;
+      /** First exposure to a word; picture cards; the other cards are words already met. */
+      isNew?: boolean;
     }
   | {
       kind: 'listen';
@@ -120,8 +150,16 @@ export type Exercise =
       /** Roman Urdu / Urdu of each option, so a wrong pick can be explained and the question asked another way. */
       optionRoman?: string[];
       optionUrdu?: string[];
+      /** Same length and order as options; when present the options are picture cards with the English text as caption. */
+      optionEmoji?: string[];
     }
-  | { kind: 'match'; id: string; pairs: { phraseId: string; en: string; roman: string }[]; phraseIds: string[] }
+  | {
+      kind: 'match';
+      id: string;
+      /** emoji and urdu are optional extras for the tap-the-pairs screen (older saved sessions lack them). */
+      pairs: { phraseId: string; en: string; roman: string; urdu?: string; emoji?: string }[];
+      phraseIds: string[];
+    }
   | { kind: 'order'; id: string; en: string; roman: string; urdu: string; tokens: string[]; answer: string[]; explain?: string; phraseIds: string[] }
   | { kind: 'translate'; id: string; phrase: Phrase; accepted: string[]; phraseIds: string[] }
   | { kind: 'fill'; id: string; roman: string; urdu: string; en: string; options: string[]; answer: number; explain: string; phraseIds: string[] }
@@ -143,12 +181,16 @@ export type Exercise =
   | { kind: 'tip'; id: string; text: string; example?: Phrase }
   | { kind: 'pattern'; id: string; pattern: SentencePattern; examples: Phrase[] }
   /** Anticipation: see the English, try to say it in Urdu, then hear and check the answer. */
-  | { kind: 'say'; id: string; phrase: Phrase; hintWords: string[]; phraseIds: string[] };
+  | { kind: 'say'; id: string; phrase: Phrase; hintWords: string[]; phraseIds: string[] }
+  /** Tap what you hear: hear a short line, tap its Roman Urdu words into order. */
+  | { kind: 'listenTap'; id: string; en: string; roman: string; urdu: string; tokens: string[]; answer: string[]; tokenUrdu?: (string | null)[]; voice?: string; audio?: string; phraseIds: string[] }
+  /** What does this mean? An Urdu line shown and spoken; build its English from word tiles. */
+  | { kind: 'tapMeaning'; id: string; roman: string; urdu: string; en: string; tokens: string[]; answers: string[][]; voice?: string; audio?: string; phraseIds: string[] };
 
 export type ExerciseKind = Exercise['kind'];
 
 /** Exercises that must be answered correctly to advance (wrong answers come back later). */
-export const GRADED: ExerciseKind[] = ['mcq', 'listen', 'match', 'order', 'translate', 'fill', 'complete', 'say'];
+export const GRADED: ExerciseKind[] = ['mcq', 'listen', 'match', 'order', 'translate', 'fill', 'complete', 'say', 'listenTap', 'tapMeaning'];
 /** Speaking exercises: always skippable, never block progress. */
 export const SPEAKING: ExerciseKind[] = ['repeat', 'spokenQA', 'readAloud'];
 
@@ -156,11 +198,13 @@ export const SPEAKING: ExerciseKind[] = ['repeat', 'spokenQA', 'readAloud'];
 export function skillOf(e: Exercise): Skill | undefined {
   switch (e.kind) {
     case 'listen':
+    case 'listenTap':
       return 'listening';
     case 'mcq':
     case 'match':
     case 'complete':
     case 'flashcard':
+    case 'tapMeaning':
       return 'reading';
     case 'order':
     case 'translate':
@@ -175,6 +219,11 @@ export function skillOf(e: Exercise): Skill | undefined {
 
 export const isGraded = (e: Exercise) => GRADED.includes(e.kind);
 
+/** The harder step offered at a fast pace (contract 2). */
+export function isStretch(ex: Exercise): boolean {
+  return ex.id.includes(':stretch:');
+}
+
 const multiWord = (p: Phrase) => romanWords(p.roman).length >= 3 && !p.slot;
 
 function distractorPool(lesson: Lesson, idx: CourseIndexes): Phrase[] {
@@ -183,27 +232,38 @@ function distractorPool(lesson: Lesson, idx: CourseIndexes): Phrase[] {
   return unitPhrases.length >= 4 ? unitPhrases : idx.allPhrases;
 }
 
+const enKey = (s: string) => s.trim().toLowerCase();
+const romanLower = (s: string) => s.trim().toLowerCase();
+
+/**
+ * True when two phrases would look or sound the same as options: the same meaning, the same Roman
+ * spelling, the same Urdu spelling once normalised (bas / bus) or the same picture.
+ */
+export function optionsClash(a: Phrase, b: Phrase): boolean {
+  return (
+    a.id === b.id ||
+    enKey(a.en) === enKey(b.en) ||
+    romanLower(a.roman) === romanLower(b.roman) ||
+    normalizeUrdu(a.urdu) === normalizeUrdu(b.urdu) ||
+    (!!a.emoji && a.emoji === b.emoji)
+  );
+}
+
 /**
  * Up to n wrong options for p, taken from the candidate groups in order of preference (shuffled
- * within a group). Never repeats the answer's meaning or spelling, or another option's; for
- * picture cards, never the answer's picture either.
+ * within a group). Never repeats the answer's (or another option's) meaning, Roman spelling, Urdu
+ * spelling or picture; for picture cards, only words that have a picture.
  */
 function distractors(p: Phrase, groups: Phrase[][], n: number, rand: () => number, picture = false): Phrase[] {
   const out: Phrase[] = [];
-  const ens = new Set([p.en.toLowerCase()]);
-  const romans = new Set([p.roman.toLowerCase()]);
-  const emojis = new Set(p.emoji ? [p.emoji] : []);
+  const chosen = [p];
   for (const g of groups) {
     for (const x of shuffle(g, rand)) {
       if (out.length >= n) return out;
-      const en = x.en.toLowerCase();
-      const roman = x.roman.toLowerCase();
-      if (x.id === p.id || ens.has(en) || romans.has(roman)) continue;
-      if (picture && (!x.emoji || emojis.has(x.emoji))) continue;
+      if (picture && !x.emoji) continue;
+      if (chosen.some((c) => optionsClash(c, x))) continue;
       out.push(x);
-      ens.add(en);
-      romans.add(roman);
-      if (x.emoji) emojis.add(x.emoji);
+      chosen.push(x);
     }
   }
   return out;
@@ -214,9 +274,18 @@ function optionOf(o: Phrase, gender: Gender, name: string): Option {
   return { label: f.roman, urdu: f.urdu, roman: f.roman, en: fillSlots(o.en, name) };
 }
 
+/** A picture card whose caption is the English (new-word and hear-and-pick questions). */
+function pictureCard(o: Phrase, gender: Gender, name: string): Option {
+  const f = displayForm(o, gender, name);
+  const en = fillSlots(o.en, name);
+  return { label: en, emoji: o.emoji, roman: f.roman, urdu: f.urdu, en };
+}
+
+const asGroups = (pool: Phrase[] | Phrase[][]): Phrase[][] => (Array.isArray(pool[0]) ? (pool as Phrase[][]) : [pool as Phrase[]]);
+
+/** "How do you say ...?" with Roman Urdu options (each option speaks its own word when tapped). */
 function mcqFor(p: Phrase, pool: Phrase[] | Phrase[][], rand: () => number, gender: Gender, name: string, id: string): Exercise {
-  const groups = Array.isArray(pool[0]) ? (pool as Phrase[][]) : [pool as Phrase[]];
-  const opts = shuffle([p, ...distractors(p, groups, 2, rand)], rand);
+  const opts = shuffle([p, ...distractors(p, asGroups(pool), 2, rand)], rand);
   return {
     kind: 'mcq',
     id,
@@ -229,6 +298,13 @@ function mcqFor(p: Phrase, pool: Phrase[] | Phrase[][], rand: () => number, gend
     phrase: p,
   };
 }
+
+/**
+ * True when the word is spelt like its English (bus, charger, TV): "How do you say ...?" would give
+ * the answer away, so such words are asked by ear instead.
+ */
+const sameInEnglish = (p: Phrase, name: string) =>
+  p.roman.toLowerCase().replace(/[^a-z0-9]/g, '') === fillSlots(p.en, name).toLowerCase().replace(/[^a-z0-9]/g, '');
 
 function comprehensionMcq(p: Phrase, pool: Phrase[], rand: () => number, gender: Gender, name: string, id: string): Exercise {
   const opts = shuffle([p, ...distractors(p, [pool], 2, rand)], rand);
@@ -248,9 +324,7 @@ function comprehensionMcq(p: Phrase, pool: Phrase[], rand: () => number, gender:
   };
 }
 
-function listenFor(p: Phrase, pool: Phrase[] | Phrase[][], rand: () => number, name: string, id: string, gender: Gender = 'masculine'): Exercise {
-  const groups = Array.isArray(pool[0]) ? (pool as Phrase[][]) : [pool as Phrase[]];
-  const opts = shuffle([p, ...distractors(p, groups, 2, rand)], rand);
+function listenOf(p: Phrase, opts: Phrase[], gender: Gender, name: string, id: string): Extract<Exercise, { kind: 'listen' }> {
   return {
     kind: 'listen',
     id,
@@ -260,6 +334,51 @@ function listenFor(p: Phrase, pool: Phrase[] | Phrase[][], rand: () => number, n
     phraseIds: [p.id],
     optionRoman: opts.map((o) => displayForm(o, gender, name).roman),
     optionUrdu: opts.map((o) => displayForm(o, gender, name).urdu),
+  };
+}
+
+function listenFor(p: Phrase, pool: Phrase[] | Phrase[][], rand: () => number, name: string, id: string, gender: Gender = 'masculine'): Exercise {
+  return listenOf(p, shuffle([p, ...distractors(p, asGroups(pool), 2, rand)], rand), gender, name, id);
+}
+
+/**
+ * Hear and pick: the word is heard and the learner picks its picture (English captions). The other
+ * cards come only from `groups`, so callers pass words the learner has already met. A word with no
+ * picture becomes a plain listening question. Null when there is nothing to choose between.
+ */
+function hearFor(w: Phrase, groups: Phrase[][], rand: () => number, gender: Gender, name: string, id: string, n = 3): Extract<Exercise, { kind: 'listen' }> | null {
+  const picture = !!w.emoji;
+  const others = distractors(w, groups, n, rand, picture);
+  if (!others.length) return null;
+  const opts = shuffle([w, ...others], rand);
+  const ex = listenOf(w, opts, gender, name, id);
+  if (picture) ex.optionEmoji = opts.map((o) => o.emoji ?? '');
+  return ex;
+}
+
+/**
+ * New word, worked out: the word is heard and shown; picture cards with English captions; every
+ * other card is a word already met (`met`, in order of preference), so the new one is the card
+ * that is left. Target + up to 3 cards. Null when no met word can stand beside it.
+ */
+function discoverFor(w: Phrase, met: Phrase[][], rand: () => number, gender: Gender, name: string, id: string): Exercise | null {
+  if (!w.emoji) return null;
+  const others = distractors(w, met, 3, rand, true);
+  if (!others.length) return null;
+  const opts = shuffle([w, ...others], rand);
+  const f = displayForm(w, gender, name);
+  return {
+    kind: 'mcq',
+    id,
+    prompt: `Which one is ${f.roman}?`,
+    promptPhrase: w,
+    options: opts.map((o) => pictureCard(o, gender, name)),
+    answer: opts.indexOf(w),
+    explain: w.note,
+    phraseIds: [w.id],
+    optionsAreRoman: false,
+    phrase: w,
+    isNew: true,
   };
 }
 
@@ -284,13 +403,181 @@ function pictureFor(w: Phrase, groups: Phrase[][], rand: () => number, gender: G
 
 function orderFor(id: string, en: string, roman: string, urdu: string, distractorWords: string[], rand: () => number, phraseIds: string[], explain?: string): Exercise {
   const answer = romanWords(roman);
-  return { kind: 'order', id, en, roman, urdu, answer, tokens: shuffle([...answer, ...distractorWords], rand), explain, phraseIds };
+  return { kind: 'order', id, en, roman, urdu, answer, tokens: notInOrder(shuffle([...answer, ...distractorWords], rand), answer), explain, phraseIds };
+}
+
+/** A shuffle that happens to start with the answer in order is turned once, so there is something to do. */
+function notInOrder<T>(tokens: T[], answer: T[]): T[] {
+  if (tokens.length < 2 || answer.length < 2) return tokens;
+  const same = answer.every((a, i) => tokens[i] === a);
+  return same ? [...tokens.slice(1), tokens[0]] : tokens;
 }
 
 /** "Say it" (anticipation). Single words get no hint tiles: the word itself would be the hint. */
 function sayFor(p: Phrase, id: string, rand: () => number, gender: Gender, name: string): Exercise {
   const words = romanWords(displayForm(p, gender, name).roman).map((w) => w.replace(/[.,!?]/g, ''));
   return { kind: 'say', id, phrase: p, hintWords: words.length >= 2 ? shuffle(words, rand) : [], phraseIds: [p.id] };
+}
+
+function matchOf(group: Phrase[], id: string, gender: Gender, name: string): Exercise {
+  return {
+    kind: 'match',
+    id,
+    pairs: group.map((p) => {
+      const f = displayForm(p, gender, name);
+      return { phraseId: p.id, en: fillSlots(p.en, name), roman: f.roman, urdu: f.urdu, ...(p.emoji ? { emoji: p.emoji } : {}) };
+    }),
+    phraseIds: group.map((p) => p.id),
+  };
+}
+
+/** Adds phrases to a group of options until it has `size`, skipping any that would clash. */
+function topUp(group: Phrase[], candidates: Phrase[], size: number): Phrase[] {
+  const out = [...group];
+  for (const p of candidates) {
+    if (out.length >= size) break;
+    if (!out.some((o) => optionsClash(o, p))) out.push(p);
+  }
+  return out;
+}
+
+// ---------- Tap what you hear / What does this mean? ----------
+
+/** A short line to hear or read (an exchange reply, a word pair, a built sentence). */
+export interface TapLine extends FormPair {
+  en: string;
+  /** Phrases the line practises (counted as checked; marked missed on a wrong answer). */
+  phraseIds?: string[];
+  voice?: string;
+  audio?: string;
+}
+
+/** The phrases (from `among`) whose words appear, in order and next to each other, in a line. */
+export function phrasesIn(roman: string, among: Phrase[]): string[] {
+  // Exact spellings (case aside): spelling keys would also join different words (chhe / chai).
+  const lower = (s: string) => romanWords(s).map((w) => w.toLowerCase());
+  const keys = lower(roman);
+  const out: string[] = [];
+  for (const p of among) {
+    if (p.slot || out.includes(p.id)) continue;
+    const pk = lower(p.roman);
+    if (!pk.length) continue;
+    for (let i = 0; i + pk.length <= keys.length; i++) {
+      if (pk.every((k, j) => keys[i + j] === k)) {
+        out.push(p.id);
+        break;
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * Tap what you hear: the line's Roman Urdu words plus 2-3 known words that are not in it, shuffled.
+ * tokenUrdu (parallel to tokens) lets a tile speak its word: by position when the Urdu has as many
+ * words as the Roman, else from the known words, else null. Never built for a one-word line.
+ */
+export function listenTapFor(line: TapLine, pool: Phrase[], rand: () => number, id: string): Exercise | null {
+  const answer = romanWords(line.roman);
+  if (answer.length < 2) return null;
+  const lex = lexiconFromPhrases(pool);
+  const urdu = urduTokens(line.urdu);
+  const aligned = urdu.length === answer.length;
+  const own = new Set(answer.map(romanKey));
+  const seen = new Set<string>();
+  const candidates: string[] = [];
+  for (const p of pool) {
+    if (p.slot) continue;
+    for (const w of romanWords(p.roman)) {
+      const k = romanKey(w);
+      if (!k || w.includes('{') || own.has(k) || seen.has(k)) continue;
+      seen.add(k);
+      candidates.push(w);
+    }
+  }
+  const extra = shuffle(candidates, rand).slice(0, answer.length >= 4 ? 2 : 3);
+  const tiles = [
+    ...answer.map((t, k) => ({ t, u: aligned ? urdu[k] : (lookupWord(lex, t)?.urdu ?? null) })),
+    ...extra.map((t) => ({ t, u: lookupWord(lex, t)?.urdu ?? null })),
+  ];
+  const mixed = notInOrder(shuffle(tiles, rand), tiles.slice(0, answer.length));
+  return {
+    kind: 'listenTap',
+    id,
+    en: line.en,
+    roman: line.roman,
+    urdu: line.urdu,
+    tokens: mixed.map((x) => x.t),
+    answer,
+    tokenUrdu: mixed.map((x) => x.u),
+    ...(line.voice ? { voice: line.voice } : {}),
+    ...(line.audio ? { audio: line.audio } : {}),
+    phraseIds: line.phraseIds ?? [],
+  };
+}
+
+/**
+ * What does this mean?: the line in Roman Urdu and Urdu, built from English word tiles (its words
+ * plus 2-4 English words from known phrases). Only for plain English of 2-6 words.
+ */
+export function tapMeaningFor(phrase: TapLine & { id?: string }, pool: Phrase[], rand: () => number, id: string): Exercise | null {
+  const words = plainEnglishWords(phrase.en);
+  if (!words || words.length < 2 || words.length > 6) return null;
+  const own = new Set(words.map((w) => w.toLowerCase()));
+  const seen = new Set<string>();
+  const candidates: string[] = [];
+  for (const p of pool) {
+    for (const w of plainEnglishWords(fillSlots(p.en, '')) ?? []) {
+      const k = w.toLowerCase();
+      if (own.has(k) || seen.has(k)) continue;
+      seen.add(k);
+      candidates.push(w);
+    }
+  }
+  if (candidates.length < 2) return null;
+  const extra = shuffle(candidates, rand).slice(0, words.length >= 5 ? 2 : 3);
+  return {
+    kind: 'tapMeaning',
+    id,
+    roman: phrase.roman,
+    urdu: phrase.urdu,
+    en: phrase.en,
+    tokens: notInOrder(shuffle([...words, ...extra], rand), words),
+    answers: [words],
+    ...(phrase.voice ? { voice: phrase.voice } : {}),
+    ...(phrase.audio ? { audio: phrase.audio } : {}),
+    phraseIds: phrase.phraseIds ?? (phrase.id ? [phrase.id] : []),
+  };
+}
+
+/** True when tapped tiles say the line (case and punctuation ignored). */
+export function tilesMatch(got: string[], want: string[]): boolean {
+  const norm = (w: string) => w.toLowerCase().replace(/[^a-z0-9']/g, '');
+  return got.length === want.length && got.every((g, i) => norm(g) === norm(want[i]));
+}
+
+/** The correct reply of an authored exchange, as this learner says it. */
+function replyLine(ex: Extract<AuthoredExercise, { type: 'complete' }>, gender: Gender, name: string): TapLine | null {
+  const o = ex.options[ex.answer];
+  if (!o) return null;
+  const f = forGender(o, gender === 'feminine');
+  return { roman: fillSlots(f.roman, name), urdu: fillSlots(f.urdu, name), en: fillSlots(o.en, name) };
+}
+
+/** A phrase as a line to hear or read. */
+function phraseLine(p: Phrase, gender: Gender, name: string): TapLine {
+  const f = displayForm(p, gender, name);
+  return { roman: f.roman, urdu: f.urdu, en: fillSlots(p.en, name), phraseIds: [p.id], ...(p.audio ? { audio: p.audio } : {}) };
+}
+
+const wordCount = (roman: string) => romanWords(roman).length;
+
+/** The phrases a graded exercise checks. */
+export function checkedPhrases(e: Exercise): string[] {
+  if (!isGraded(e)) return [];
+  const ids = 'phraseIds' in e ? [...e.phraseIds] : [];
+  if ((e.kind === 'listen' || e.kind === 'say' || e.kind === 'translate') && !ids.includes(e.phrase.id)) ids.push(e.phrase.id);
+  return ids;
 }
 
 export interface BuildOptions {
@@ -417,12 +704,7 @@ export function buildLessonExercises(lesson: Lesson, course: Course, idx: Course
   // 4. Mixed practice over the whole lesson
   const matchPhrases = sample(phrases, Math.min(4, phrases.length), rand);
   if (matchPhrases.length >= 3) {
-    out.push({
-      kind: 'match',
-      id: nid('match'),
-      pairs: matchPhrases.map((p) => ({ phraseId: p.id, en: fillSlots(p.en, name), roman: displayForm(p, gender, name).roman })),
-      phraseIds: matchPhrases.map((p) => p.id),
-    });
+    out.push(matchOf(matchPhrases, nid('match'), gender, name));
   }
   out.push(comprehensionMcq(sample(phrases, 1, rand)[0], pool, rand, gender, name, nid('mcq-en')));
   const typeCount = pace === 'fast' ? 2 : pace === 'steady' ? 1 : 0;
@@ -482,12 +764,7 @@ export function buildPatternLesson(
   const fresh = words.filter((w) => !isKnown(w));
   if (known.length >= 3) {
     const group = sample(known, 4, rand);
-    out.push({
-      kind: 'match',
-      id: nid('known'),
-      pairs: group.map((p) => ({ phraseId: p.id, en: fillSlots(p.en, name), roman: displayForm(p, gender, name).roman })),
-      phraseIds: group.map((p) => p.id),
-    });
+    out.push(matchOf(group, nid('known'), gender, name));
   } else if (known.length) {
     out.push(listenFor(known[0], [words, idx.allPhrases], rand, name, nid('known'), gender));
   }
@@ -505,8 +782,13 @@ export function buildPatternLesson(
   chosen.forEach((b, j) => {
     const canTile = !b.slot && romanWords(b.roman).length >= 2;
     out.push(j < tileCount && canTile ? tiles(b) : say(b));
-    // understand a sentence by ear — a new combination when there is one
-    if (j === 2) out.push(listenFor(unchosen[0] ?? chosen[1] ?? b, [builds], rand, name, nid('understand'), gender));
+    // understand a sentence — a new combination when there is one: build its English from word
+    // tiles, or (gentle pace, or no plain English) pick its meaning by ear
+    if (j === 2) {
+      const u = unchosen[0] ?? chosen[1] ?? b;
+      const mean = pace !== 'relaxed' && !u.slot ? tapMeaningFor(phraseLine(u, gender, name), [...builds, ...words], rand, nid('mean')) : null;
+      out.push(mean ?? listenFor(u, [builds], rand, name, nid('understand'), gender));
+    }
     // recall the first sentence after a gap
     if (j === 4 && chosen[0]) out.push(say(chosen[0], 'recall'));
   });
@@ -518,107 +800,341 @@ export function buildPatternLesson(
   return out;
 }
 
-/** Word lessons never run longer than this. */
-export const WORD_LESSON_CAP = 22;
+/** Word lessons never run longer than this (steady pace). */
+export const WORD_LESSON_CAP = 16;
+/** The very first lesson is shorter still. */
+export const FIRST_LESSON_CAP = 11;
+/** Longest word lesson at the other paces (unless a cap is given). */
+const PACE_CAP = { relaxed: 18, steady: WORD_LESSON_CAP, fast: 17 } as const;
+/** A cap this small means the short form (the first-ever lesson). */
+const SHORT_FORM_MAX = 12;
+
+type WordTag = 'core' | 'callback' | 'hear' | 'review' | 'tap' | 'exB';
+interface WordStep {
+  ex: Exercise;
+  tag: WordTag;
+  /** For a hear-and-pick: the index of the word heard. */
+  w?: number;
+}
 
 /**
- * Word lesson, taught like a class: each new word is modelled (intro), the first one said
- * together (repeat), picked from pictures straight away (contrasting it with words just met),
- * and heard again one step later with no text. Then all the words are connected (match), used
- * at once in a tiny real exchange (the lesson's authored exercises), and finally said from the
- * English cue (ask, pause, confirm).
+ * Word lesson (steady pace, new words W1..WN), taught like a class with one rhythm:
+ *  0. the word that was hard last time, by ear (when there is one);
+ *  1. Leni introduces W1, then the learner picks its picture;
+ *  2. every later word is met as a "New word" picture question the learner can work out (the
+ *     other cards are words already met), then the word before it is heard and its picture picked;
+ *  3. tap the pairs: all new words, topped up to 5 with earlier ones;
+ *  4. "How do you say WN?" (word-pair lessons: "What does this mean?" instead);
+ *  5. one review step on an earlier word;
+ *  6. tap what you hear (a 2-5 word line);
+ *  7. one or two real exchanges with a family character;
+ *  8. say two of the new words out loud (the two with the fewest checks).
+ * Then trimmed to the cap: exchange B, the hear-and-picks of W(N-1) and W(N-2), tap what you hear,
+ * the opener, the second say and the review step go first, in that order, while every new word
+ * stays the target of at least three graded exercises.
+ *
+ * A cap of 12 or less gives the short form (the first-ever lesson): steps 1-2, the pairs, one
+ * exchange and one say. Relaxed pace: Leni introduces every word (no working out), no "how do you
+ * say", no tap what you hear. Fast pace: one harder tile step before the says. Word lessons never
+ * use repeat, translate, fill or flashcards (allowTyping is accepted and ignored).
  */
 export function buildWordLesson(
   lesson: Lesson,
-  opts: BuildOptions & { earlier?: Phrase[]; review?: Phrase[]; allowTyping?: boolean; /** hard word from last time: opens the lesson */ callback?: Phrase },
+  opts: BuildOptions & {
+    earlier?: Phrase[];
+    review?: Phrase[];
+    /** Kept for callers; word lessons no longer ask for typing. */
+    allowTyping?: boolean;
+    /** hard word from last time: opens the lesson */
+    callback?: Phrase;
+    cap?: number;
+  },
 ): Exercise[] {
-  const rand = rng(opts.seed ?? Date.now());
+  const seed = opts.seed ?? Date.now();
+  const rand = rng(seed);
   const { gender, name } = opts;
   const pace = opts.pace ?? 'steady';
   const items = lesson.phrases;
-  const earlier = (opts.earlier ?? []).filter((p) => !items.includes(p));
+  const N = items.length;
+  if (!N) return [];
+  const itemIds = new Set(items.map((p) => p.id));
+  const earlier = (opts.earlier ?? []).filter((p) => !itemIds.has(p.id));
   // The most recent lessons first: those are the words the learner is most likely to confuse.
   const recentEarlier = earlier.slice(-12);
-  type Tag = 'core' | 'review' | 'hear' | 'typed' | 'tiles';
-  const out: { ex: Exercise; tag: Tag }[] = [];
-  const push = (ex: Exercise, tag: Tag = 'core') => out.push({ ex, tag });
+  const short = opts.cap !== undefined && opts.cap <= SHORT_FORM_MAX;
+  const cap = opts.cap ?? PACE_CAP[pace];
+  const known = [...items, ...earlier];
   let n = 0;
   const nid = (k: string) => `${lesson.id}:${k}:${n++}`;
+  let steps: WordStep[] = [];
+  const push = (ex: Exercise | null, tag: WordTag = 'core', w?: number) => {
+    if (ex) steps.push(w === undefined ? { ex, tag } : { ex, tag, w });
+  };
+  const callback = opts.callback && !itemIds.has(opts.callback.id) ? opts.callback : undefined;
 
-  // 0. The word that was hard last time, by ear
-  if (opts.callback) push(listenFor(opts.callback, [recentEarlier, earlier, items], rand, name, nid('warm'), gender));
+  // 0. The word that was hard last time, by ear (its other cards are earlier words).
+  if (callback && !short) {
+    const others = [recentEarlier, earlier].map((g) => g.filter((p) => p.id !== callback.id));
+    push(hearFor(callback, others, rand, gender, name, nid('warm')), 'callback');
+  }
 
-  // 1. Teach each word: model it, (say the first one together), pick it from pictures, and hear
-  //    the previous one again with no text.
+  // 1-2. Meet the words: Leni introduces the first; each later one is worked out from the words
+  //      already met, then the word before it is heard again with no text.
   items.forEach((w, i) => {
-    push({ kind: 'intro', id: nid('intro'), phrase: w });
-    if (i === 0) push({ kind: 'repeat', id: nid('repeat'), phrase: w });
-    push(pictureFor(w, [items.slice(0, i), recentEarlier, earlier, items.slice(i + 1)], rand, gender, name, nid('picture')));
-    if (i >= 1) push(listenFor(items[i - 1], [items.slice(0, i + 1), recentEarlier, earlier, items], rand, name, nid('hear'), gender), 'hear');
-  });
-  // 2. Halfway: connect all the new words
-  const pairs = items.length >= 3 ? items.slice(0, 5) : [...items, ...sample(earlier, 3 - items.length, rand)];
-  if (pairs.length >= 3) {
-    push({
-      kind: 'match',
-      id: nid('match'),
-      pairs: pairs.map((p) => ({ phraseId: p.id, en: fillSlots(p.en, name), roman: displayForm(p, gender, name).roman })),
-      phraseIds: pairs.map((p) => p.id),
-    });
-  }
-  // 3. The last word again, by ear
-  const lastWord = items[items.length - 1];
-  if (lastWord) push(listenFor(lastWord, [items, recentEarlier, earlier], rand, name, nid('hear'), gender), 'hear');
-  // 4. Use them at once in a tiny real exchange (authored: order first, then complete)
-  const authored = authoredExercises(lesson, rand, { only: ['order', 'complete'], max: 2 });
-  for (const ex of authored) push(ex);
-  if (!authored.length) {
-    // No exchange written for this lesson: build its two-word items from tiles instead.
-    const pool = [...items, ...recentEarlier];
-    for (const w of items.filter((x) => romanWords(x.roman).length >= 2 && !x.slot).slice(0, 2)) {
-      const f = displayForm(w, gender, name);
-      const own = romanWords(f.roman).map((t) => t.toLowerCase());
-      const extra = sample([...new Set(pool.flatMap((x) => romanWords(x.roman)))].filter((t) => !own.includes(t.toLowerCase()) && !t.includes('{')), 1, rand);
-      push(orderFor(nid('build'), fillSlots(w.en, name), f.roman, f.urdu, extra, rand, [w.id]), 'tiles');
+    const metBefore = [items.slice(0, i), recentEarlier, earlier];
+    const discover = i > 0 && pace !== 'relaxed' ? discoverFor(w, metBefore, rand, gender, name, nid('discover')) : null;
+    if (discover) push(discover);
+    else {
+      push({ kind: 'intro', id: nid('intro'), phrase: w });
+      push(pictureFor(w, [...metBefore, items.slice(i + 1)], rand, gender, name, nid('picture')));
     }
-  }
-  // 5. A couple of words from earlier lessons (due ones first; none on a gentle pace)
-  const reviewPool = [...items, ...earlier];
-  (opts.review ?? [])
-    .filter((p) => !items.includes(p))
-    .slice(0, pace === 'relaxed' ? 0 : 2)
-    .forEach((w, k) => {
-      push(
-        k % 2 ? comprehensionMcq(w, reviewPool, rand, gender, name, nid('review')) : listenFor(w, [reviewPool], rand, name, nid('review'), gender),
-        'review',
-      );
-    });
-  // 6. Typing, only for quick learners a few lessons in
-  if (opts.allowTyping && pace === 'fast' && items.length) {
-    const w = sample(items, 1, rand)[0];
-    push({ kind: 'translate', id: nid('translate'), phrase: w, accepted: acceptedRoman(w), phraseIds: [w.id] }, 'typed');
-  }
-  // 7. Finish: say each new word from the English cue, then hear Leni (at most four)
-  for (const w of shuffle(items.slice(-4), rand)) push(sayFor(w, nid('final'), rand, gender, name));
+    if (i >= 1) push(hearFor(items[i - 1], [items.slice(0, i + 1), recentEarlier, earlier], rand, gender, name, nid('hear')), 'hear', i - 1);
+  });
 
-  // Hard cap: drop review first, then listen checks beyond the third, then typing, then tiles.
-  const dropLast = (tag: Tag) => {
-    for (let i = out.length - 1; i >= 0; i--) {
-      if (out[i].tag === tag) {
-        out.splice(i, 1);
-        return true;
+  // 3. Tap the pairs: every new word, topped up to five with review words, then recent ones.
+  const pairs = topUp(items.slice(0, 5), [...(opts.review ?? []).filter((p) => !itemIds.has(p.id)), ...[...recentEarlier].reverse()], 5);
+  if (pairs.length >= 3) push(matchOf(pairs, nid('match'), gender, name));
+
+  const authored = authoredExercises(lesson, rand, { only: ['complete'], max: 2 });
+
+  if (short) {
+    // First-ever lesson: one exchange and one spoken word, then hear-and-picks go from the last.
+    push(authored[0] ?? null);
+    const last = items[N - 1];
+    steps.push({ ex: sayFor(last, nid('final'), rand, gender, name), tag: 'core' });
+    while (steps.length > cap) {
+      let k = -1;
+      for (let j = steps.length - 1; j >= 0; j--) {
+        if (steps[j].tag !== 'hear') continue;
+        const without = steps.filter((_, x) => x !== j);
+        if (minChecks(without, items) >= 2) {
+          k = j;
+          break;
+        }
+      }
+      if (k < 0) break;
+      steps.splice(k, 1);
+    }
+    return steps.map((s) => s.ex);
+  }
+
+  // 4. Recall the last word: "How do you say ...?" (word-pair lessons: "What does this mean?").
+  if (pace !== 'relaxed') {
+    const pairLesson = items.filter((p) => wordCount(p.roman) >= 2).length * 2 > N;
+    let recall: Exercise | null = null;
+    if (pairLesson) {
+      for (const w of [items[N - 1], ...items.slice(0, N - 1).reverse()]) {
+        if (wordCount(w.roman) < 2 || w.slot) continue;
+        recall = tapMeaningFor(phraseLine(w, gender, name), known, rand, nid('mean'));
+        if (recall) break;
       }
     }
-    return false;
-  };
-  while (out.length > WORD_LESSON_CAP) {
-    if (dropLast('review')) continue;
-    if (out.filter((o) => o.tag === 'hear').length > 3 && dropLast('hear')) continue;
-    if (dropLast('typed')) continue;
-    if (dropLast('tiles')) continue;
-    break;
+    const last = items[N - 1];
+    const groups = [items, recentEarlier, earlier];
+    push(recall ?? (sameInEnglish(last, name) ? hearFor(last, groups, rand, gender, name, nid('assist')) : null) ?? mcqFor(last, groups, rand, gender, name, nid('assist')));
   }
-  return out.map((o) => o.ex);
+
+  // 5. One review step on an earlier word (due or missed ones first).
+  const reviewList = (opts.review ?? []).filter((p) => !itemIds.has(p.id));
+  // Not the opener's word again while there is another earlier word to bring back.
+  const reviewWord =
+    reviewList.find((p) => p.id !== callback?.id) ?? [...earlier].reverse().find((p) => p.id !== callback?.id) ?? reviewList[0] ?? earlier[earlier.length - 1];
+  if (reviewWord) {
+    const others = [recentEarlier, earlier, items];
+    const even = Math.abs(Math.trunc(seed)) % 2 === 0;
+    const byEar = !even && sameInEnglish(reviewWord, name) ? hearFor(reviewWord, others, rand, gender, name, nid('review')) : null;
+    push(even ? hearFor(reviewWord, others, rand, gender, name, nid('review')) : (byEar ?? mcqFor(reviewWord, others, rand, gender, name, nid('review'))), 'review');
+  }
+
+  // 6. Tap what you hear: the first exchange reply of 2-5 words, else a word pair of the lesson.
+  let tapLine: TapLine | null = null;
+  if (pace !== 'relaxed') {
+    for (const a of lesson.exercises ?? []) {
+      if (a.type !== 'complete') continue;
+      const l = replyLine(a, gender, name);
+      if (l && wordCount(l.roman) >= 2 && wordCount(l.roman) <= 5) {
+        tapLine = l;
+        break;
+      }
+    }
+    if (!tapLine) {
+      const w = items.find((p) => !p.slot && wordCount(p.roman) >= 2 && wordCount(p.roman) <= 5);
+      if (w) tapLine = phraseLine(w, gender, name);
+    }
+    if (tapLine) push(listenTapFor({ ...tapLine, phraseIds: phrasesIn(tapLine.roman, known) }, known, rand, nid('tap')), 'tap');
+  }
+
+  // 7. The words in a real exchange (a second one at steady and fast pace).
+  authored.forEach((ex, k) => {
+    if (k === 0) push(ex);
+    else if (pace !== 'relaxed') push(ex, 'exB');
+  });
+
+  // Fast pace: one harder step, English to Urdu tiles.
+  if (pace === 'fast') {
+    const first = (lesson.exercises ?? []).find((a): a is Extract<AuthoredExercise, { type: 'complete' }> => a.type === 'complete');
+    const fromExchange = first ? replyLine(first, gender, name) : null;
+    const lines = [
+      ...(fromExchange && wordCount(fromExchange.roman) >= 2 ? [fromExchange] : []),
+      ...items.filter((p) => !p.slot && wordCount(p.roman) >= 2).map((p) => phraseLine(p, gender, name)),
+    ];
+    // Not the line just heard in "tap what you hear", when there is another.
+    const line = lines.find((l) => l.roman !== tapLine?.roman) ?? lines[0];
+    if (line) {
+      const own = new Set(romanWords(line.roman).map(romanKey));
+      const extra = sample(
+        [...new Map(known.filter((p) => !p.slot).flatMap((p) => romanWords(p.roman)).map((w) => [romanKey(w), w])).entries()].filter(([k]) => !own.has(k)).map(([, w]) => w),
+        2,
+        rand,
+      );
+      push(orderFor(nid('stretch'), line.en, line.roman, line.urdu, extra, rand, phrasesIn(line.roman, known)));
+    }
+  }
+
+  // Trim to the cap, keeping every new word checked three times (two says can make up a check
+  // each) and, when there are earlier words, at least one step on one of them.
+  let says = 2;
+  const hasEarlier = earlier.length > 0 || !!callback || reviewList.length > 0;
+  const feasible = (list: WordStep[], sayCount: number) => {
+    let under = 0;
+    for (const c of checkCounts(list, items).values()) {
+      if (c < 2) return false;
+      if (c < 3) under++;
+    }
+    if (under > sayCount) return false;
+    return !hasEarlier || list.some((s) => checkedPhrases(s.ex).some((id) => !itemIds.has(id)));
+  };
+  const guarded = feasible(steps, says);
+  const fits = () => steps.length + says <= cap;
+  const order: (((s: WordStep) => boolean) | 'say')[] = [
+    (s) => s.tag === 'exB',
+    (s) => s.tag === 'hear' && s.w === N - 2,
+    (s) => s.tag === 'hear' && s.w === N - 3,
+    (s) => s.tag === 'tap',
+    (s) => s.tag === 'callback',
+    'say',
+    (s) => s.tag === 'review',
+  ];
+  for (const force of guarded ? [false, true] : [true]) {
+    for (const rule of order) {
+      if (fits()) break;
+      if (rule === 'say') {
+        if (says > 1 && (force || feasible(steps, says - 1))) says--;
+        continue;
+      }
+      const k = findLast(steps, rule);
+      if (k < 0) continue;
+      const without = steps.filter((_, j) => j !== k);
+      if (force || feasible(without, says)) steps = without;
+    }
+  }
+  // An unusually small cap: drop hear-and-picks from the last.
+  while (!fits()) {
+    const k = findLast(steps, (s) => s.tag === 'hear');
+    if (k < 0) break;
+    steps.splice(k, 1);
+  }
+
+  // 8. Say the words with the fewest checks so far (ties: the later word first).
+  const counts = checkCounts(steps, items);
+  const sayWords = items
+    .map((w, i) => ({ w, i, c: counts.get(w.id) ?? 0 }))
+    .sort((a, b) => a.c - b.c || b.i - a.i)
+    .slice(0, says);
+  for (const { w } of sayWords) steps.push({ ex: sayFor(w, nid('final'), rand, gender, name), tag: 'core' });
+  return steps.map((s) => s.ex);
+}
+
+function findLast<T>(list: T[], pred: (x: T) => boolean): number {
+  for (let i = list.length - 1; i >= 0; i--) if (pred(list[i])) return i;
+  return -1;
+}
+
+/** How many graded steps check each of the given words. */
+function checkCounts(steps: { ex: Exercise }[], words: Phrase[]): Map<string, number> {
+  const m = new Map(words.map((w) => [w.id, 0]));
+  for (const s of steps) for (const id of checkedPhrases(s.ex)) if (m.has(id)) m.set(id, m.get(id)! + 1);
+  return m;
+}
+
+function minChecks(steps: { ex: Exercise }[], words: Phrase[]): number {
+  return Math.min(...checkCounts(steps, words).values());
+}
+
+/**
+ * Unit review: 12-14 graded steps over the words of a unit's word lessons (only `lessonIds` when
+ * given), with the words in `warmup` asked first: hear-and-picks, tap the pairs, "how do you say",
+ * picture questions, tap what you hear / what does this mean from the unit's exchanges and word
+ * pairs, a second set of pairs for big units, and two words said out loud at the end.
+ * Ids start with 'ur:<unitId>:'. Empty when fewer than 4 words are available.
+ */
+export function buildUnitReview(unit: Unit, opts: BuildOptions & { lessonIds?: string[] }): Exercise[] {
+  const rand = rng(opts.seed ?? Date.now());
+  const { gender, name } = opts;
+  const lessons = unit.lessons.filter((l) => l.kind === 'words' && (!opts.lessonIds || opts.lessonIds.includes(l.id)));
+  const words = [...new Map(lessons.flatMap((l) => l.phrases).map((p) => [p.id, p])).values()];
+  if (words.length < 4) return [];
+  const byId = new Map(words.map((w) => [w.id, w]));
+  const first = [...new Set((opts.warmup ?? []).map((p) => p.id))].map((id) => byId.get(id)).filter((p): p is Phrase => !!p);
+  const queue = [...first, ...shuffle(words.filter((w) => !first.includes(w)), rand)];
+  let qi = 0;
+  const nextWord = () => queue[qi++ % queue.length];
+  let n = 0;
+  const nid = (k: string) => `ur:${unit.id}:${k}:${n++}`;
+  const out: Exercise[] = [];
+  const add = (ex: Exercise | null) => ex && out.push(ex);
+  const hear = () => {
+    const w = nextWord();
+    add(hearFor(w, [words], rand, gender, name, nid('hear')) ?? listenFor(w, [words], rand, name, nid('hear'), gender));
+  };
+  const picture = () => add(pictureFor(nextWord(), [words], rand, gender, name, nid('picture')));
+  const assist = () => {
+    const w = nextWord();
+    add(
+      sameInEnglish(w, name)
+        ? (hearFor(w, [words], rand, gender, name, nid('hear')) ?? listenFor(w, [words], rand, name, nid('hear'), gender))
+        : mcqFor(w, [words], rand, gender, name, nid('assist')),
+    );
+  };
+
+  // Lines to hear or read: exchange replies of 2-5 words, then word pairs.
+  const lines: TapLine[] = [];
+  for (const l of lessons) {
+    for (const a of l.exercises ?? []) {
+      if (a.type !== 'complete') continue;
+      const line = replyLine(a, gender, name);
+      if (line && wordCount(line.roman) >= 2 && wordCount(line.roman) <= 5 && !lines.some((x) => x.roman === line.roman)) lines.push(line);
+    }
+  }
+  for (const w of words) if (!w.slot && wordCount(w.roman) >= 2 && wordCount(w.roman) <= 5) lines.push(phraseLine(w, gender, name));
+  const withIds = (l: TapLine): TapLine => ({ ...l, phraseIds: phrasesIn(l.roman, words) });
+  const tapLines = shuffle(lines, rand);
+  const tap1 = tapLines.length ? listenTapFor(withIds(tapLines[0]), words, rand, nid('tap')) : null;
+  let tap2: Exercise | null = null;
+  for (const l of tapLines.slice(1)) {
+    tap2 = tapMeaningFor(withIds(l), words, rand, nid('mean'));
+    if (tap2) break;
+  }
+  if (!tap2 && tapLines[1]) tap2 = listenTapFor(withIds(tapLines[1]), words, rand, nid('tap'));
+
+  const firstPairs = topUp([], queue, 5);
+  const secondPairs = words.length >= 10 ? topUp([], queue.filter((w) => !firstPairs.includes(w)), 5) : [];
+
+  hear();
+  picture();
+  assist();
+  if (firstPairs.length >= 3) add(matchOf(firstPairs, nid('match'), gender, name));
+  hear();
+  picture();
+  add(tap1);
+  assist();
+  if (secondPairs.length >= 3) add(matchOf(secondPairs, nid('match'), gender, name));
+  add(tap2);
+  // Top up to twelve steps (with the two says) with more quick questions.
+  const extras = [hear, picture, assist];
+  for (let k = 0; out.length + 2 < 12; k++) extras[k % extras.length]();
+  for (const w of queue.slice(0, 2)) out.push(sayFor(w, nid('final'), rand, gender, name));
+  return out;
 }
 
 /** Mixed review from due/weak phrases: recall in both directions, listening and flashcards. */
@@ -667,12 +1183,7 @@ export function buildMatchExercises(phrases: Phrase[], opts: BuildOptions): Exer
   const out: Exercise[] = [];
   for (let i = 0; i + 3 <= phrases.length; i += 4) {
     const group = phrases.slice(i, i + 4);
-    out.push({
-      kind: 'match',
-      id: `match:${i}`,
-      pairs: group.map((p) => ({ phraseId: p.id, en: fillSlots(p.en, opts.name), roman: displayForm(p, opts.gender, opts.name).roman })),
-      phraseIds: group.map((p) => p.id),
-    });
+    out.push(matchOf(group, `match:${i}`, opts.gender, opts.name));
   }
   return out;
 }
@@ -689,13 +1200,15 @@ export function buildOrderExercises(phrases: Phrase[], opts: BuildOptions): Exer
 // ---------- Mistakes are teaching moments ----------
 
 /**
- * What to do after a mistake. For a phrase-based choice or listening question: an ungraded intro
- * card for the phrase (shown next), then the same question asked the other way round (Roman
- * Urdu choice <-> listening), built from the options already on the exercise. Anything else
- * comes back as itself with a new id.
+ * What to do after a mistake. For a phrase-based choice or listening question (picture questions,
+ * new words and hear-and-picks included): an ungraded intro card for the phrase (shown next), then
+ * the same question asked the other way round (Roman Urdu choice <-> listening), built from the
+ * options already on the exercise; picture cards stay picture cards. Anything else (tap what you
+ * hear and what does this mean included) comes back as itself with a new id.
  */
 export function reteach(ex: Exercise): Exercise[] {
   if (ex.kind === 'mcq' && ex.phrase && ex.options.every((o) => o.roman && o.en)) {
+    const emoji = ex.options.every((o) => o.emoji) ? ex.options.map((o) => o.emoji!) : null;
     return [
       { kind: 'intro', id: `${ex.id}:reteach`, phrase: ex.phrase },
       {
@@ -707,18 +1220,26 @@ export function reteach(ex: Exercise): Exercise[] {
         phraseIds: ex.phraseIds,
         optionRoman: ex.options.map((o) => o.roman!),
         optionUrdu: ex.options.map((o) => o.urdu ?? ''),
+        ...(emoji ? { optionEmoji: emoji } : {}),
       },
     ];
   }
   if (ex.kind === 'listen' && ex.optionRoman && ex.optionRoman.length === ex.options.length) {
     const roman = ex.optionRoman;
+    const emoji = ex.optionEmoji && ex.optionEmoji.length === ex.options.length && ex.optionEmoji.every(Boolean) ? ex.optionEmoji : null;
     return [
       { kind: 'intro', id: `${ex.id}:reteach`, phrase: ex.phrase },
       {
         kind: 'mcq',
         id: `${ex.id}:again`,
         prompt: `How do you say "${ex.options[ex.answer]}"?`,
-        options: ex.options.map((en, i) => ({ label: roman[i], roman: roman[i], urdu: ex.optionUrdu?.[i] || undefined, en })),
+        options: ex.options.map((en, i) => ({
+          label: roman[i],
+          roman: roman[i],
+          urdu: ex.optionUrdu?.[i] || undefined,
+          en,
+          ...(emoji ? { emoji: emoji[i] } : {}),
+        })),
         answer: ex.answer,
         phraseIds: ex.phraseIds,
         optionsAreRoman: true,
@@ -743,6 +1264,8 @@ export function exerciseTarget(ex: Exercise, gender: Gender, name: string): { ro
     case 'intro':
       return ofPhrase(ex.phrase);
     case 'order':
+    case 'listenTap':
+    case 'tapMeaning':
       return { roman: ex.roman, en: ex.en };
     case 'complete': {
       const o = ex.options[ex.answer];
@@ -758,7 +1281,8 @@ export function exerciseTarget(ex: Exercise, gender: Gender, name: string): { ro
 /**
  * Every Urdu line an exercise can play, in the voice that plays it, so a lesson's audio can be
  * fetched before it is needed (contract K5: audio.warm). Leni models words, the lesson's
- * characters speak listening checks, dialogue and context lines.
+ * characters speak listening checks, new words, dialogue and context lines; Roman options, pair
+ * tiles and word tiles speak their own word.
  */
 export function exerciseAudio(ex: Exercise, o: { gender: Gender; name: string; host?: string }): Playable[] {
   const fem = o.gender === 'feminine';
@@ -783,10 +1307,24 @@ export function exerciseAudio(ex: Exercise, o: { gender: Gender; name: string; h
       out = [ph(ex.phrase, o.host), ph(ex.phrase, 'leni')];
       break;
     case 'mcq':
-      if (ex.phrase) out = [ph(ex.phrase, 'leni')];
+      if (ex.phrase) out = ex.isNew ? [ph(ex.phrase, o.host), ph(ex.phrase, 'leni')] : [ph(ex.phrase, 'leni')];
+      if (ex.optionsAreRoman) for (const opt of ex.options) if (opt.urdu) out.push({ urdu: opt.urdu, roman: opt.roman, voice: 'leni' });
+      break;
+    case 'match':
+      out = ex.pairs.filter((p) => p.urdu).map((p) => ({ urdu: p.urdu!, roman: p.roman, voice: 'leni' }));
       break;
     case 'order':
       out = [{ urdu: ex.urdu, roman: ex.roman, voice: 'leni' }];
+      break;
+    case 'listenTap':
+      out = [
+        { urdu: ex.urdu, roman: ex.roman, audio: ex.audio, voice: ex.voice ?? o.host },
+        { urdu: ex.urdu, roman: ex.roman, audio: ex.audio, voice: 'leni' },
+        ...(ex.tokenUrdu ?? []).filter((u): u is string => !!u).map((u) => ({ urdu: u })),
+      ];
+      break;
+    case 'tapMeaning':
+      out = [{ urdu: ex.urdu, roman: ex.roman, audio: ex.audio, voice: ex.voice ?? o.host }];
       break;
     case 'complete':
       out = [

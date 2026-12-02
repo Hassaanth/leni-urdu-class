@@ -13,14 +13,31 @@ import { peekSession } from '../lib/resume';
 import { TEACHER } from '../lib/teacher';
 import { AUTOSTART_KEY, starsFor } from './LessonPage';
 import { useCharacter } from '../state/course';
-import type { Unit } from '../types';
+import type { Lesson, Unit } from '../types';
 
 export function nextLesson(s: ProgressState, idx: CourseIndexes) {
   return idx.lessons.find((l) => !s.lessons[l.id]) ?? null;
 }
 
+/** The pictures of a word lesson's words, in order (words without a picture are left out). */
+export function lessonEmoji(l: Lesson): string[] {
+  return l.kind === 'words' ? l.phrases.map((p) => p.emoji).filter((e): e is string => !!e) : [];
+}
+
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+/** A unit made only of word lessons gets a Review row once this many of its lessons are done. */
+export const UNIT_REVIEW_AFTER = 2;
+
+/** Does this unit end with a Review row (only word lessons in it, and at least two of them done)? */
+export function unitReviewOffered(unit: Unit, s: Pick<ProgressState, 'lessons'>): boolean {
+  if (!unit.lessons.length || !unit.lessons.every((l) => l.kind === 'words')) return false;
+  return unit.lessons.filter((l) => s.lessons[l.id]).length >= UNIT_REVIEW_AFTER;
+}
+
 /** First run: one card. One tap and the first word plays. */
-function Onboarding({ firstLessonId }: { firstLessonId?: string }) {
+function Onboarding({ firstLesson }: { firstLesson?: Lesson }) {
+  const firstLessonId = firstLesson?.id;
   const settings = useProgress((s) => s.settings);
   const [name, setName] = useState(settings.learnerName);
   const save = () =>
@@ -46,6 +63,11 @@ function Onboarding({ firstLessonId }: { firstLessonId?: string }) {
       <p>
         Welcome to Leni Urdu Class. I'm Leni — I'll teach you to speak Urdu the way it is really spoken in Pakistan, a few words at a time. What should I call you?
       </p>
+      {firstLesson && (
+        <p className="lp-first">
+          Your first lesson: {plural(firstLesson.phrases.length, firstLesson.kind === 'words' ? 'word' : 'phrase')}, about 2 minutes.
+        </p>
+      )}
       <label>
         <span className="sr-only">Your first name (optional)</span>
         <input
@@ -116,7 +138,7 @@ export function LearnPage() {
       </header>
 
       {!s.settings.onboarded ? (
-        <Onboarding firstLessonId={idx.lessons[0]?.id} />
+        <Onboarding firstLesson={idx.lessons[0]} />
       ) : (
         <>
           {pausedLesson && paused && (
@@ -138,7 +160,20 @@ export function LearnPage() {
             {next ? (
               <>
                 <div className="small muted">Next lesson · {idx.unitByLesson.get(next.id)?.title}</div>
-                <div style={{ fontSize: '1.25rem', fontWeight: 800, margin: '2px 0 12px' }}>{next.title}</div>
+                <div style={{ fontSize: '1.25rem', fontWeight: 800, margin: '2px 0 0' }}>{next.title}</div>
+                {next.kind === 'words' && (
+                  <div className="lp-hero-meta">
+                    {lessonEmoji(next).length > 0 && (
+                      <span className="lp-emoji" aria-hidden>
+                        {lessonEmoji(next).join(' ')}
+                      </span>
+                    )}
+                    <span>
+                      {plural(next.phrases.length, 'new word')} · about {doneLessons === 0 ? 2 : 3} min
+                    </span>
+                  </div>
+                )}
+                <div style={{ height: 12 }} />
                 <a className="btn accent block" href={href(`/lesson/${next.id}`)}>
                   {doneLessons === 0 ? 'Start your first lesson' : 'Continue learning'}
                 </a>
@@ -217,6 +252,8 @@ export function LearnPage() {
                       {u.lessons.map((l) => {
                         const done = !!s.lessons[l.id];
                         const current = next?.id === l.id;
+                        const words = l.kind === 'words';
+                        const emoji = lessonEmoji(l);
                         return (
                           <li key={l.id}>
                             <a className="lesson-item" href={href(`/lesson/${l.id}`)}>
@@ -225,15 +262,23 @@ export function LearnPage() {
                               </span>
                               <span className="grow">
                                 <strong>{l.title}</strong>
+                                {emoji.length > 0 && (
+                                  <span className="lp-emoji" aria-hidden>
+                                    {emoji.join(' ')}
+                                  </span>
+                                )}
                                 <div className="small muted">
                                   {done ? (
                                     <span className="lesson-stars" aria-label={`${starsFor(s.lessons[l.id].bestAccuracy)} stars`}>
                                       {'★'.repeat(starsFor(s.lessons[l.id].bestAccuracy))}
                                       {'☆'.repeat(3 - starsFor(s.lessons[l.id].bestAccuracy))}
                                     </span>
+                                  ) : words ? (
+                                    plural(l.phrases.length, 'word')
                                   ) : (
                                     `${l.phrases.length} phrases`
                                   )}
+                                  {done && words ? ` · ${plural(l.phrases.length, 'word')}` : ''}
                                   {current ? ' · up next' : ''}
                                 </div>
                               </span>
@@ -242,6 +287,19 @@ export function LearnPage() {
                           </li>
                         );
                       })}
+                      {unitReviewOffered(u, s) && (
+                        <li>
+                          <a className="lesson-item lp-review" href={href(`/practice/unit-${u.id}`)}>
+                            <span className="lesson-dot lp-review-dot" aria-hidden>
+                              🔁
+                            </span>
+                            <span className="grow">
+                              <strong>Review: {u.title}</strong>
+                              <div className="small muted">Mixed practice with this unit's words</div>
+                            </span>
+                          </a>
+                        </li>
+                      )}
                     </ul>
                   </div>
                 ))}

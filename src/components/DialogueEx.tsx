@@ -58,7 +58,7 @@ function ListenAll({ ex, form, voiceOf }: { ex: Of } & Helpers) {
     if (!stop.current) setPlaying(null);
   };
   return (
-    <div>
+    <div data-kind="dialogue">
       <div className="ex-kicker">Listen to a real conversation</div>
       <h2 className="ex-title">{d.title}</h2>
       <div className="row wrap" style={{ marginBottom: 12 }}>
@@ -138,7 +138,7 @@ function SpeakPart({ ex, api, form, voiceOf, name }: { ex: Of; api: ExApi; name:
   };
 
   return (
-    <div>
+    <div data-kind="dialogue">
       <div className="ex-kicker">Your turn to talk</div>
       <h2 className="ex-title">{d.title}</h2>
       <div className="dialogue">

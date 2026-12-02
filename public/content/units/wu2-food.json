@@ -329,6 +329,125 @@
           "explain": "\"Mazedaar\" = delicious. Every cook loves to hear it."
         }
       ]
+    },
+    {
+      "id": "w30",
+      "kind": "words",
+      "title": "Fruit",
+      "objective": "Name the fruit in Khala's bowl.",
+      "phrases": [
+        {
+          "id": "v-seb",
+          "emoji": "🍎",
+          "roman": "seb",
+          "urdu": "سیب",
+          "en": "apple",
+          "kind": "word",
+          "accept": [
+            "saib"
+          ]
+        },
+        {
+          "id": "v-kela",
+          "emoji": "🍌",
+          "roman": "kela",
+          "urdu": "کیلا",
+          "en": "banana",
+          "kind": "word",
+          "accept": [
+            "kaila"
+          ]
+        },
+        {
+          "id": "v-angoor",
+          "emoji": "🍇",
+          "roman": "angoor",
+          "urdu": "انگور",
+          "en": "grapes",
+          "kind": "word",
+          "note": "Angoor means grapes: one word for the whole bunch.",
+          "accept": [
+            "angur"
+          ]
+        },
+        {
+          "id": "v-tarbooz",
+          "emoji": "🍉",
+          "roman": "tarbooz",
+          "urdu": "تربوز",
+          "en": "watermelon",
+          "kind": "word",
+          "accept": [
+            "tarbuz"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w30-1",
+          "context": [
+            {
+              "speaker": "Khala",
+              "roman": "Seb? Kela?",
+              "urdu": "سیب؟ کیلا؟",
+              "en": "An apple? A banana?"
+            }
+          ],
+          "prompt": "Khala holds out the fruit bowl. You would like a banana.",
+          "options": [
+            {
+              "roman": "Ji, seb. Shukriya.",
+              "urdu": "جی، سیب۔ شکریہ۔",
+              "en": "Yes, an apple. Thank you."
+            },
+            {
+              "roman": "Ji, kela. Shukriya.",
+              "urdu": "جی، کیلا۔ شکریہ۔",
+              "en": "Yes, a banana. Thank you."
+            },
+            {
+              "roman": "Bas, shukriya.",
+              "urdu": "بس، شکریہ۔",
+              "en": "That's enough, thank you."
+            }
+          ],
+          "answer": 1,
+          "explain": "\"Kela\" = banana. Name the one you want, then say \"shukriya\"."
+        },
+        {
+          "type": "complete",
+          "id": "x-w30-2",
+          "context": [
+            {
+              "speaker": "Khala",
+              "roman": "Angoor? Aam?",
+              "urdu": "انگور؟ آم؟",
+              "en": "Grapes? A mango?"
+            }
+          ],
+          "prompt": "Khala offers you grapes or a mango. You only want some of the cold watermelon.",
+          "options": [
+            {
+              "roman": "Ji, angoor, please.",
+              "urdu": "جی، انگور، پلیز۔",
+              "en": "Yes, grapes, please."
+            },
+            {
+              "roman": "Ji, aam. Shukriya.",
+              "urdu": "جی، آم۔ شکریہ۔",
+              "en": "Yes, a mango. Thank you."
+            },
+            {
+              "roman": "Nahi, shukriya. Bas tarbooz.",
+              "urdu": "نہیں، شکریہ۔ بس تربوز۔",
+              "en": "No, thank you. Just watermelon."
+            }
+          ],
+          "answer": 2,
+          "explain": "\"Bas tarbooz\" = just watermelon. Here bas means \"just\"."
+        }
+      ]
     }
   ],
   "guide": [

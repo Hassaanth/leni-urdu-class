@@ -108,6 +108,77 @@ describe('characters, story and guidebooks', () => {
   });
 });
 
+describe('everyday words (w30-w47, units wu8-wu12)', () => {
+  const range = (prefix: string, from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => `${prefix}${from + i}`);
+  const NEW_LESSONS = range('w', 30, 47);
+
+  it('keeps every earlier lesson id', async () => {
+    const idx = buildIndexes((await loadCourse(fsFetcher)).course);
+    for (const id of [...range('w', 1, 29), ...range('p', 1, 4)]) expect(idx.lessonById.has(id), id).toBe(true);
+  });
+
+  it('adds w30-w47 as word lessons of 4-5 picture words each', async () => {
+    const idx = buildIndexes((await loadCourse(fsFetcher)).course);
+    for (const id of NEW_LESSONS) {
+      const l = idx.lessonById.get(id);
+      expect(l, id).toBeDefined();
+      expect(l!.kind, id).toBe('words');
+      expect(l!.phrases.length, id).toBeGreaterThanOrEqual(4);
+      expect(l!.phrases.length, id).toBeLessThanOrEqual(5);
+      for (const p of l!.phrases) {
+        expect(p.kind, p.id).toBe('word');
+        expect(p.emoji, p.id).toBeTruthy();
+        expect(p.id, p.roman).toBe(`v-${p.roman.toLowerCase().replace(/\s+/g, '')}`);
+      }
+    }
+  });
+
+  it('has 51 word lessons, all before the first sentence lesson b1', async () => {
+    const idx = buildIndexes((await loadCourse(fsFetcher)).course);
+    const words = idx.lessons.filter((l) => l.kind === 'words');
+    expect(words).toHaveLength(51);
+    const b1 = idx.lessons.findIndex((l) => l.id === 'b1');
+    expect(b1).toBeGreaterThan(0);
+    for (const l of words) expect(idx.lessons.indexOf(l), l.id).toBeLessThan(b1);
+  });
+
+  it('puts the new lessons and units where the plan says', async () => {
+    const { course } = await loadCourse(fsFetcher);
+    const ids = (unitId: string) => course.units.find((u) => u.id === unitId)!.lessons.map((l) => l.id);
+    expect(ids('wu2').at(-1)).toBe('w30');
+    expect(ids('wu3')).toEqual(['w7', 'w8', 'w27', 'w31', 'w9']);
+    expect(ids('wu4').at(-1)).toBe('w32');
+    const plan: [string, number, string, string[]][] = [
+      ['wu8', 1, 'khala', ['w33', 'w34', 'w35']],
+      ['wu9', 1, 'zara', ['w36', 'w37', 'w38']],
+      ['wu10', 2, 'bilal', ['w39', 'w40', 'w41']],
+      ['wu11', 2, 'dada', ['w42', 'w43', 'w44']],
+      ['wu12', 2, 'hamza', ['w45', 'w46', 'w47']],
+    ];
+    for (const [id, level, host, lessons] of plan) {
+      const u = course.units.find((x) => x.id === id);
+      expect(u, id).toBeDefined();
+      expect(u!.level, id).toBe(level);
+      expect(u!.host, id).toBe(host);
+      expect(ids(id), id).toEqual(lessons);
+      expect(u!.story?.trim(), id).toBeTruthy();
+      expect(u!.description.trim(), id).toBeTruthy();
+      // the guide's examples come from this unit
+      const own = new Set(u!.lessons.flatMap((l) => l.phrases.map((p) => p.id)));
+      for (const g of u!.guide!) for (const ex of g.examples) expect(own.has(ex), `${id}: ${ex}`).toBe(true);
+    }
+    expect(course.units.map((u) => u.id)).toEqual([
+      'wu1', 'wu2', 'wu3', 'wu4', 'wu8', 'wu9', 'wp1', 'wu5', 'wu6', 'wu7', 'wu10', 'wu11', 'wu12',
+      'bb1', 'bb2', 'bb3', 'u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'u7', 'u8',
+    ]);
+  });
+
+  it('numbers the chapters 1, 2, 3 ... in course order', async () => {
+    const { course } = await loadCourse(fsFetcher);
+    course.units.forEach((u, i) => expect(u.chapter, u.id).toMatch(new RegExp(`^Chapter ${i + 1} · \\S`)));
+  });
+});
+
 describe('Words-first path', () => {
   it('teaches every word lesson first, then Building Blocks sentences that only use words already taught (or explained in a note)', async () => {
     const { course } = await loadCourse(fsFetcher);

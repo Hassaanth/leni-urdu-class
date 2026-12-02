@@ -421,3 +421,28 @@ export function speechFeedback(a: SpeechAssessment, romanHint?: string): { title
 export function fillSlots(s: string, name: string): string {
   return s.replace(SLOT_RE, (_m, key: string) => (key === 'name' ? name : `[${key}]`));
 }
+
+/**
+ * The words of an Urdu-script line with punctuation dropped but letters left exactly as written,
+ * so one word can be spoken on its own (normalizeUrdu would change letters such as آ).
+ */
+export function urduTokens(s: string): string[] {
+  return s
+    .replace(/[۔؟،؛!?.,:;"'“”()…«»]/g, ' ')
+    .split(/\s+/)
+    .map((w) => w.trim())
+    .filter((w) => /[؀-ۿ]/.test(w));
+}
+
+/**
+ * The words of a short, plain English line ("No, thank you." -> No / thank / you), or null when it
+ * is not plain: a slash, a bracket or anything other than letters and apostrophes.
+ */
+export function plainEnglishWords(en: string): string[] | null {
+  if (/[/()[\]{}]/.test(en)) return null;
+  const words = en
+    .split(/\s+/)
+    .map((w) => w.replace(/^[^A-Za-z']+|[^A-Za-z']+$/g, ''))
+    .filter(Boolean);
+  return words.length && words.every((w) => /^[A-Za-z']+$/.test(w)) ? words : null;
+}

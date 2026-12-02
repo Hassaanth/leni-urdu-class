@@ -1,5 +1,5 @@
 // Learner progress model and pure update functions (no React, no storage — easy to test).
-import { currentStreak, diffDays, type DateKey } from './dates';
+import { addDays, currentStreak, diffDays, lastNDays, type DateKey } from './dates';
 import { grade, newCard, type SrsCard } from './srs';
 
 export interface Settings {
@@ -224,6 +224,18 @@ export function recordAnswer(
   return next;
 }
 
+/**
+ * A slip inside an exercise that is never failed (a wrong pair in tap the pairs): a miss for the
+ * review schedule only. No XP, and no day, exercise or skill counts change.
+ */
+export function recordSlip(s: ProgressState, phraseIds: string[], today: DateKey): ProgressState {
+  const ids = [...new Set(phraseIds)];
+  if (!ids.length) return s;
+  const cards = { ...s.cards };
+  for (const id of ids) cards[id] = grade(cards[id] ?? newCard(id, today), false, today);
+  return { ...s, cards };
+}
+
 /** Make sure phrases a learner has seen exist as review cards (due today). */
 export function introducePhrases(s: ProgressState, ids: string[], today: DateKey): ProgressState {
   const missing = ids.filter((id) => !s.cards[id]);
@@ -372,6 +384,36 @@ export function practiceStreak(s: ProgressState, today: DateKey): number {
       .map(([k]) => k),
     today,
   );
+}
+
+export interface StripDay {
+  date: DateKey;
+  /** Practised that day (same rule as the practice streak). */
+  active: boolean;
+  today: boolean;
+  /** Tomorrow: drawn dashed, as an invitation. */
+  tomorrow: boolean;
+}
+
+/** The results screen's week strip: the last six days, today, then tomorrow. */
+export function weekStrip(s: ProgressState, today: DateKey): StripDay[] {
+  const days = lastNDays(today, 7).map((date) => ({ date, active: isActiveDay(s.days[date]), today: date === today, tomorrow: false }));
+  return [...days, { date: addDays(today, 1), active: false, today: false, tomorrow: true }];
+}
+
+/** A word for a lesson's first-try accuracy (0-1): Perfect, Great, Good or Keep going. */
+export function accuracyWord(accuracy: number): string {
+  const pct = Math.round(accuracy * 100);
+  if (pct >= 100) return 'Perfect';
+  if (pct >= 90) return 'Great';
+  if (pct >= 75) return 'Good';
+  return 'Keep going';
+}
+
+/** Seconds as m:ss (e.g. 2:05). */
+export function formatClock(seconds: number): string {
+  const total = Math.max(0, Math.round(Number.isFinite(seconds) ? seconds : 0));
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
 }
 
 export function speakingStreak(s: ProgressState, today: DateKey): number {

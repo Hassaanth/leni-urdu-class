@@ -1,19 +1,21 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { CardLink, PageHead, PhraseText, PlayButtons, Segmented } from '../components/common';
-import { SessionRunner, type QueueItem, type SessionSummary } from '../components/SessionRunner';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { canPlaySound, CardLink, Modal, PageHead, PhraseText, PlayButtons, Segmented, useReducedMotion } from '../components/common';
+import { IconPlay } from '../components/Icons';
+import { SessionRunner, type QueueItem, type SessionSummary, type SummaryItem } from '../components/SessionRunner';
 import { useName } from '../hooks';
 import { dateKey } from '../lib/dates';
-import { buildLessonExercises, buildPatternLesson, buildReviewExercises, buildWordLesson, displayForm, forGender } from '../lib/exercises';
-import { completeLesson, daysSinceLastLesson, lessonPace, weakestSkill, type Settings } from '../lib/progress';
+import { buildLessonExercises, buildPatternLesson, buildReviewExercises, buildWordLesson, displayForm, FIRST_LESSON_CAP, forGender } from '../lib/exercises';
+import { accuracyWord, completeLesson, daysSinceLastLesson, formatClock, lessonPace, practiceStreak, weakestSkill, weekStrip, type Settings } from '../lib/progress';
 import { clearSession, loadSession, type SavedSession } from '../lib/resume';
 import { FINALE, lessonClosing, lessonKindOf, lessonOpening, TEACHER } from '../lib/teacher';
 import { conversationUnlocked } from '../lib/unlock';
 import { audio } from '../services/audio';
+import { sfx } from '../services/sfx';
 import { dueQueue } from '../lib/srs';
 import type { Lesson, Phrase } from '../types';
 import { fillSlots, normalizeUrdu } from '../lib/text';
 import { href, navigate } from '../router';
-import { useCourse } from '../state/course';
+import { useCharacter, useCourse } from '../state/course';
 import { store, useProgress, useSettings } from '../state/store';
 import { nextLesson } from './LearnPage';
 
@@ -89,6 +91,8 @@ export function LessonPage({ id }: { id?: string }) {
           review: [...dueWords, ...recent.filter((p) => !dueWords.includes(p) && p !== callback)],
           allowTyping: earlierLessons.length >= 3,
           callback,
+          // The learner's very first lesson is the shortest one.
+          ...(Object.keys(st.lessons).length === 0 ? { cap: FIRST_LESSON_CAP } : {}),
         });
       }
       if (lesson.kind === 'build') {
@@ -140,11 +144,25 @@ export function LessonPage({ id }: { id?: string }) {
     }
   }, [lesson?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Leni says the finale once the session has closed (its unmount stops audio).
+  // The results screen opens with a short fanfare, then Leni says the finale (the session's
+  // unmount stops audio). Both start from the last Continue tap: never outside a tap before audio
+  // has been unlocked.
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   useEffect(() => {
     if (phase === 'results' && finalePending.current) {
       finalePending.current = false;
-      void audio.play({ urdu: FINALE.urdu, voice: 'leni' });
+      if (!canPlaySound()) return;
+      sfx.complete();
+      const say = () => void audio.play({ urdu: FINALE.urdu, voice: 'leni' });
+      // Once audio is unlocked a clip may start from a timer (iPhone too): let the fanfare finish first.
+      if (audio.unlocked) setTimeout(() => mounted.current && say(), 700);
+      else say();
     }
   }, [phase]);
 
@@ -249,20 +267,14 @@ export function LessonPage({ id }: { id?: string }) {
     const again = () => start();
     return (
       <>
-        <div className="celebrate">
-          <div className="big" aria-hidden>
-            {TEACHER.avatar}
-          </div>
-          <div className="stars" aria-label={`${starsFor(summary.accuracy)} of 3 stars`}>
-            {'★'.repeat(starsFor(summary.accuracy))}
-            <span className="muted">{'☆'.repeat(3 - starsFor(summary.accuracy))}</span>
-          </div>
-          <h1 style={{ marginBottom: 4 }}>Lesson complete!</h1>
-          <p style={{ margin: 0 }}>
-            <strong>{TEACHER.name}:</strong> "{FINALE.roman}" <span className="muted">— {FINALE.en}</span>
-          </p>
-          <p className="muted">{lesson.title}</p>
-        </div>
+        <ResultsHero host={host} accuracy={summary.accuracy} title={lesson.title} />
+        <ResultTiles
+          xp={summary.xp}
+          accuracy={summary.accuracy}
+          seconds={summary.seconds}
+          count={lesson.kind === 'words' ? lesson.phrases.length : summary.speakingAttempts}
+          countLabel={lesson.kind === 'words' ? 'New words' : 'Spoken'}
+        />
 
         <h2>Now you can say</h2>
         <div className="card can-say">
@@ -276,20 +288,8 @@ export function LessonPage({ id }: { id?: string }) {
           ))}
         </div>
 
-        <div className="stat-row">
-          <div className="stat">
-            <b>+{summary.xp}</b>
-            <span>XP earned</span>
-          </div>
-          <div className="stat">
-            <b>{pct}%</b>
-            <span>Right first try</span>
-          </div>
-          <div className="stat">
-            <b>{summary.speakingAttempts}</b>
-            <span>Spoken attempts</span>
-          </div>
-        </div>
+        <ReviewLesson items={summary.items} />
+        <WeekStrip />
 
         <div className="teacher lesson-voice" style={{ marginTop: 18 }}>
           <span className="t-avatar" aria-hidden>
@@ -478,4 +478,198 @@ function DailyGoalPicker() {
 /** 3 stars = 90%+ right first time, 2 = 60%+, otherwise 1 for finishing. */
 export function starsFor(accuracy: number): number {
   return accuracy >= 0.9 ? 3 : accuracy >= 0.6 ? 2 : 1;
+}
+
+// ---------- Results screen parts ----------
+
+/** Counts from 0 up to `target` over about `ms` (at once when motion is reduced). */
+function useCountUp(target: number, ms = 800): number {
+  const reduce = useReducedMotion();
+  const [value, setValue] = useState(() => (reduce ? target : 0));
+  useEffect(() => {
+    if (reduce || !(target > 0)) {
+      setValue(target);
+      return;
+    }
+    let raf = 0;
+    const t0 = performance.now();
+    const step = (t: number) => {
+      const k = Math.min(1, (t - t0) / ms);
+      setValue(Math.round(target * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    // A hidden tab pauses animation frames: land on the real number anyway.
+    const land = setTimeout(() => setValue(target), ms + 250);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(land);
+    };
+  }, [target, reduce, ms]);
+  return value;
+}
+
+/** Leni and the lesson's character, "Lesson complete!" and the stars. */
+function ResultsHero({ host, accuracy, title }: { host: string; accuracy: number; title: string }) {
+  const character = useCharacter(host);
+  const stars = starsFor(accuracy);
+  return (
+    <div className="celebrate rs-hero">
+      <div className="rs-avatars" aria-hidden>
+        <span className="rs-avatar">{TEACHER.avatar}</span>
+        {character.id !== 'leni' && <span className="rs-avatar host">{character.avatar}</span>}
+      </div>
+      <h1 style={{ marginBottom: 4 }}>Lesson complete!</h1>
+      <div className="stars" aria-label={`${stars} of 3 stars`}>
+        {'★'.repeat(stars)}
+        <span className="muted">{'☆'.repeat(3 - stars)}</span>
+      </div>
+      <p style={{ margin: 0 }}>
+        <strong>{TEACHER.name}:</strong> "{FINALE.roman}" <span className="muted">— {FINALE.en}</span>
+      </p>
+      <p className="muted" style={{ margin: '4px 0 0' }}>
+        {title}
+      </p>
+    </div>
+  );
+}
+
+/** XP, accuracy (with a word for it), time and new words, counting up. */
+function ResultTiles({ xp, accuracy, seconds, count, countLabel }: { xp: number; accuracy: number; seconds: number; count: number; countLabel: string }) {
+  const pct = Math.round(accuracy * 100);
+  const xpShown = useCountUp(Math.max(0, xp));
+  const pctShown = useCountUp(pct);
+  const secShown = useCountUp(Math.max(0, Math.round(seconds)));
+  const countShown = useCountUp(Math.max(0, count));
+  return (
+    <div className="rs-tiles">
+      <div className="rs-tile xp" role="group" aria-label={`Total XP: plus ${xp}`}>
+        <span className="rs-label">Total XP</span>
+        <b>+{xpShown}</b>
+      </div>
+      <div className="rs-tile acc" role="group" aria-label={`Accuracy: ${pct}%, ${accuracyWord(accuracy)}`}>
+        <span className="rs-label">Accuracy</span>
+        <b>{pctShown}%</b>
+        <span className="rs-word">{accuracyWord(accuracy)}</span>
+      </div>
+      <div className="rs-tile time" role="group" aria-label={`Time: ${formatClock(seconds)}`}>
+        <span className="rs-label">Time</span>
+        <b>{formatClock(secShown)}</b>
+      </div>
+      <div className="rs-tile count" role="group" aria-label={`${countLabel}: ${count}`}>
+        <span className="rs-label">{countLabel}</span>
+        <b>{countShown}</b>
+      </div>
+    </div>
+  );
+}
+
+const KIND_LABEL: Partial<Record<SummaryItem['kind'], string>> = {
+  match: 'Tap the pairs',
+  complete: 'Conversation',
+  say: 'Say it',
+  listen: 'Listening',
+  listenTap: 'Tap what you hear',
+  tapMeaning: 'What does this mean?',
+  order: 'Build the sentence',
+};
+
+/** "Review lesson": one tile per question, right first time or missed; tap one to see and hear it again. */
+function ReviewLesson({ items }: { items: SummaryItem[] }) {
+  const [open, setOpen] = useState(false);
+  const [sel, setSel] = useState<number | null>(null);
+  const close = useCallback(() => {
+    setOpen(false);
+    setSel(null);
+  }, []);
+  if (!items.length) return null;
+  const right = items.filter((x) => x.firstTry).length;
+  const picked = sel !== null ? items[sel] : null;
+  return (
+    <>
+      <button className="btn block rs-review-btn" onClick={() => setOpen(true)}>
+        Review lesson
+      </button>
+      {open && (
+        <Modal title="Review lesson" onClose={close} labelledBy="review-lesson-title">
+          <p className="small muted" style={{ marginTop: 0 }}>
+            {right} of {items.length} right first time. Tap one to see it again.
+          </p>
+          <div className="rs-score" role="group" aria-label="Questions in this lesson">
+            {items.map((x, i) => (
+              <button key={`${x.id}-${i}`} className={`rs-score-tile ${x.firstTry ? 'ok' : 'missed'}`} aria-pressed={sel === i} onClick={() => setSel(i)}>
+                <span className="rs-mark" aria-hidden>
+                  {x.firstTry ? '✓' : '↻'}
+                </span>
+                <span className="rs-score-text" lang={x.roman ? 'ur-Latn' : 'en'}>
+                  {x.roman || KIND_LABEL[x.kind] || 'Question'}
+                </span>
+                <span className="sr-only">{x.firstTry ? ', right first time' : ', missed at first'}</span>
+              </button>
+            ))}
+          </div>
+          {picked && (
+            <div className="rs-score-detail" role="status">
+              {picked.roman && (
+                <div className="roman" lang="ur-Latn">
+                  {picked.roman}
+                </div>
+              )}
+              {picked.en && <div className="en">{picked.en}</div>}
+              <div className="small muted">{picked.firstTry ? 'Right first time.' : 'Missed at first, then practised.'}</div>
+              {picked.play && (
+                <button className="btn" onClick={() => void audio.play(picked.play!)}>
+                  <IconPlay /> Listen
+                </button>
+              )}
+            </div>
+          )}
+          <div className="row" style={{ marginTop: 14, justifyContent: 'flex-end' }}>
+            <button className="btn" onClick={close}>
+              Close
+            </button>
+          </div>
+        </Modal>
+      )}
+    </>
+  );
+}
+
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+function dayOfWeek(key: string): number {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+}
+
+/** The last six days, today and tomorrow (dashed), with an invitation to come back. */
+function WeekStrip() {
+  const state = useProgress((s) => s);
+  const today = dateKey();
+  const days = weekStrip(state, today);
+  const streak = practiceStreak(state, today);
+  return (
+    <section className="rs-week" aria-labelledby="rs-week-title">
+      <ol className="rs-days">
+        {days.map((d) => {
+          const dow = dayOfWeek(d.date);
+          const label = `${d.today ? 'Today' : d.tomorrow ? 'Tomorrow' : DAY_NAMES[dow]}${d.tomorrow ? '' : d.active ? ', practised' : ', no practice'}`;
+          return (
+            <li key={d.date} className={`rs-day${d.active ? ' on' : ''}${d.today ? ' today' : ''}${d.tomorrow ? ' tomorrow' : ''}`} aria-label={label}>
+              <span className="rs-dot" aria-hidden>
+                {d.active ? '✓' : ''}
+              </span>
+              <span className="rs-dow" aria-hidden>
+                {DAY_NAMES[dow][0]}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="rs-week-line" id="rs-week-title">
+        <strong>See you tomorrow?</strong>{' '}
+        <span className="muted">{streak >= 2 ? `${streak}-day streak.` : streak === 1 ? 'Day 1 of your streak.' : 'A few minutes a day is plenty.'}</span>
+      </p>
+    </section>
+  );
 }

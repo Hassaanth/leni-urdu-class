@@ -60,7 +60,7 @@ export function fill(t: string, vars: Record<string, string | number | undefined
 export const LINES = {
   openWords: [
     "Okay {name}, {n} new words today. By the end you'll use them in a real little exchange.",
-    "Here's the plan: I say a word, you hear it, you say it. Then we mix them up.",
+    "Here's the plan: you meet a word, hear it, then work the next one out yourself. After that we mix them up.",
     "These are words you'll hear in any Pakistani home, many times a day.",
   ],
   openFirst: "I'm Leni. No reading needed yet — just listen and copy me. Your first word is coming right now.",
@@ -79,7 +79,7 @@ export const LINES = {
   introReteach: "Let's look at {word} once more. Listen, then say it with me.",
   picture: 'Which one is "{en}"? Say it as you tap.',
   listen: ['Ears only now, no reading. What did you hear?', 'Just listen. What did you hear? Play it again if you like.'],
-  matchWords: 'Halfway. Connect them up — say each Urdu word as you tap it.',
+  matchWords: 'Now connect them up — say each Urdu word as you tap it.',
   match: "Let's connect everything you've learned so far.",
   known: 'You already know these — quick check before we build with them.',
   warm: 'Before anything new: do you still remember this one?',
@@ -124,6 +124,48 @@ export const LINES = {
   closeFirstBuild: 'You made your first Urdu sentences today. Every new feeling word fits the same pattern.',
   /** After the learner's line in a conversation, once Leni has played it. */
   lineReaction: ['Good. Say it once more with me, at my speed.', "That's how it sounds. Keep going."],
+  /** A new word met as a picture question: the other cards are words already known. */
+  discover: [
+    'A new word. You know the others, so which one must this be?',
+    "Here's one you haven't met. Rule out the words you know.",
+    'New word! Listen, then tap the picture that is left once you rule out the ones you know.',
+  ],
+  /** Hear and pick the picture. */
+  hear: [
+    'Ears only. Which picture did you hear?',
+    'Just listen, then tap the picture. Play it again if you like.',
+    'No reading this time. Tap the picture that matches what you hear.',
+  ],
+  /** "How do you say ...?" with Roman Urdu options that speak when tapped. */
+  assist: [
+    'How do you say it? Tap an answer to hear it before you choose.',
+    'Pick the Urdu. Each answer speaks when you tap it.',
+    'Which one says it? Listen to the answers, then check.',
+  ],
+  /** Tap what you hear. */
+  tap: [
+    'Listen, then tap the words in the order you hear them.',
+    'Tap what you hear, word by word. Tap a word again to send it back.',
+    'Build what you hear. Play it slowly if it goes too fast.',
+  ],
+  /** What does this mean? (English tiles) */
+  mean: [
+    'What does this mean? Build it in English.',
+    'Read it, hear it, then tap the English words in order.',
+    'Put the meaning together in English, one word at a time.',
+  ],
+  /** The harder step at a fast pace. */
+  stretch: [
+    "A harder one, because you're doing well. Build it in Urdu.",
+    'Stretch time: put the Urdu together from the tiles.',
+    'This one is a step up. Take your time with it.',
+  ],
+  /** The first step of a unit review. */
+  unitReview: [
+    "Unit review. Let's see what has stuck.",
+    'Everything from this unit, mixed up. Quick answers, no pressure.',
+    'A mixed review of this unit. Say each word quietly as you answer.',
+  ],
 } as const;
 
 const has = (id: string, key: string) => id.includes(`:${key}:`) || id.endsWith(`:${key}`);
@@ -135,6 +177,8 @@ export function teacherLine(ex: Exercise, ctx: TeacherCtx): string {
   const k = ex.id;
   const graded = ex.kind !== 'intro' && ex.kind !== 'tip' && ex.kind !== 'pattern' && ex.kind !== 'dialogue';
   if (ctx.retry && graded) return pick(LINES.retry, ctx.seed, k);
+  // A unit review opens with one line about what it is; after that, each step says what to do.
+  if (k.startsWith('ur:') && ctx.step <= 1 && !has(k, 'again')) return pick(LINES.unitReview, ctx.seed, k);
   switch (ex.kind) {
     case 'intro': {
       if (has(k, 'reteach')) return fill(LINES.introReteach, v);
@@ -145,7 +189,9 @@ export function teacherLine(ex: Exercise, ctx: TeacherCtx): string {
       return fill(pick(lines, ctx.seed, k), v);
     }
     case 'mcq':
+      if (ex.isNew || has(k, 'discover')) return pick(LINES.discover, ctx.seed, k);
       if (has(k, 'picture')) return fill(LINES.picture, v);
+      if (has(k, 'assist')) return pick(LINES.assist, ctx.seed, k);
       if (has(k, 'known')) return LINES.known;
       if (has(k, 'warm')) return LINES.warm;
       if (has(k, 'review')) return LINES.review;
@@ -154,11 +200,13 @@ export function teacherLine(ex: Exercise, ctx: TeacherCtx): string {
       if (has(k, 'known')) return LINES.known;
       if (has(k, 'warm')) return LINES.warm;
       if (has(k, 'review')) return LINES.review;
+      if (has(k, 'hear') || ex.optionEmoji) return pick(LINES.hear, ctx.seed, k);
       return pick(LINES.listen, ctx.seed, k);
     case 'match':
       if (has(k, 'known')) return LINES.known;
       return ctx.lessonKind === 'words' ? LINES.matchWords : LINES.match;
     case 'order': {
+      if (has(k, 'stretch')) return pick(LINES.stretch, ctx.seed, k);
       // Never mention the verb for a two-word tile build.
       if (ex.answer.length <= 2) return LINES.orderTwo;
       const last = (ex.answer[ex.answer.length - 1] ?? '').toLowerCase().replace(/[^a-z]/g, '');
@@ -188,6 +236,10 @@ export function teacherLine(ex: Exercise, ctx: TeacherCtx): string {
       return LINES.pattern;
     case 'dialogue':
       return ex.mode === 'listen' ? LINES.dialogueListen : fill(LINES.dialogueSpeak, { partner: ex.dialogue.partner.name });
+    case 'listenTap':
+      return pick(LINES.tap, ctx.seed, k);
+    case 'tapMeaning':
+      return pick(LINES.mean, ctx.seed, k);
   }
 }
 

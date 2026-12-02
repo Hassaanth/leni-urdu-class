@@ -5,17 +5,22 @@ import { buildIndexes, loadCourse } from '../src/content/loader';
 import { choiceForTarget, getNode, reply, startConversation } from '../src/lib/conversation';
 import { buildLessonExercises, buildReviewExercises, isGraded } from '../src/lib/exercises';
 import {
+  accuracyWord,
   completeLesson,
+  formatClock,
   goalProgress,
   initialState,
   markDailyChallenge,
   migrate,
   practiceStreak,
   recordAnswer,
+  recordSlip,
   recordSpeaking,
   speakingStreak,
+  weekStrip,
   XP,
 } from '../src/lib/progress';
+import { BAR_START, barValue, clearsStep, emptyStats, loadSession, packStats, resumeCounts, saveSession, SESSION_KEY, stepSeconds } from '../src/lib/resume';
 import { createStore, memoryAdapter } from '../src/state/store';
 
 const today = '2026-10-23';
@@ -303,17 +308,15 @@ describe('word lessons (Duolingo pace)', async () => {
   const { normalizeUrdu } = await import('../src/lib/text');
   const wordLessons = idx.lessons.filter((l) => l.kind === 'words');
 
-  it('teaches each word with a picture check right away, and practises every word several times', () => {
+  it("meets every new word through Leni's card or a 'New word' picture question, and practises it several times", () => {
     wordLessons.forEach((l, i) => {
       const earlier = wordLessons.slice(0, i).flatMap((x) => x.phrases);
       const ex = buildWordLesson(l, { gender: 'masculine', name: 'Ali', seed: 3, earlier, review: earlier.slice(-3), allowTyping: i >= 3 });
       for (const w of l.phrases) {
-        const at = ex.findIndex((e) => e.kind === 'intro' && e.phrase.id === w.id);
-        expect(at, `${l.id}:${w.id} intro`).toBeGreaterThanOrEqual(0);
-        const next = ex.slice(at + 1).find((e) => e.kind !== 'repeat')!;
-        expect(next.kind === 'mcq' && next.id.includes(':picture:') && next.phraseIds[0] === w.id, `${l.id}:${w.id} picture check`).toBe(true);
-        const times = ex.filter((e) => 'phraseIds' in e && e.phraseIds.includes(w.id)).length + ex.filter((e) => e.kind === 'listen' && e.phrase.id === w.id).length;
-        expect(times, `${l.id}:${w.id} practice count`).toBeGreaterThanOrEqual(3);
+        const met = ex.findIndex((e) => (e.kind === 'intro' && e.phrase.id === w.id) || (e.kind === 'mcq' && !!e.isNew && e.phraseIds.includes(w.id)));
+        expect(met, `${l.id}:${w.id} is met (intro card or New word question)`).toBeGreaterThanOrEqual(0);
+        const graded = ex.filter((e) => isGraded(e) && 'phraseIds' in e && e.phraseIds.includes(w.id)).length;
+        expect(graded, `${l.id}:${w.id} graded checks`).toBeGreaterThanOrEqual(3);
       }
       // no full sentences in word lessons
       for (const e of ex) if (e.kind === 'intro') expect(e.phrase.kind === 'sentence', l.id).toBe(false);
@@ -390,5 +393,92 @@ describe('tests: placement and unit tests', async () => {
     for (const w of ['Aadaab', 'aadaab', 'آداب', 'Hello ji', 'ہیلو']) expect(text.includes(w), w).toBe(false);
     const items = course.units.flatMap((u) => u.lessons.flatMap((l) => [...l.phrases, ...(l.builds ?? [])]));
     expect(items.filter((p) => /\bhello\b/i.test(p.en)).map((p) => p.id)).toEqual([]);
+  });
+});
+
+describe('session shell: progress bar, time on task, slips and the results screen', () => {
+  it('the bar starts above zero, moves only forward and is full only at the end', () => {
+    expect(barValue(0, 12)).toBeCloseTo(BAR_START);
+    expect(barValue(0, 12)).toBeGreaterThan(0);
+    let shown = 0;
+    for (let c = 0; c <= 12; c++) {
+      const v = barValue(c, 12, { floor: shown });
+      expect(v).toBeGreaterThanOrEqual(shown);
+      expect(v).toBeLessThan(1);
+      shown = v;
+    }
+    expect(barValue(12, 12, { ended: true })).toBe(1);
+    // never moves back, even if the count it is given does
+    expect(barValue(2, 12, { floor: barValue(5, 12) })).toBe(barValue(5, 12));
+    expect(barValue(3, 0)).toBe(BAR_START);
+  });
+
+  it("a re-teach card and a wrong answer that will be asked again don't move the bar; the re-ask does once passed", () => {
+    expect(clearsStep('w1:discover:v-haan:reteach', null)).toBe(false);
+    expect(clearsStep('w1:discover:v-haan', { correct: false, queued: true })).toBe(false);
+    expect(clearsStep('w1:discover:v-haan:again', { correct: true, queued: false })).toBe(true);
+    // the last allowed re-ask, missed again: nothing more will come, so moving on counts
+    expect(clearsStep('w1:discover:v-haan:again:again', { correct: false, queued: false })).toBe(true);
+    expect(clearsStep('w1:intro:v-shukriya', null)).toBe(true);
+    expect(clearsStep('w1:pair:0', { correct: true, queued: false })).toBe(true);
+  });
+
+  it('time on task counts each step at most a minute', () => {
+    expect(stepSeconds(12_500)).toBe(12.5);
+    expect(stepSeconds(10 * 60_000)).toBe(60);
+    expect(stepSeconds(-5)).toBe(0);
+    expect(formatClock(0)).toBe('0:00');
+    expect(formatClock(65)).toBe('1:05');
+    expect(formatClock(184.6)).toBe('3:05');
+    expect(formatClock(Number.NaN)).toBe('0:00');
+  });
+
+  it('a session saved by the previous build (no goal, cleared or seconds) still resumes', () => {
+    const m = new Map<string, string>();
+    const kv = { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) };
+    // exactly the shape the previous build wrote
+    m.set(SESSION_KEY, JSON.stringify({ key: 'lesson:w3', queue: [1, 2, 3, 4, 5, 6, 7, 8], pos: 3, stats: packStats(emptyStats()), combo: 2, savedAt: 1000 }));
+    const old = loadSession<number>('lesson:w3', { store: kv, now: 2000 })!;
+    expect(old).not.toBeNull();
+    expect(resumeCounts(old)).toEqual({ goal: 8, cleared: 3, seconds: 0 });
+    // and a new one keeps its counts
+    saveSession({ key: 'lesson:w3', queue: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], pos: 6, stats: packStats(emptyStats()), combo: 0, goal: 8, cleared: 4, seconds: 95, savedAt: 1000 }, kv);
+    expect(resumeCounts(loadSession('lesson:w3', { store: kv, now: 2000 })!)).toEqual({ goal: 8, cleared: 4, seconds: 95 });
+    // nonsense values fall back
+    expect(resumeCounts({ queue: [1, 2], pos: 1, goal: -1, cleared: Number.NaN, seconds: 'x' as unknown as number })).toEqual({ goal: 2, cleared: 1, seconds: 0 });
+  });
+
+  it('a slip is a miss for review only: no XP, no day or skill counts', () => {
+    let s = recordAnswer(initialState(), { phraseIds: ['v-pani'], correct: true, firstTry: true, skill: 'reading' }, today);
+    const before = s;
+    s = recordSlip(s, ['v-pani', 'v-chai', 'v-pani'], today);
+    expect(s.xp).toBe(before.xp);
+    expect(s.days).toEqual(before.days);
+    expect(s.skills).toEqual(before.skills);
+    expect(s.cards['v-pani'].incorrect).toBe(1);
+    expect(s.cards['v-pani'].recent.at(-1)).toBe('x');
+    expect(s.cards['v-chai'].incorrect).toBe(1);
+    expect(recordSlip(s, [], today)).toBe(s);
+  });
+
+  it('the week strip is the last six days, today and tomorrow', () => {
+    let s = initialState();
+    s = recordAnswer(s, { phraseIds: ['p1'], correct: true, firstTry: true }, '2026-10-21');
+    s = recordAnswer(s, { phraseIds: ['p1'], correct: true, firstTry: true }, today);
+    const strip = weekStrip(s, today);
+    expect(strip).toHaveLength(8);
+    expect(strip[0].date).toBe('2026-10-17');
+    expect(strip[6]).toMatchObject({ date: today, today: true, active: true, tomorrow: false });
+    expect(strip[7]).toMatchObject({ date: '2026-10-24', tomorrow: true, active: false });
+    expect(strip.filter((d) => d.active).map((d) => d.date)).toEqual(['2026-10-21', today]);
+  });
+
+  it('accuracy gets a word', () => {
+    expect(accuracyWord(1)).toBe('Perfect');
+    expect(accuracyWord(0.93)).toBe('Great');
+    expect(accuracyWord(0.9)).toBe('Great');
+    expect(accuracyWord(0.8)).toBe('Good');
+    expect(accuracyWord(0.75)).toBe('Good');
+    expect(accuracyWord(0.5)).toBe('Keep going');
   });
 });

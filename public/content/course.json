@@ -4,14 +4,14 @@
     {
       "id": 1,
       "title": "Your first words",
-      "description": "Basic words, 3–5 at a time: polite words, food, family, numbers.",
-      "speakingGoal": "Recognise and say about 50 everyday words."
+      "description": "Basic words, 3–5 at a time: polite words, food and fruit, family, numbers and money, meals at home, animals and the outdoors.",
+      "speakingGoal": "Recognise and say about 95 everyday words."
     },
     {
       "id": 2,
       "title": "Putting words together",
-      "description": "Join words into little phrases, then learn question words, small words and action words.",
-      "speakingGoal": "Say short phrases like \"garam chai\" and \"mera ghar\" and know the words sentences are made of."
+      "description": "Join words into little phrases, learn question words, small words and action words, then everyday words for the home, your body and health, the weather and getting around town.",
+      "speakingGoal": "Say short phrases like \"garam chai\" and \"mera ghar\", know the small words sentences are made of, and name things at home, in your body, in the weather and around town (about 125 words and phrases in all)."
     },
     {
       "id": 3,
@@ -60,6 +60,16 @@
       "file": "units/wu4-numbers.json"
     },
     {
+      "id": "wu8",
+      "level": 1,
+      "file": "units/wu8-meals.json"
+    },
+    {
+      "id": "wu9",
+      "level": 1,
+      "file": "units/wu9-animals-outside.json"
+    },
+    {
       "id": "wp1",
       "level": 2,
       "file": "units/wp1-word-pairs.json"
@@ -78,6 +88,21 @@
       "id": "wu7",
       "level": 2,
       "file": "units/wu7-everyday.json"
+    },
+    {
+      "id": "wu10",
+      "level": 2,
+      "file": "units/wu10-at-home.json"
+    },
+    {
+      "id": "wu11",
+      "level": 2,
+      "file": "units/wu11-body-health.json"
+    },
+    {
+      "id": "wu12",
+      "level": 2,
+      "file": "units/wu12-weather-town.json"
     },
     {
       "id": "bb1",

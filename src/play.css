@@ -1,0 +1,532 @@
+/*
+ * Exercise screens (package B): picture cards, the speaking character, word tiles, tap the pairs
+ * and word hints. Every class starts with "pl-". Colours come from the tokens in styles.css.
+ * styles.css loads after this file, so rules that restyle an existing element use a selector at
+ * least as specific as ".session-body .pl-x". Motion only inside prefers-reduced-motion:
+ * no-preference (the session's own "reduce motion" class switches it off too).
+ */
+
+/* ---------- Shared ---------- */
+
+.pl-ex {
+  position: relative;
+}
+.session-body .pl-q {
+  font-size: 1.15rem;
+  margin: 14px 0 12px;
+}
+.session-body .pl-sub {
+  margin: -8px 0 10px;
+}
+.pl-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 4px;
+  margin: 4px 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* ---------- Picture cards: two per row on a phone ---------- */
+
+.session-body .options.pl-cards,
+.options.picture-grid.pl-cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (min-width: 560px) {
+  .session-body .options.pl-cards,
+  .options.picture-grid.pl-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+/* An odd card out sits in the middle of its row. */
+@media (max-width: 559px) {
+  .session-body .pl-cards > .pl-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - 5px);
+  }
+}
+.session-body .option.pl-card {
+  min-height: 132px;
+  padding: 12px 8px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  touch-action: manipulation;
+}
+.session-body .option.pl-card .pic {
+  font-size: 2.8rem;
+  line-height: 1.15;
+}
+.session-body .pl-caption {
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.session-body .options .option {
+  touch-action: manipulation;
+}
+
+/* ---------- The speaking character ---------- */
+
+.pl-speaker {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin: 6px 0 12px;
+}
+.pl-face {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  font-size: 2.3rem;
+  line-height: 1;
+  border-radius: 50%;
+  background: var(--surface-2);
+}
+.pl-speaker-big .pl-face {
+  width: 64px;
+  height: 64px;
+  font-size: 2.9rem;
+}
+.pl-bubble {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 10px 14px 12px;
+  border-radius: 18px;
+  border-bottom-left-radius: 6px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+}
+.pl-who {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.pl-sound-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.pl-sound {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 2px solid var(--primary);
+  background: var(--primary);
+  color: var(--primary-ink);
+  font: inherit;
+  font-weight: 800;
+  box-shadow: 0 3px 0 var(--primary-strong);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.pl-sound svg {
+  width: 22px;
+  height: 22px;
+}
+.pl-speaker-big .pl-sound:not(.pl-slow) {
+  min-width: 72px;
+  min-height: 56px;
+}
+.pl-speaker-big .pl-sound:not(.pl-slow) svg {
+  width: 28px;
+  height: 28px;
+}
+.pl-sound.pl-slow {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+  box-shadow: 0 3px 0 var(--border);
+}
+.pl-slow-label {
+  font-size: 0.9rem;
+}
+.pl-novoice {
+  margin: 6px 0 0;
+}
+.pl-new-word {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.pl-new-urdu {
+  display: block;
+  font-size: 1.35rem;
+}
+.pl-line .roman,
+.pl-line.roman {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.pl-line-urdu {
+  font-size: 1.1rem;
+}
+.session-body .pl-dialogue {
+  gap: 4px;
+}
+
+/* ---------- Word tiles ---------- */
+
+.pl-tiles {
+  margin-top: 8px;
+}
+.pl-answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 8px;
+  /* Room for two rows of tiles, so nothing below moves while tiles come and go. */
+  min-height: 120px;
+  padding: 8px 2px;
+  margin-bottom: 16px;
+  background: repeating-linear-gradient(to bottom, transparent 0 54px, var(--border) 54px 56px);
+}
+.pl-answer-hint {
+  align-self: center;
+  padding: 0 6px;
+}
+.pl-bank {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.pl-tile {
+  min-height: 48px;
+  min-width: 44px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  box-shadow: 0 2px 0 var(--border);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.pl-tile:disabled {
+  cursor: default;
+}
+.pl-tile.pl-slot {
+  background: var(--surface-2);
+  border-color: var(--surface-2);
+  box-shadow: none;
+  cursor: default;
+}
+.pl-ghost {
+  visibility: hidden;
+}
+
+/* ---------- Tap the pairs ---------- */
+
+.pl-match-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.pl-match-col {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.pl-match {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 60px;
+  padding: 8px 10px;
+  border-radius: 16px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: 0 2px 0 var(--border);
+  cursor: pointer;
+  touch-action: manipulation;
+  overflow-wrap: anywhere;
+}
+.pl-match .roman {
+  font-size: 1.05rem;
+}
+.pl-match-pic {
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+.pl-match-urdu {
+  font-size: 0.95rem;
+  line-height: 1.8;
+}
+.pl-match.pl-picked {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: 0 2px 0 var(--primary);
+}
+.pl-match.pl-ok {
+  border-color: var(--success);
+  background: var(--success-soft);
+  box-shadow: 0 2px 0 var(--success);
+}
+.pl-match.pl-done:not(.pl-ok) {
+  opacity: 0.4;
+  background: var(--surface-2);
+  border-style: dashed;
+  box-shadow: none;
+  cursor: default;
+}
+.pl-match.pl-shake {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+/* ---------- Short screens (iPhone SE, or Safari with its toolbars showing) ----------
+   The most frequent lesson screens (new word, hear and pick, tap the pairs) fit without scrolling
+   inside the step at 375x667 and 390x664 (checked in e2e/layout.spec.ts). Every tap target stays
+   44px or more. styles.css loads after this file, so rules that override it are more specific. */
+
+@media (max-height: 820px) {
+  .session > .session-body {
+    padding-bottom: 12px;
+  }
+}
+
+@media (max-height: 700px) {
+  .session-body > .teacher {
+    margin-bottom: 8px;
+  }
+  .session-body > .teacher .t-bubble {
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+  /* Picture cards: two rows of 80px instead of 132px. */
+  .session-body .options.pl-cards {
+    gap: 8px;
+  }
+  .session-body .option.pl-card {
+    min-height: 80px;
+    padding: 6px;
+    gap: 2px;
+  }
+  .session-body .option.pl-card .pic {
+    font-size: 2rem;
+  }
+  .session-body .pl-q {
+    margin: 6px 0;
+  }
+  .pl-speaker {
+    margin: 4px 0 8px;
+  }
+  .pl-speaker-big .pl-face {
+    width: 52px;
+    height: 52px;
+    font-size: 2.3rem;
+  }
+  .pl-speaker-big .pl-sound:not(.pl-slow) {
+    min-height: 48px;
+  }
+  .pl-sound-row {
+    margin-top: 6px;
+  }
+  /* The new word's Urdu sits beside its roman spelling (it wraps below only when both are long). */
+  .pl-new-word {
+    display: inline-block;
+    margin-inline-end: 10px;
+    font-size: 1.6rem;
+  }
+  .pl-new .pl-new-urdu {
+    display: inline-block;
+    line-height: 1.6;
+  }
+  /* Tap the pairs: a one-line heading and lower tiles. */
+  .session-body [data-kind='match'] .ex-title {
+    font-size: 1.15rem;
+    margin-bottom: 10px;
+  }
+  .pl-match {
+    min-height: 52px;
+    padding: 4px 8px;
+    gap: 0;
+  }
+  .pl-match .pl-match-urdu {
+    line-height: 1.5;
+  }
+  .pl-match-col,
+  .pl-match-grid {
+    gap: 8px;
+  }
+  /* Exchanges: a smaller scene line and lower reply buttons (they still scroll a little). */
+  .session-body [data-kind='complete'] .ex-title {
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+  }
+  .session-body [data-kind='complete'] .options {
+    gap: 8px;
+  }
+  .session-body [data-kind='complete'] .option {
+    min-height: 48px;
+    padding: 10px 14px;
+  }
+}
+
+/* ---------- Word hints (tap a word for its meaning) ---------- */
+
+.pl-hint {
+  position: relative;
+  display: inline-block;
+}
+.pl-hint-word {
+  position: relative;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-bottom: 2px dotted var(--primary);
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+/* A 44px-tall (and at least 44px-wide) tap area without making the line taller. */
+.pl-hint-word::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  min-width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
+.pl-hint-word[aria-expanded='true'] {
+  background: var(--primary-soft);
+}
+.pl-hint-pop {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(calc(-50% + var(--pl-shift, 0px)));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 120px;
+  max-width: min(220px, 70vw);
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  white-space: normal;
+}
+.pl-hint-urdu {
+  font-family: var(--font-urdu);
+  line-height: 1.9;
+}
+
+/* ---------- Motion (only when it is welcome) ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .pl-talking .pl-face {
+    animation: pl-bounce 0.5s ease-in-out 2;
+  }
+  .pl-tile,
+  .pl-sound,
+  .pl-match {
+    transition: transform 0.08s ease, background-color 0.15s, border-color 0.15s, opacity 0.15s;
+  }
+  .pl-tile:active:not(.pl-slot),
+  .pl-sound:active,
+  .pl-match:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .pl-match.pl-ok {
+    animation: pl-pop 0.25s ease-out;
+  }
+  .pl-match.pl-shake {
+    animation: pl-shake 0.3s ease-in-out;
+  }
+  .pl-hint-pop {
+    animation: pl-fade 0.12s ease-out;
+  }
+}
+
+@keyframes pl-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes pl-pop {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes pl-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+@keyframes pl-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

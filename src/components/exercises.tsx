@@ -1,9 +1,12 @@
 // One component per exercise type. All share the ExApi contract with SessionRunner.
+import '../play.css';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useName } from '../hooks';
-import { displayForm, forGender, speechTargets, type Exercise } from '../lib/exercises';
-import { checkTyped, fillSlots } from '../lib/text';
+import { useAudioState, useName } from '../hooks';
+import { displayForm, forGender, matchColumns, speechTargets, type Exercise } from '../lib/exercises';
+import { lookupWord } from '../lib/lexicon';
+import { checkTyped, fillSlots, urduTokens } from '../lib/text';
 import { audio, type Playable } from '../services/audio';
+import { sfx } from '../services/sfx';
 import { store, useSettings } from '../state/store';
 import type { Phrase } from '../types';
 import { PhraseText, PlayButtons } from './common';
@@ -13,6 +16,11 @@ import { WordBreakdown } from './WordBreakdown';
 import { DialogueEx } from './DialogueEx';
 import { PatternCard, SayEx } from './BuildEx';
 import { TEACHER } from '../lib/teacher';
+import { ListenTapEx } from './play/ListenTapEx';
+import { RomanHint, useLexicon } from './play/RomanHint';
+import { SpeakerBubble } from './play/SpeakerBubble';
+import { TapMeaningEx } from './play/TapMeaningEx';
+import { TileBank } from './play/TileBank';
 
 export interface Feedback {
   correctAnswer?: ReactNode;
@@ -22,6 +30,10 @@ export interface Feedback {
   chosen?: { roman?: string; en?: string };
   /** The right answer, spoken by Leni straight after a wrong answer. */
   say?: Playable;
+  /** The English of what was heard or built (shown as 'Meaning: ...' on a correct answer). */
+  meaning?: string;
+  /** A new word worked out correctly: shown as a reveal block in the feedback sheet. */
+  reveal?: { emoji?: string; roman: string; urdu: string; en: string; audio?: string };
 }
 
 export interface ExApi {
@@ -36,6 +48,8 @@ export interface ExApi {
   host?: string;
   /** Leni's bubble already shows the phrase's note as her tip, so the card leaves it out. */
   noteInBubble?: boolean;
+  /** Tap the pairs: the phrases of a wrong pair, remembered for review (never fails the exercise). */
+  slip?(phraseIds: string[]): void;
 }
 
 /** The learner's verb endings and whether lines should use their feminine form. */
@@ -63,7 +77,7 @@ export function IntroCard({ ex, api }: { ex: Of<'intro'>; api?: ExApi }) {
   const f = displayForm(p, gender, name);
   const [nameDraft, setNameDraft] = useState(settings.learnerName);
   return (
-    <div>
+    <div data-kind="intro">
       <Kicker>{p.kind === 'word' ? 'New word' : 'New phrase'}</Kicker>
       <div className="phrase-card">
         {p.emoji && (
@@ -150,6 +164,9 @@ export function McqEx({ ex, api }: { ex: Of<'mcq'>; api: ExApi }) {
   const [sel, setSel] = useState<number | null>(null);
   const name = useName();
   const gender = useGender();
+  const pictures = ex.options.some((o) => o.emoji);
+  // "How do you say ...?": Roman options (not picture cards) say their own word when tapped.
+  const speaks = ex.optionsAreRoman && !pictures;
   useEffect(() => {
     api.setCheck(
       sel === null
@@ -158,19 +175,70 @@ export function McqEx({ ex, api }: { ex: Of<'mcq'>; api: ExApi }) {
             const right = ex.options[ex.answer];
             const picked = ex.options[sel];
             const target = ex.phrase ? displayForm(ex.phrase, gender, name) : null;
-            api.answer(sel === ex.answer, {
+            const ok = sel === ex.answer;
+            api.answer(ok, {
               correctAnswer: ex.optionsAreRoman || !right.roman ? right.label : `${right.roman} = ${right.label}`,
               explain: ex.explain,
               chosen: { roman: picked.roman, en: picked.en },
               say: target ? { urdu: target.urdu, audio: ex.phrase!.audio, voice: 'leni' } : right.urdu ? { urdu: right.urdu, voice: 'leni' } : undefined,
+              ...(ok && ex.isNew && ex.phrase && target
+                ? { reveal: { emoji: ex.phrase.emoji, roman: target.roman, urdu: target.urdu, en: fillSlots(ex.phrase.en, name), audio: ex.phrase.audio } }
+                : {}),
+              ...(ok && speaks && right.en ? { meaning: right.en } : {}),
             });
           },
     );
-  }, [sel]);
+  }, [sel]); // eslint-disable-line react-hooks/exhaustive-deps
   const promptForm = ex.promptPhrase ? displayForm(ex.promptPhrase, gender, name) : null;
+  const choose = (i: number) => {
+    setSel(i);
+    const u = ex.options[i].urdu;
+    if (speaks && u) void audio.play({ urdu: u, voice: 'leni' });
+  };
+  const options = (
+    <div className={`options ${pictures ? 'picture-grid pl-cards' : ''}`} role="group" aria-label="Answer options">
+      {ex.options.map((o, i) => (
+        <button
+          key={i}
+          className={`option ${o.emoji ? 'picture pl-card' : ''} ${api.locked && i === ex.answer ? 'is-correct' : ''} ${api.locked && sel === i && i !== ex.answer ? 'is-wrong' : ''}`}
+          aria-pressed={sel === i}
+          disabled={api.locked}
+          onClick={() => choose(i)}
+        >
+          {o.emoji && (
+            <span className="pic" aria-hidden>
+              {o.emoji}
+            </span>
+          )}
+          <span className={ex.optionsAreRoman ? 'roman' : 'pl-caption'} lang={ex.optionsAreRoman ? 'ur-Latn' : 'en'}>
+            {o.label}
+          </span>
+          {o.urdu && ex.optionsAreRoman && <OptionUrdu urdu={o.urdu} />}
+        </button>
+      ))}
+    </div>
+  );
+
+  if (ex.isNew && ex.phrase && promptForm) {
+    // A new word, worked out from the words already known: the host says it, the cards are pictures.
+    return (
+      <div data-kind="mcq" className="pl-ex pl-new">
+        <Kicker>New word</Kicker>
+        <SpeakerBubble item={{ urdu: promptForm.urdu, roman: promptForm.roman, audio: ex.phrase.audio, voice: api.host }} character={api.host} autoPlay label="Play the word">
+          <div className="pl-new-word roman" lang="ur-Latn">
+            {promptForm.roman}
+          </div>
+          <OptionUrdu urdu={promptForm.urdu} className="pl-new-urdu" />
+        </SpeakerBubble>
+        <h2 className="ex-title pl-q">{ex.prompt}</h2>
+        {options}
+      </div>
+    );
+  }
+
   return (
-    <div>
-      <Kicker>Choose the answer</Kicker>
+    <div data-kind="mcq">
+      <Kicker>{speaks ? 'How do you say it?' : 'Choose the answer'}</Kicker>
       <h2 className="ex-title">{ex.prompt}</h2>
       {promptForm && (
         <div className="phrase-card" style={{ marginBottom: 16 }}>
@@ -180,38 +248,30 @@ export function McqEx({ ex, api }: { ex: Of<'mcq'>; api: ExApi }) {
           </div>
         </div>
       )}
-      <div className={`options ${ex.options.some((o) => o.emoji) ? 'picture-grid' : ''}`} role="group" aria-label="Answer options">
-        {ex.options.map((o, i) => (
-          <button
-            key={i}
-            className={`option ${o.emoji ? 'picture' : ''} ${api.locked && i === ex.answer ? 'is-correct' : ''} ${api.locked && sel === i && i !== ex.answer ? 'is-wrong' : ''}`}
-            aria-pressed={sel === i}
-            disabled={api.locked}
-            onClick={() => setSel(i)}
-          >
-            {o.emoji && (
-              <span className="pic" aria-hidden>
-                {o.emoji}
-              </span>
-            )}
-            <span className={ex.optionsAreRoman ? 'roman' : ''} lang={ex.optionsAreRoman ? 'ur-Latn' : 'en'}>
-              {o.label}
-            </span>
-            {o.urdu && <OptionUrdu urdu={o.urdu} />}
-          </button>
-        ))}
-      </div>
+      {speaks && <p className="small muted pl-sub">Tap an answer to hear it.</p>}
+      {options}
     </div>
   );
 }
 
-function OptionUrdu({ urdu }: { urdu: string }) {
+function OptionUrdu({ urdu, className = '' }: { urdu: string; className?: string }) {
   const s = useSettings();
   if (!s.showUrdu) return null;
   return (
-    <span className="urdu" lang="ur" dir="rtl">
+    <span className={`urdu ${className}`} lang="ur" dir="rtl">
       {urdu}
     </span>
+  );
+}
+
+/** Urdu script under a line, when the learner has it switched on. */
+function ShowUrdu({ urdu }: { urdu: string }) {
+  const s = useSettings();
+  if (!s.showUrdu) return null;
+  return (
+    <div className="urdu pl-line-urdu" lang="ur" dir="rtl">
+      {urdu}
+    </div>
   );
 }
 
@@ -226,6 +286,8 @@ export function ListenEx({ ex, api }: { ex: Of<'listen'>; api: ExApi }) {
   // Listening checks use the lesson character's voice, for variety; Leni says the answer after a mistake.
   const item = useMemo(() => ({ urdu: f.urdu, audio: ex.phrase.audio, voice: api.host }), [f.urdu, ex.phrase.audio, api.host]);
   const source = audio.sourceFor(item);
+  const pictures = !!ex.optionEmoji && ex.optionEmoji.length === ex.options.length;
+  useAudioState(); // the source can change once the voice files index has loaded
   useEffect(() => {
     api.setCheck(
       sel === null
@@ -242,11 +304,48 @@ export function ListenEx({ ex, api }: { ex: Of<'listen'>; api: ExApi }) {
               ),
               chosen: { roman: ex.optionRoman?.[sel], en: ex.options[sel] },
               say: { urdu: f.urdu, audio: ex.phrase.audio, voice: 'leni' },
+              ...(sel === ex.answer && pictures ? { meaning: ex.options[ex.answer] } : {}),
             }),
     );
-  }, [sel]);
+  }, [sel]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (pictures) {
+    // Hear and pick: big speaker, picture cards with English captions (the cards never speak).
+    const showWord = reveal || api.locked || source === 'none';
+    return (
+      <div data-kind="listen" className="pl-ex">
+        <Kicker>Listen and pick</Kicker>
+        <SpeakerBubble item={item} character={api.host} autoPlay big label="Play the word">
+          {showWord && <PhraseText roman={f.roman} urdu={f.urdu} show={{ en: false, roman: true }} />}
+        </SpeakerBubble>
+        {!showWord && (
+          <button className="pl-link" onClick={() => setReveal(true)}>
+            Can't listen now? Show the word
+          </button>
+        )}
+        <h2 className="ex-title pl-q">Which picture did you hear?</h2>
+        <div className="options picture-grid pl-cards" role="group" aria-label="Picture options">
+          {ex.options.map((o, i) => (
+            <button
+              key={i}
+              className={`option picture pl-card ${api.locked && i === ex.answer ? 'is-correct' : ''} ${api.locked && sel === i && i !== ex.answer ? 'is-wrong' : ''}`}
+              aria-pressed={sel === i}
+              disabled={api.locked}
+              onClick={() => setSel(i)}
+            >
+              <span className="pic" aria-hidden>
+                {ex.optionEmoji![i]}
+              </span>
+              <span className="pl-caption">{o}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div>
+    <div data-kind="listen">
       <Kicker>Listening</Kicker>
       <h2 className="ex-title">What do you hear?</h2>
       {source !== 'none' ? (
@@ -286,63 +385,105 @@ export function ListenEx({ ex, api }: { ex: Of<'listen'>; api: ExApi }) {
   );
 }
 
-// ---------- Matching pairs ----------
+// ---------- Tap the pairs ----------
+
+type Side = 'en' | 'ur';
 
 export function MatchEx({ ex, api }: { ex: Of<'match'>; api: ExApi }) {
-  const rights = useMemo(() => [...ex.pairs].sort((a, b) => a.roman.localeCompare(b.roman)), [ex]);
-  const [left, setLeft] = useState<string | null>(null);
+  const { left, right } = useMemo(() => matchColumns(ex.pairs, ex.id), [ex]);
+  const [pick, setPick] = useState<{ side: Side; id: string } | null>(null);
   const [matched, setMatched] = useState<string[]>([]);
-  const [wrongFlash, setWrongFlash] = useState<string | null>(null);
-  const mistakes = useRef(0);
-  useEffect(() => api.setCheck(null), []);
+  const [flash, setFlash] = useState<string | null>(null);
+  const [shake, setShake] = useState<{ en: string; ur: string } | null>(null);
+  const slips = useRef(0);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const lex = useLexicon();
+  useEffect(() => api.setCheck(null), []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const later = (fn: () => void, ms: number) => timers.current.push(setTimeout(fn, ms));
 
-  const pick = (rightId: string) => {
-    if (!left) return;
-    if (left === rightId) {
-      const next = [...matched, rightId];
+  const tap = (side: Side, id: string) => {
+    if (api.locked || matched.includes(id)) return;
+    const p = ex.pairs.find((x) => x.phraseId === id);
+    if (side === 'ur') {
+      const u = p?.urdu ?? (p ? lookupWord(lex, p.roman)?.urdu : undefined);
+      if (u) void audio.play({ urdu: u, voice: 'leni' });
+      else sfx.tap();
+    } else sfx.tap();
+    // Nothing picked, or another tile in the same column: (re)select. The same tile again: let go.
+    if (!pick || pick.side === side) {
+      setPick(pick && pick.side === side && pick.id === id ? null : { side, id });
+      return;
+    }
+    const en = side === 'en' ? id : pick.id;
+    const ur = side === 'ur' ? id : pick.id;
+    setPick(null);
+    if (en === ur) {
+      const next = [...matched, id];
       setMatched(next);
-      setLeft(null);
+      setFlash(id);
+      sfx.pair();
+      later(() => setFlash((f) => (f === id ? null : f)), 350);
       if (next.length === ex.pairs.length) {
-        api.answer(mistakes.current <= 1, {
-          explain: mistakes.current ? `${mistakes.current} mismatch${mistakes.current > 1 ? 'es' : ''} along the way.` : 'All pairs matched first time!',
+        const n = slips.current;
+        api.answer(true, {
+          explain: n ? `${n} slip${n > 1 ? 's' : ''} along the way. I'll bring ${n > 1 ? 'those words' : 'that word'} back soon.` : 'All pairs matched first time!',
         });
       }
     } else {
-      mistakes.current++;
-      setWrongFlash(rightId);
-      setTimeout(() => setWrongFlash(null), 500);
+      // A wrong pair never fails the exercise: both tiles shake and the words are kept for review.
+      slips.current++;
+      setShake({ en, ur });
+      later(() => setShake(null), 320);
+      api.slip?.([pick.id, id]);
     }
   };
-  return (
-    <div>
-      <Kicker>Match the pairs</Kicker>
-      <h2 className="ex-title">Tap an English meaning, then its Roman Urdu.</h2>
-      <div className="match-grid">
-        <div className="options">
-          {ex.pairs.map((p) => (
-            <button
-              key={p.phraseId}
-              className={`option ${matched.includes(p.phraseId) ? 'matched' : ''}`}
-              aria-pressed={left === p.phraseId}
-              disabled={matched.includes(p.phraseId) || api.locked}
-              onClick={() => setLeft(p.phraseId)}
-            >
-              {p.en}
-            </button>
-          ))}
-        </div>
-        <div className="options">
-          {rights.map((p) => (
-            <button
-              key={p.phraseId}
-              className={`option roman ${matched.includes(p.phraseId) ? 'matched' : ''} ${wrongFlash === p.phraseId ? 'is-wrong' : ''}`}
-              lang="ur-Latn"
-              disabled={matched.includes(p.phraseId) || api.locked || !left}
-              onClick={() => pick(p.phraseId)}
-            >
+
+  const tile = (p: (typeof ex.pairs)[number], side: Side) => {
+    const done = matched.includes(p.phraseId);
+    const picked = pick?.side === side && pick.id === p.phraseId;
+    const shaking = shake && shake[side] === p.phraseId;
+    return (
+      <button
+        key={`${side}-${p.phraseId}`}
+        className={`pl-match ${side === 'ur' ? 'pl-match-ur' : ''} ${picked ? 'pl-picked' : ''} ${done ? 'pl-done' : ''} ${flash === p.phraseId ? 'pl-ok' : ''} ${shaking ? 'pl-shake' : ''}`}
+        data-side={side}
+        data-pair={p.phraseId}
+        aria-pressed={picked}
+        disabled={done || api.locked}
+        onClick={() => tap(side, p.phraseId)}
+      >
+        {side === 'en' ? (
+          <>
+            {p.emoji && (
+              <span className="pl-match-pic" aria-hidden>
+                {p.emoji}
+              </span>
+            )}
+            <span>{p.en}</span>
+          </>
+        ) : (
+          <>
+            <span className="roman" lang="ur-Latn">
               {p.roman}
-            </button>
-          ))}
+            </span>
+            {p.urdu && <OptionUrdu urdu={p.urdu} className="pl-match-urdu" />}
+          </>
+        )}
+      </button>
+    );
+  };
+
+  return (
+    <div data-kind="match" className="pl-ex">
+      <Kicker>Tap the pairs</Kicker>
+      <h2 className="ex-title">Match each meaning with its Urdu.</h2>
+      <div className="pl-match-grid">
+        <div className="pl-match-col" role="group" aria-label="English">
+          {left.map((p) => tile(p, 'en'))}
+        </div>
+        <div className="pl-match-col" role="group" aria-label="Urdu">
+          {right.map((p) => tile(p, 'ur'))}
         </div>
       </div>
     </div>
@@ -352,47 +493,42 @@ export function MatchEx({ ex, api }: { ex: Of<'match'>; api: ExApi }) {
 // ---------- Word order ----------
 
 export function OrderEx({ ex, api }: { ex: Of<'order'>; api: ExApi }) {
-  const [chosen, setChosen] = useState<number[]>([]);
   const norm = (w: string) => w.toLowerCase().replace(/[^a-z']/g, '');
-  useEffect(() => {
-    api.setCheck(
-      chosen.length === 0
-        ? null
-        : () => {
-            const got = chosen.map((i) => norm(ex.tokens[i]));
-            const ok = got.join(' ') === ex.answer.map(norm).join(' ');
-            api.answer(ok, {
-              correctAnswer: <span lang="ur-Latn">{ex.roman}</span>,
-              explain: ok ? ex.explain : [misplacedTile(got, ex.answer), ex.explain].filter(Boolean).join(' '),
-              say: { urdu: ex.urdu, voice: 'leni' },
-            });
-          },
-    );
-  }, [chosen]);
+  // Each tile can say its word: by position when the Urdu has one word per Roman word.
+  const tokenUrdu = useMemo(() => {
+    const urdu = urduTokens(ex.urdu);
+    if (urdu.length !== ex.answer.length) return undefined;
+    const byWord = new Map(ex.answer.map((w, i) => [norm(w), urdu[i]]));
+    return ex.tokens.map((t) => byWord.get(norm(t)) ?? null);
+  }, [ex]);
+  const check = (picked: string[]) => {
+    const got = picked.map(norm);
+    const ok = got.join(' ') === ex.answer.map(norm).join(' ');
+    api.answer(ok, {
+      correctAnswer: <span lang="ur-Latn">{ex.roman}</span>,
+      explain: ok ? ex.explain : [misplacedTile(got, ex.answer), ex.explain].filter(Boolean).join(' '),
+      say: { urdu: ex.urdu, voice: 'leni' },
+      ...(ok ? { meaning: ex.en } : {}),
+    });
+  };
   return (
-    <div>
-      <Kicker>Build the sentence</Kicker>
+    <div data-kind="order" className="pl-ex">
+      <Kicker>{ex.id.includes(':stretch:') ? 'A harder one' : 'Build the sentence'}</Kicker>
       <h2 className="ex-title">{ex.en}</h2>
-      <div className="tile-tray" aria-label="Your sentence" lang="ur-Latn">
-        {chosen.length === 0 && <span className="muted small">Tap the words below in order</span>}
-        {chosen.map((i, k) => (
-          <button key={k} className="tile" disabled={api.locked} onClick={() => setChosen(chosen.filter((_, j) => j !== k))}>
-            {ex.tokens[i]}
-          </button>
-        ))}
-      </div>
-      <div className="row wrap" lang="ur-Latn">
-        {ex.tokens.map((t, i) => (
-          <button key={i} className="tile" disabled={chosen.includes(i) || api.locked} onClick={() => setChosen([...chosen, i])}>
-            {t}
-          </button>
-        ))}
-      </div>
-      {api.locked && (
-        <div className="phrase-card" style={{ marginTop: 16 }}>
-          <PhraseText roman={ex.roman} urdu={ex.urdu} show={{ en: false }} />
-        </div>
-      )}
+      <TileBank
+        tokens={ex.tokens}
+        tokenUrdu={tokenUrdu}
+        lang="ur"
+        api={api}
+        onCheck={check}
+        after={
+          api.locked && (
+            <div className="phrase-card" style={{ marginTop: 16 }}>
+              <PhraseText roman={ex.roman} urdu={ex.urdu} show={{ en: false }} />
+            </div>
+          )
+        }
+      />
     </div>
   );
 }
@@ -449,7 +585,7 @@ export function TranslateEx({ ex, api }: { ex: Of<'translate'>; api: ExApi }) {
     api.setCheck(text.trim() ? check : null);
   }, [text]);
   return (
-    <div>
+    <div data-kind="translate">
       <Kicker>Write it in Roman Urdu</Kicker>
       <h2 className="ex-title" lang="en">
         {fillSlots(ex.phrase.en, name)}
@@ -508,7 +644,7 @@ export function FillEx({ ex, api }: { ex: Of<'fill'>; api: ExApi }) {
   }, [sel]);
   const [before, after] = ex.roman.split('___');
   return (
-    <div>
+    <div data-kind="fill">
       <Kicker>Fill in the blank</Kicker>
       <h2 className="ex-title" lang="en">
         {ex.en}
@@ -549,12 +685,15 @@ export function CompleteEx({ ex, api }: { ex: Of<'complete'>; api: ExApi }) {
     return { roman: fillSlots(f.roman, name), urdu: fillSlots(f.urdu, name) };
   };
   const options = ex.options.map((o) => ({ ...lineOf(o), en: fillSlots(o.en, name) }));
-  // The other person's line plays as soon as the exchange opens, in the character's voice.
+  // The other person's line plays as soon as the exchange opens, in the character's voice. One line
+  // plays from its own bubble (which shows "Tap to hear" if the browser blocks it); several in turn.
+  const spoken = ex.context.filter((l) => l.speaker !== 'You' && !l.urdu.includes('___'));
   useEffect(() => {
     let stop = false;
+    if (spoken.length < 2) return;
     void (async () => {
-      for (const l of ex.context) {
-        if (stop || l.speaker === 'You' || l.urdu.includes('___')) continue;
+      for (const l of spoken) {
+        if (stop) continue;
         const r = await audio.play({ urdu: lineOf(l).urdu, voice: api.host });
         if (r !== 'played') break;
       }
@@ -577,22 +716,35 @@ export function CompleteEx({ ex, api }: { ex: Of<'complete'>; api: ExApi }) {
     );
   }, [sel]);
   return (
-    <div>
+    <div data-kind="complete">
       <Kicker>Complete the conversation</Kicker>
       <h2 className="ex-title">{ex.prompt}</h2>
-      <div className="dialogue">
+      <div className="dialogue pl-dialogue">
         {ex.context.map((l, i) => {
           const f = lineOf(l);
+          if (l.speaker === 'You' || l.urdu.includes('___'))
+            return (
+              <div key={i} className={`bubble ${l.speaker === 'You' ? 'me' : 'them'}`}>
+                <div className="who">{l.speaker}</div>
+                <PhraseText roman={f.roman} urdu={f.urdu} en={fillSlots(l.en, name)} />
+              </div>
+            );
+          // The other person's line: tap a word for its meaning (the reply is never in this line).
           return (
-            <div key={i} className={`bubble ${l.speaker === 'You' ? 'me' : 'them'}`}>
-              <div className="who">{l.speaker}</div>
-              <PhraseText roman={f.roman} urdu={f.urdu} en={fillSlots(l.en, name)} />
-              {l.speaker !== 'You' && (
-                <button className="btn small ghost" onClick={() => void audio.play({ urdu: f.urdu, voice: api.host })} aria-label={`Play ${l.speaker}'s line`}>
-                  <IconPlay /> Play
-                </button>
-              )}
-            </div>
+            <SpeakerBubble
+              key={i}
+              item={{ urdu: f.urdu, roman: f.roman, voice: api.host }}
+              character={api.host}
+              name={l.speaker}
+              autoPlay={spoken.length === 1}
+              label={`Play ${l.speaker}'s line`}
+            >
+              <div className="pl-line">
+                <RomanHint roman={f.roman} />
+                <ShowUrdu urdu={f.urdu} />
+                <div className="en small">{fillSlots(l.en, name)}</div>
+              </div>
+            </SpeakerBubble>
           );
         })}
       </div>
@@ -626,7 +778,7 @@ export function FlashcardEx({ ex, api }: { ex: Of<'flashcard'>; api: ExApi }) {
   useEffect(() => api.setCheck(null), []);
   const front = ex.direction === 'en-roman' ? fillSlots(ex.phrase.en, name) : f.roman;
   return (
-    <div>
+    <div data-kind="flashcard">
       <Kicker>Flashcard</Kicker>
       <h2 className="ex-title">{ex.direction === 'en-roman' ? 'Say it in Urdu (out loud!), then flip.' : 'What does this mean?'}</h2>
       <div className="phrase-card center" style={{ minHeight: 160 }}>
@@ -675,7 +827,7 @@ export function RepeatEx({ ex, api }: { ex: Of<'repeat'>; api: ExApi }) {
   const f = displayForm(p, gender, name);
   useEffect(() => api.setCheck(null), []);
   return (
-    <div>
+    <div data-kind="repeat">
       <Kicker>Repeat after me</Kicker>
       <h2 className="ex-title">Listen, then say it out loud.</h2>
       <div className="phrase-card">
@@ -710,7 +862,7 @@ export function SpokenQAEx({ ex, api }: { ex: Of<'spokenQA'>; api: ExApi }) {
   useEffect(() => api.setCheck(null), []);
   useEffect(() => setHelpShown(mode === 'beginner'), [mode]);
   return (
-    <div>
+    <div data-kind="spokenQA">
       <Kicker>Answer out loud</Kicker>
       <div className="row wrap" style={{ justifyContent: 'space-between', marginBottom: 8 }}>
         <h2 className="ex-title" style={{ margin: 0 }}>
@@ -803,7 +955,7 @@ export function ReadAloudEx({ ex, api }: { ex: Of<'readAloud'>; api: ExApi }) {
   };
   const hasVoice = audio.sourceFor(p.lines[0]) !== 'none';
   return (
-    <div>
+    <div data-kind="readAloud">
       <Kicker>Read aloud</Kicker>
       <h2 className="ex-title">{p.title}</h2>
       <p className="small muted">Read each line aloud in Roman Urdu. Tap a line to practise it on its own.</p>
@@ -922,6 +1074,10 @@ export function ExerciseView({ ex, api }: { ex: Exercise; api: ExApi }) {
       return <SayEx ex={ex} api={api} />;
     case 'dialogue':
       return <DialogueEx ex={ex} api={api} />;
+    case 'listenTap':
+      return <ListenTapEx ex={ex} api={api} />;
+    case 'tapMeaning':
+      return <TapMeaningEx ex={ex} api={api} />;
   }
 }
 
@@ -933,7 +1089,7 @@ export function TipCard({ ex, api }: { ex: Of<'tip'>; api: ExApi }) {
   useEffect(() => api.setCheck(null), []);
   const f = ex.example ? displayForm(ex.example, gender, name) : null;
   return (
-    <div>
+    <div data-kind="tip">
       <Kicker>How Urdu works</Kicker>
       <div className="tip-card">
         <div className="tip-head">

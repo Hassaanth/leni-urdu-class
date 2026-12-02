@@ -1,0 +1,422 @@
+{
+  "id": "wu12",
+  "level": 2,
+  "host": "hamza",
+  "title": "Weather and getting around",
+  "chapter": "Chapter 13 · Out in the weather",
+  "story": "Hamza takes you out in every kind of weather: the June heat, the first monsoon rain, and a rickshaw ride across town.",
+  "description": "Weather, heat, cold, rain, sunshine — rickshaw, bus, motorbike, train, fare — and school, bank, hotel, park and petrol pump.",
+  "lessons": [
+    {
+      "id": "w45",
+      "kind": "words",
+      "title": "Weather",
+      "objective": "Talk about the weather.",
+      "phrases": [
+        {
+          "id": "v-mausam",
+          "emoji": "🌦️",
+          "roman": "mausam",
+          "urdu": "موسم",
+          "en": "weather",
+          "kind": "word",
+          "accept": [
+            "mosam"
+          ]
+        },
+        {
+          "id": "v-garmi",
+          "emoji": "🥵",
+          "roman": "garmi",
+          "urdu": "گرمی",
+          "en": "heat / summer",
+          "kind": "word",
+          "note": "Garmi hai = it is hot. Garmi is also the summer."
+        },
+        {
+          "id": "v-sardi",
+          "emoji": "🥶",
+          "roman": "sardi",
+          "urdu": "سردی",
+          "en": "cold weather / winter",
+          "kind": "word",
+          "note": "Sardi is the cold season. The cold you catch is zukaam."
+        },
+        {
+          "id": "v-barish",
+          "emoji": "🌧️",
+          "roman": "barish",
+          "urdu": "بارش",
+          "en": "rain",
+          "kind": "word",
+          "accept": [
+            "baarish"
+          ]
+        },
+        {
+          "id": "v-dhoop",
+          "emoji": "🕶️",
+          "roman": "dhoop",
+          "urdu": "دھوپ",
+          "en": "sunshine",
+          "kind": "word",
+          "accept": [
+            "dhup"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w45-1",
+          "context": [
+            {
+              "speaker": "Hamza",
+              "roman": "Bazaar? Abhi?",
+              "urdu": "بازار؟ ابھی؟",
+              "en": "To the market? Now?"
+            }
+          ],
+          "prompt": "It's midday in June, and Hamza wants to walk to the market. It's far too hot.",
+          "options": [
+            {
+              "roman": "Ji, abhi! Mausam acha hai.",
+              "urdu": "جی، ابھی! موسم اچھا ہے۔",
+              "en": "Yes, now! The weather is nice."
+            },
+            {
+              "roman": "Abhi nahi, bohat garmi hai!",
+              "urdu": "ابھی نہیں، بہت گرمی ہے!",
+              "en": "Not now, it's very hot!"
+            },
+            {
+              "roman": "Nahi, bohat sardi hai.",
+              "urdu": "نہیں، بہت سردی ہے۔",
+              "en": "No, it's very cold."
+            }
+          ],
+          "answer": 1,
+          "explain": "\"Garmi hai\" = it is hot. \"Sardi hai\" = it is cold."
+        },
+        {
+          "type": "complete",
+          "id": "x-w45-2",
+          "context": [
+            {
+              "speaker": "Hamza",
+              "roman": "Barish! Bahar?",
+              "urdu": "بارش! باہر؟",
+              "en": "Rain! Outside?"
+            }
+          ],
+          "prompt": "The first monsoon rain starts. Hamza wants to run outside in it, and so do you.",
+          "options": [
+            {
+              "roman": "Ji, zaroor! Mujhe barish pasand hai.",
+              "urdu": "جی، ضرور! مجھے بارش پسند ہے۔",
+              "en": "Yes, definitely! I like the rain."
+            },
+            {
+              "roman": "Nahi, bohat garmi hai.",
+              "urdu": "نہیں، بہت گرمی ہے۔",
+              "en": "No, it's very hot."
+            },
+            {
+              "roman": "Nahi, mujhe dhoop chahiye.",
+              "urdu": "نہیں، مجھے دھوپ چاہیے۔",
+              "en": "No, I want sunshine."
+            }
+          ],
+          "answer": 0,
+          "explain": "\"Mujhe barish pasand hai\" = I like the rain. In Lahore everyone loves the first rain."
+        }
+      ]
+    },
+    {
+      "id": "w46",
+      "kind": "words",
+      "title": "Getting around",
+      "objective": "Choose how to get around and ask the fare.",
+      "phrases": [
+        {
+          "id": "v-rickshaw",
+          "emoji": "🛺",
+          "roman": "rickshaw",
+          "urdu": "رکشہ",
+          "en": "rickshaw",
+          "kind": "word",
+          "accept": [
+            "riksha",
+            "rikshaw"
+          ]
+        },
+        {
+          "id": "v-bus",
+          "emoji": "🚌",
+          "roman": "bus",
+          "urdu": "بس",
+          "en": "bus",
+          "kind": "word",
+          "note": "Bus sounds and is written exactly like bas (enough). You tell them apart from the sentence."
+        },
+        {
+          "id": "v-bike",
+          "emoji": "🏍️",
+          "roman": "bike",
+          "urdu": "بائیک",
+          "en": "motorbike",
+          "kind": "word",
+          "note": "In Pakistan a bike usually means a motorbike.",
+          "accept": [
+            "baik"
+          ]
+        },
+        {
+          "id": "v-train",
+          "emoji": "🚆",
+          "roman": "train",
+          "urdu": "ٹرین",
+          "en": "train",
+          "kind": "word"
+        },
+        {
+          "id": "v-kiraya",
+          "emoji": "🎫",
+          "roman": "kiraya",
+          "urdu": "کرایہ",
+          "en": "fare",
+          "kind": "word",
+          "note": "Agree the kiraya (fare) before you get in a rickshaw.",
+          "accept": [
+            "kiraaya"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w46-1",
+          "context": [
+            {
+              "speaker": "Hamza",
+              "roman": "Rickshaw ya bus?",
+              "urdu": "رکشہ یا بس؟",
+              "en": "A rickshaw or the bus?"
+            }
+          ],
+          "prompt": "You're running late, and the bus is slow. Hamza asks how you'd like to go.",
+          "options": [
+            {
+              "roman": "Rickshaw, please!",
+              "urdu": "رکشہ، پلیز!",
+              "en": "A rickshaw, please!"
+            },
+            {
+              "roman": "Bus, please.",
+              "urdu": "بس، پلیز۔",
+              "en": "The bus, please."
+            },
+            {
+              "roman": "Train kahan hai?",
+              "urdu": "ٹرین کہاں ہے؟",
+              "en": "Where is the train?"
+            }
+          ],
+          "answer": 0,
+          "explain": "A rickshaw is quicker in traffic. \"Ya\" = or."
+        },
+        {
+          "type": "complete",
+          "id": "x-w46-2",
+          "context": [
+            {
+              "speaker": "Hamza",
+              "roman": "Yeh rickshaw theek hai.",
+              "urdu": "یہ رکشہ ٹھیک ہے۔",
+              "en": "This rickshaw is fine."
+            }
+          ],
+          "prompt": "Before you get in, ask the driver the price.",
+          "options": [
+            {
+              "roman": "Train kab hai?",
+              "urdu": "ٹرین کب ہے؟",
+              "en": "When is the train?"
+            },
+            {
+              "roman": "Bike kahan hai?",
+              "urdu": "بائیک کہاں ہے؟",
+              "en": "Where is the motorbike?"
+            },
+            {
+              "roman": "Kiraya kitna hai?",
+              "urdu": "کرایہ کتنا ہے؟",
+              "en": "How much is the fare?"
+            }
+          ],
+          "answer": 2,
+          "explain": "\"Kiraya kitna hai?\" = how much is the fare? Always agree it before you set off."
+        }
+      ]
+    },
+    {
+      "id": "w47",
+      "kind": "words",
+      "title": "Places in town",
+      "objective": "Name the places around town.",
+      "phrases": [
+        {
+          "id": "v-school",
+          "emoji": "🏫",
+          "roman": "school",
+          "urdu": "اسکول",
+          "en": "school",
+          "kind": "word",
+          "accept": [
+            "skool",
+            "iskool"
+          ]
+        },
+        {
+          "id": "v-bank",
+          "emoji": "🏦",
+          "roman": "bank",
+          "urdu": "بینک",
+          "en": "bank",
+          "kind": "word"
+        },
+        {
+          "id": "v-hotel",
+          "emoji": "🏨",
+          "roman": "hotel",
+          "urdu": "ہوٹل",
+          "en": "hotel",
+          "kind": "word",
+          "note": "Hotel also means a small roadside restaurant.",
+          "accept": [
+            "hotal"
+          ]
+        },
+        {
+          "id": "v-park",
+          "emoji": "⛲",
+          "roman": "park",
+          "urdu": "پارک",
+          "en": "park",
+          "kind": "word"
+        },
+        {
+          "id": "v-petrolpump",
+          "emoji": "⛽",
+          "roman": "petrol pump",
+          "urdu": "پیٹرول پمپ",
+          "en": "petrol station",
+          "kind": "word",
+          "note": "In Pakistan a petrol station is a petrol pump."
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w47-1",
+          "context": [
+            {
+              "speaker": "Hamza",
+              "roman": "Petrol nahi hai!",
+              "urdu": "پیٹرول نہیں ہے!",
+              "en": "There's no petrol!"
+            }
+          ],
+          "prompt": "Hamza's motorbike splutters to a stop on the road.",
+          "options": [
+            {
+              "roman": "Park kahan hai?",
+              "urdu": "پارک کہاں ہے؟",
+              "en": "Where is the park?"
+            },
+            {
+              "roman": "Petrol pump kahan hai?",
+              "urdu": "پیٹرول پمپ کہاں ہے؟",
+              "en": "Where is the petrol station?"
+            },
+            {
+              "roman": "School kahan hai?",
+              "urdu": "اسکول کہاں ہے؟",
+              "en": "Where is the school?"
+            }
+          ],
+          "answer": 1,
+          "explain": "A petrol station is a \"petrol pump\" in Pakistan."
+        },
+        {
+          "type": "complete",
+          "id": "x-w47-2",
+          "context": [
+            {
+              "speaker": "Hamza",
+              "roman": "Khaana? Hotel ya ghar?",
+              "urdu": "کھانا؟ ہوٹل یا گھر؟",
+              "en": "Food? A hotel or home?"
+            }
+          ],
+          "prompt": "Hamza asks if you'd like to eat at a roadside restaurant or at home. You think Khala's cooking is the best.",
+          "options": [
+            {
+              "roman": "Hotel, please.",
+              "urdu": "ہوٹل، پلیز۔",
+              "en": "The hotel, please."
+            },
+            {
+              "roman": "Park, please.",
+              "urdu": "پارک، پلیز۔",
+              "en": "The park, please."
+            },
+            {
+              "roman": "Ghar! Khala ka khaana bohat mazedaar hai.",
+              "urdu": "گھر! خالہ کا کھانا بہت مزیدار ہے۔",
+              "en": "Home! Khala's food is really delicious."
+            }
+          ],
+          "answer": 2,
+          "explain": "A \"hotel\" can also be a small roadside restaurant. \"Khala ka khaana\" = Khala's food."
+        }
+      ]
+    }
+  ],
+  "guide": [
+    {
+      "title": "Hot and cold",
+      "body": "Garmi hai = it is hot. Sardi hai = it is cold. They are also the seasons: garmi is summer, sardi is winter.",
+      "examples": [
+        "v-garmi",
+        "v-sardi",
+        "v-mausam"
+      ]
+    },
+    {
+      "title": "Bus or bas?",
+      "body": "Bus and bas (enough) sound the same and are written the same way. The sentence tells you which: \"Bus kahan hai?\" can only be the bus.",
+      "examples": [
+        "v-bus"
+      ]
+    },
+    {
+      "title": "Getting a ride",
+      "body": "Agree the kiraya (fare) before you get in: \"Kiraya kitna hai?\" A bike usually means a motorbike.",
+      "examples": [
+        "v-kiraya",
+        "v-rickshaw",
+        "v-bike"
+      ]
+    },
+    {
+      "title": "Places in town",
+      "body": "School, bank, hotel, park and petrol pump are English words. A \"hotel\" can also be a small roadside restaurant.",
+      "examples": [
+        "v-hotel",
+        "v-petrolpump",
+        "v-bank"
+      ]
+    }
+  ]
+}

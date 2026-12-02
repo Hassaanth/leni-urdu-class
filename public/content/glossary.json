@@ -184,8 +184,8 @@
     "we"
   ],
   "بس": [
-    "bas",
-    "enough / that's it / just"
+    "bas / bus",
+    "enough / just; also bus"
   ],
   "کو": [
     "ko",
@@ -2226,5 +2226,245 @@
   "باجی": [
     "baji",
     "older sister (also polite to a woman)"
+  ],
+  "سیب": [
+    "seb",
+    "apple"
+  ],
+  "کیلا": [
+    "kela",
+    "banana"
+  ],
+  "انگور": [
+    "angoor",
+    "grapes"
+  ],
+  "تربوز": [
+    "tarbooz",
+    "watermelon"
+  ],
+  "دادی": [
+    "dadi",
+    "grandmother (father's mother)"
+  ],
+  "نانا": [
+    "nana",
+    "grandfather (mother's father)"
+  ],
+  "پیسے": [
+    "paise",
+    "money"
+  ],
+  "کیش": [
+    "cash",
+    "cash"
+  ],
+  "ناشتہ": [
+    "naashta",
+    "breakfast"
+  ],
+  "انڈا": [
+    "anda",
+    "egg"
+  ],
+  "پراٹھا": [
+    "paratha",
+    "paratha (fried flatbread)"
+  ],
+  "ڈبل": [
+    "double",
+    "double (double roti = sliced bread)"
+  ],
+  "سبزی": [
+    "sabzi",
+    "vegetables"
+  ],
+  "گوشت": [
+    "gosht",
+    "meat"
+  ],
+  "نمک": [
+    "namak",
+    "salt"
+  ],
+  "چینی": [
+    "cheeni",
+    "sugar"
+  ],
+  "مرچ": [
+    "mirch",
+    "chilli"
+  ],
+  "بلی": [
+    "billi",
+    "cat"
+  ],
+  "کتا": [
+    "kutta",
+    "dog"
+  ],
+  "چڑیا": [
+    "chiriya",
+    "small bird"
+  ],
+  "مچھلی": [
+    "machhli",
+    "fish"
+  ],
+  "گائے": [
+    "gaaye",
+    "cow"
+  ],
+  "بکری": [
+    "bakri",
+    "goat"
+  ],
+  "گھوڑا": [
+    "ghora",
+    "horse"
+  ],
+  "پھول": [
+    "phool",
+    "flower"
+  ],
+  "درخت": [
+    "darakht",
+    "tree"
+  ],
+  "گھاس": [
+    "ghaas",
+    "grass"
+  ],
+  "پہاڑ": [
+    "pahaar",
+    "mountain"
+  ],
+  "کچن": [
+    "kitchen",
+    "kitchen"
+  ],
+  "پنکھا": [
+    "pankha",
+    "fan"
+  ],
+  "کھڑکی": [
+    "khirki",
+    "window"
+  ],
+  "چابی": [
+    "chaabi",
+    "key"
+  ],
+  "تالا": [
+    "taala",
+    "lock"
+  ],
+  "الماری": [
+    "almaari",
+    "cupboard"
+  ],
+  "لائٹ": [
+    "light",
+    "light / the power"
+  ],
+  "بجلی": [
+    "bijli",
+    "electricity"
+  ],
+  "ٹی": [
+    "T",
+    "T (as in TV)"
+  ],
+  "وی": [
+    "V",
+    "V (as in TV)"
+  ],
+  "چارجر": [
+    "charger",
+    "charger"
+  ],
+  "آنکھ": [
+    "aankh",
+    "eye"
+  ],
+  "کان": [
+    "kaan",
+    "ear"
+  ],
+  "ہاتھ": [
+    "haath",
+    "hand"
+  ],
+  "پیر": [
+    "pair",
+    "foot (also: peer, Monday)"
+  ],
+  "بخار": [
+    "bukhaar",
+    "fever"
+  ],
+  "کھانسی": [
+    "khaansi",
+    "cough"
+  ],
+  "زکام": [
+    "zukaam",
+    "a cold"
+  ],
+  "دوائی": [
+    "dawai",
+    "medicine"
+  ],
+  "ہسپتال": [
+    "hospital",
+    "hospital"
+  ],
+  "آرام": [
+    "aaraam",
+    "rest"
+  ],
+  "موسم": [
+    "mausam",
+    "weather"
+  ],
+  "گرمی": [
+    "garmi",
+    "heat / summer"
+  ],
+  "سردی": [
+    "sardi",
+    "cold weather / winter"
+  ],
+  "دھوپ": [
+    "dhoop",
+    "sunshine"
+  ],
+  "رکشہ": [
+    "rickshaw",
+    "rickshaw"
+  ],
+  "بائیک": [
+    "bike",
+    "motorbike"
+  ],
+  "اسکول": [
+    "school",
+    "school"
+  ],
+  "بینک": [
+    "bank",
+    "bank"
+  ],
+  "پارک": [
+    "park",
+    "park"
+  ],
+  "پیٹرول": [
+    "petrol",
+    "petrol"
+  ],
+  "پمپ": [
+    "pump",
+    "pump (petrol pump = petrol station)"
   ]
 }

@@ -263,6 +263,130 @@
       ]
     },
     {
+      "id": "w31",
+      "kind": "words",
+      "title": "Grandparents",
+      "objective": "Name your grandparents on both sides.",
+      "phrases": [
+        {
+          "id": "v-dada",
+          "emoji": "👨👴",
+          "roman": "dada",
+          "urdu": "دادا",
+          "en": "grandfather (dad's father)",
+          "kind": "word",
+          "note": "Dada and dadi are your dad's parents.",
+          "accept": [
+            "daada",
+            "dada ji"
+          ]
+        },
+        {
+          "id": "v-dadi",
+          "emoji": "👨👵",
+          "roman": "dadi",
+          "urdu": "دادی",
+          "en": "grandmother (dad's mother)",
+          "kind": "word",
+          "accept": [
+            "daadi",
+            "dadi ji"
+          ]
+        },
+        {
+          "id": "v-nana",
+          "emoji": "👩👴",
+          "roman": "nana",
+          "urdu": "نانا",
+          "en": "grandfather (mum's father)",
+          "kind": "word",
+          "note": "Nana and nani are your mum's parents.",
+          "accept": [
+            "naana",
+            "nana ji"
+          ]
+        },
+        {
+          "id": "v-nani",
+          "emoji": "👩👵",
+          "roman": "nani",
+          "urdu": "نانی",
+          "en": "grandmother (mum's mother)",
+          "kind": "word",
+          "accept": [
+            "naani",
+            "nani ji"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w31-1",
+          "context": [
+            {
+              "speaker": "Zara",
+              "roman": "Yeh nana?",
+              "urdu": "یہ نانا؟",
+              "en": "Is this your nana?"
+            }
+          ],
+          "prompt": "You show Zara a photo of your dad's father on your phone.",
+          "options": [
+            {
+              "roman": "Ji, yeh nana.",
+              "urdu": "جی، یہ نانا۔",
+              "en": "Yes, this is my nana."
+            },
+            {
+              "roman": "Nahi, yeh dadi.",
+              "urdu": "نہیں، یہ دادی۔",
+              "en": "No, this is my dadi."
+            },
+            {
+              "roman": "Nahi, yeh dada.",
+              "urdu": "نہیں، یہ دادا۔",
+              "en": "No, this is my dada."
+            }
+          ],
+          "answer": 2,
+          "explain": "Your dad's father is your dada. Your mum's father is your nana."
+        },
+        {
+          "type": "complete",
+          "id": "x-w31-2",
+          "context": [
+            {
+              "speaker": "Zara",
+              "roman": "Yeh Dada ji!",
+              "urdu": "یہ دادا جی!",
+              "en": "This is Dada ji!"
+            }
+          ],
+          "prompt": "Zara points at Dada ji in an old family photo. Next to him is an old lady: Zara's dad's mother. Ask if it's her.",
+          "options": [
+            {
+              "roman": "Yeh nani?",
+              "urdu": "یہ نانی؟",
+              "en": "Is this your nani?"
+            },
+            {
+              "roman": "Yeh dadi?",
+              "urdu": "یہ دادی؟",
+              "en": "Is this your dadi?"
+            },
+            {
+              "roman": "Yeh aunty?",
+              "urdu": "یہ آنٹی؟",
+              "en": "Is this an aunty?"
+            }
+          ],
+          "answer": 1,
+          "explain": "Your dad's mother is your dadi. Nani is your mum's mother."
+        }
+      ]
+    },
+    {
       "id": "w9",
       "kind": "words",
       "title": "Mine & yours",
