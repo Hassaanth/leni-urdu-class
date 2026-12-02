@@ -1,7 +1,9 @@
-// A lesson's conversation. "listen": hear it all first (text optional). "speak": the learner plays their part.
+// A lesson's conversation. "listen": hear it all first (words hidden until asked for).
+// "speak": the learner plays their part, line by line; after each line Leni plays it once.
 import { useEffect, useRef, useState } from 'react';
 import { useName } from '../hooks';
-import type { Exercise } from '../lib/exercises';
+import { forGender, type Exercise } from '../lib/exercises';
+import { LINES, pick, TEACHER } from '../lib/teacher';
 import { fillSlots } from '../lib/text';
 import { audio } from '../services/audio';
 import { useSettings } from '../state/store';
@@ -19,11 +21,13 @@ export function DialogueEx({ ex, api }: { ex: Of; api: ExApi }) {
   const name = useName();
   const d = ex.dialogue;
   const fem = settings.learnerGender === 'feminine';
+  // Lines addressed to a woman and lines she says both change (contract K2).
   const form = (l: DialogueTurn) => {
-    const base = l.who === 'you' && fem && l.f ? l.f : l;
+    const base = forGender(l, fem);
     return { roman: fillSlots(base.roman, name), urdu: fillSlots(base.urdu, name), en: fillSlots(l.en, name) };
   };
-  const voiceOf = (l: DialogueTurn) => (l.who === 'them' ? d.partner.character : 'leni');
+  // The other person speaks in their own voice; Leni models the learner's lines.
+  const voiceOf = (l: DialogueTurn) => (l.who === 'them' ? (d.partner.character ?? api.host) : 'leni');
   useEffect(() => api.setCheck(null), []); // eslint-disable-line
 
   return ex.mode === 'listen' ? <ListenAll ex={ex} form={form} voiceOf={voiceOf} /> : <SpeakPart ex={ex} api={api} form={form} voiceOf={voiceOf} name={name} />;
@@ -35,10 +39,9 @@ interface Helpers {
 }
 
 function ListenAll({ ex, form, voiceOf }: { ex: Of } & Helpers) {
-  const settings = useSettings();
   const d = ex.dialogue;
-  // Listeners hear it before seeing it; visual learners see it straight away.
-  const [showText, setShowText] = useState(settings.learnStyle !== 'listen');
+  // Everyone hears it before seeing it.
+  const [showText, setShowText] = useState(false);
   const [showEn, setShowEn] = useState(false);
   const [playing, setPlaying] = useState<number | null>(null);
   const stop = useRef(false);
@@ -49,10 +52,10 @@ function ListenAll({ ex, form, voiceOf }: { ex: Of } & Helpers) {
       if (stop.current) break;
       setPlaying(i);
       const r = await audio.play({ urdu: form(d.lines[i]).urdu, voice: voiceOf(d.lines[i]) });
-      if (r === 'interrupted') break;
+      if (r !== 'played') break;
       await new Promise((res) => setTimeout(res, 350));
     }
-    setPlaying(null);
+    if (!stop.current) setPlaying(null);
   };
   return (
     <div>
@@ -99,20 +102,40 @@ function SpeakPart({ ex, api, form, voiceOf, name }: { ex: Of; api: ExApi; name:
   const d = ex.dialogue;
   const [step, setStep] = useState(0);
   const [hint, setHint] = useState(false);
+  const [revealed, setRevealed] = useState(false);
+  const spoken = useRef(0);
   const line = d.lines[step];
   const done = step >= d.lines.length;
+  const youLines = d.lines.filter((l) => l.who === 'you').length;
   // Partner lines play automatically and move on.
   useEffect(() => {
     if (!line || line.who !== 'them') return;
     let cancelled = false;
     void audio.play({ urdu: form(line).urdu, voice: voiceOf(line) }).then(() => {
-      if (!cancelled) setTimeout(() => setStep((s) => s + 1), 400);
+      if (!cancelled) setTimeout(() => !cancelled && setStep((s) => s + 1), 400);
     });
     return () => {
       cancelled = true;
     };
   }, [step]); // eslint-disable-line
-  useEffect(() => setHint(false), [step]);
+  useEffect(() => {
+    setHint(false);
+    setRevealed(false);
+  }, [step]);
+  useEffect(() => {
+    if (done) api.finished?.();
+  }, [done]); // eslint-disable-line
+
+  // After the learner has said (or skipped) their line, Leni plays it once.
+  // Idempotent per line: a late recognition result (captured before the reveal) must not replay it.
+  const revealedAt = useRef(-1);
+  const show = (said: boolean) => {
+    if (revealed || revealedAt.current === step) return;
+    revealedAt.current = step;
+    if (said) spoken.current++;
+    setRevealed(true);
+    void audio.play({ urdu: form(line).urdu, voice: 'leni' });
+  };
 
   return (
     <div>
@@ -122,7 +145,7 @@ function SpeakPart({ ex, api, form, voiceOf, name }: { ex: Of; api: ExApi; name:
         {d.lines.slice(0, Math.min(step + 1, d.lines.length)).map((l, i) => {
           const f = form(l);
           const current = i === step;
-          if (l.who === 'you' && current) {
+          if (l.who === 'you' && current && !revealed) {
             return (
               <div key={i} className="bubble me" style={{ maxWidth: '100%' }}>
                 <div className="who">You — say:</div>
@@ -145,33 +168,62 @@ function SpeakPart({ ex, api, form, voiceOf, name }: { ex: Of; api: ExApi; name:
           );
         })}
       </div>
+      {/* The panel stays for the whole turn so the learner can play back their
+          recording (iPhone) or read what was heard (Android/desktop). */}
       {!done && line.who === 'you' && (
+        <SpeakPanel
+          key={step}
+          phraseKey={`${ex.id}#${step}`}
+          label={form(line).roman}
+          targets={[line, ...(line.f ? [line.f] : [])].map((t) => ({ roman: fillSlots(t.roman, name), urdu: fillSlots(t.urdu, name) }))}
+          model={{ urdu: form(line).urdu, voice: 'leni' }}
+          showModelButtons={hint}
+          name={name}
+          hideExpected={!hint}
+          onAttempt={(r) => {
+            api.noteAttempt(r);
+            if (r.outcome !== 'error') show(true);
+          }}
+        />
+      )}
+      {!done && line.who === 'you' && !revealed && (
         <>
-          <SpeakPanel
-            key={step}
-            phraseKey={`${ex.id}#${step}`}
-            label={form(line).roman}
-            targets={[line, ...(line.f ? [line.f] : [])].map((t) => ({ roman: t.roman, urdu: t.urdu }))}
-            model={{ urdu: form(line).urdu }}
-            showModelButtons={hint}
-            name={name}
-            hideExpected={!hint}
-            onAttempt={(r) => {
-              api.noteAttempt(r);
-            }}
-          />
-          <WordBreakdown urdu={form(line).urdu} label="Words in your line (tap to hear)" />
-          <button className="btn primary block" style={{ marginTop: 10 }} onClick={() => setStep(step + 1)}>
-            Next line
+          <button className="btn primary block" style={{ marginTop: 10 }} onClick={() => show(true)}>
+            I've said it — show me
+          </button>
+          <button className="btn small ghost block" style={{ marginTop: 6 }} onClick={() => show(false)}>
+            Skip this line
           </button>
         </>
       )}
-      {done && (
-        <div className="result-card match" role="status">
-          <div className="r-title">You just had a whole conversation in Urdu. Shabash! 🎉</div>
-          <p className="small">That's exactly how real speaking practice works: listen, understand, reply.</p>
-        </div>
+      {!done && line.who === 'you' && revealed && (
+        <>
+          <div className="leni-says">
+            <span className="t-avatar" aria-hidden>
+              {TEACHER.avatar}
+            </span>
+            <p className="small">
+              <span className="sr-only">{TEACHER.name} says: </span>
+              {pick(LINES.lineReaction, step, ex.id)}
+            </p>
+          </div>
+          <WordBreakdown urdu={form(line).urdu} label="Words in your line (tap to hear)" />
+          <button className="btn primary block" style={{ marginTop: 10 }} onClick={() => setStep(step + 1)}>
+            Continue
+          </button>
+        </>
       )}
+      {done &&
+        (youLines > 0 && spoken.current === 0 ? (
+          <div className="result-card" role="status">
+            <div className="r-title">You listened to the whole conversation. Next time, try saying your lines out loud.</div>
+          </div>
+        ) : (
+          <div className="result-card match" role="status">
+            <div className="r-title">You just had a whole conversation in Urdu. 🎉</div>
+            <p className="small">That's exactly how real speaking practice works: listen, understand, reply.</p>
+          </div>
+        ))}
     </div>
   );
 }

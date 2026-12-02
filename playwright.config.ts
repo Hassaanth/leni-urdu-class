@@ -18,7 +18,13 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
-    { name: 'iphone-size', use: { ...devices['iPhone 13'], defaultBrowserType: 'chromium', ...(channel ? { channel } : {}) } },
+    // iPhone 13 screen size and touch, but an Android Chrome user agent: this is Chromium, and the
+    // app starts speaking practice in "Record & compare" for any iPhone/iPad user agent, which
+    // would hide the speech-recognition flows these tests drive with a fake recognizer.
+    {
+      name: 'iphone-size',
+      use: { ...devices['iPhone 13'], userAgent: devices['Pixel 7'].userAgent, defaultBrowserType: 'chromium', ...(channel ? { channel } : {}) },
+    },
     { name: 'desktop', use: { viewport: { width: 1280, height: 800 } }, testMatch: /layout\.spec\.ts/ },
   ],
   webServer: {

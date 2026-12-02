@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { precacheAssets } from './src/platform/precache';
 
 function listFiles(dir: string): string[] {
   const out: string[] = [];
@@ -28,8 +29,11 @@ function serviceWorkerPlugin(): Plugin {
       const publicDir = join(process.cwd(), 'public');
       const publicFiles = listFiles(publicDir)
         .map((f) => relative(publicDir, f).replace(/\\/g, '/'))
-        .filter((f) => !f.startsWith('.') && !f.endsWith('.mp3')); // audio is cached as it's played
-      const assets = Object.keys(bundle);
+        // Voice clips are not precached: the service worker keeps each one in its own cache
+        // ('leni-audio-v1') the first time it is played or warmed ahead of a lesson.
+        .filter((f) => !f.startsWith('.') && !f.endsWith('.mp3'));
+      // Leave out .woff files that have a .woff2 twin and font subsets the app never shows.
+      const assets = precacheAssets(Object.keys(bundle));
       const precache = ['./', ...assets, ...publicFiles].map((p) => (p === './' ? p : `./${p}`));
       const version = createHash('sha256').update(precache.join('|') + Date.now()).digest('hex').slice(0, 10);
       const template = readFileSync(join(process.cwd(), 'src', 'sw-template.js'), 'utf8');

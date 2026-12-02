@@ -42,6 +42,18 @@ function checkForms(o: Obj, path: string, issues: Issues, needEn = true): boolea
   return ok;
 }
 
+/**
+ * An optional feminine form `f` (contract K2) must have Latin roman and Urdu-script urdu.
+ * A bad one is reported and ignored; the line itself (and its lesson) is kept.
+ */
+export function checkFeminine(o: Obj, path: string, issues: Issues): void {
+  if (o.f === undefined) return;
+  if (!isObj(o.f) || !checkForms(o.f, `${path}.f`, issues, false)) {
+    issues.add(path, 'feminine form "f" needs Latin roman and Urdu-script urdu; it was ignored');
+    delete o.f;
+  }
+}
+
 export function validatePhrase(raw: unknown, path: string, issues: Issues): Phrase | null {
   if (!isObj(raw)) {
     issues.add(path, 'phrase must be an object');
@@ -98,7 +110,9 @@ function validateExercise(raw: unknown, path: string, issues: Issues): AuthoredE
       }
       for (const [i, o] of (raw.options as unknown[]).entries()) {
         if (!isObj(o) || !checkForms(o, `${p}.options[${i}]`, issues)) return null;
+        checkFeminine(o, `${p}.options[${i}]`, issues);
       }
+      for (const [i, l] of (raw.context as unknown[]).entries()) if (isObj(l)) checkFeminine(l, `${p}.context[${i}]`, issues);
       break;
     case 'order':
       if (!isStr(raw.roman) || (raw.roman as string).trim().split(/\s+/).length < 2 || !isStr(raw.en)) {
@@ -153,6 +167,8 @@ export function validateLesson(raw: unknown, path: string, issues: Issues): Less
     if (!ok) {
       issues.add(p, 'dialogue is invalid and was skipped');
       dialogue = undefined;
+    } else {
+      (d as Obj & { lines: Obj[] }).lines.forEach((l, i) => checkFeminine(l, `${p}.dialogue[${i}]`, issues));
     }
   }
   let builds: Phrase[] | undefined;
@@ -213,6 +229,7 @@ export function validateConversations(raw: unknown, issues: Issues): Conversatio
         ok = false;
         continue;
       }
+      checkFeminine(n.line, `${p}(${c.id}).${String(n.id)}`, issues);
       if (!n.end && (!Array.isArray(n.choices) || n.choices.length === 0)) {
         issues.add(`${p}(${c.id}).${n.id}`, 'non-ending node needs choices');
         ok = false;
@@ -222,6 +239,7 @@ export function validateConversations(raw: unknown, issues: Issues): Conversatio
           ok = false;
           continue;
         }
+        checkFeminine(ch, `${p}(${c.id}).${n.id}.choice`, issues);
         if (ch.quality !== 'wrong' && !(isStr(ch.next) && ids.has(ch.next))) {
           issues.add(`${p}(${c.id}).${n.id}`, `choice "${ch.roman}" points to missing node "${String(ch.next)}"`);
           ok = false;
@@ -264,7 +282,9 @@ export function validateSpeaking(raw: unknown, issues: Issues): SpeakingContent 
       issues.add(p, 'question needs id, question and answers');
       return false;
     }
-    return checkForms(q.question, p, issues) && q.answers.every((a, j) => isObj(a) && checkForms(a, `${p}.answers[${j}]`, issues));
+    const ok = checkForms(q.question, p, issues) && q.answers.every((a, j) => isObj(a) && checkForms(a, `${p}.answers[${j}]`, issues));
+    if (ok) checkFeminine(q.question, `${p}.question`, issues);
+    return ok;
   });
   const passages = (Array.isArray(raw.passages) ? raw.passages : []).filter((ps, i) => {
     const p = `speaking.passages[${i}]`;

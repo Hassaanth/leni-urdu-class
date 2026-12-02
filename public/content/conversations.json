@@ -1,15 +1,15 @@
 [
   {
     "id": "c-first-meeting",
-    "level": 1,
+    "level": 4,
     "title": "Meeting someone new",
     "emoji": "🤝",
     "context": "You're at a friend's dinner party. A young man you haven't met walks over to you.",
-    "goal": "Greet him, exchange names, ask how he is, and say goodbye.",
+    "goal": "Answer him, exchange names, ask how he is, and say goodbye.",
     "partner": {
-      "name": "Bilal",
+      "name": "Imran",
       "role": "your friend's cousin",
-      "character": "bilal"
+      "character": "townman"
     },
     "start": "n1",
     "nodes": [
@@ -49,9 +49,9 @@
       {
         "id": "n2",
         "line": {
-          "roman": "Mera naam Bilal hai. Aap ka naam kya hai?",
-          "urdu": "میرا نام بلال ہے۔ آپ کا نام کیا ہے؟",
-          "en": "My name is Bilal. What is your name?"
+          "roman": "Mera naam Imran hai. Aap ka naam kya hai?",
+          "urdu": "میرا نام عمران ہے۔ آپ کا نام کیا ہے؟",
+          "en": "My name is Imran. What is your name?"
         },
         "choices": [
           {
@@ -67,7 +67,7 @@
             "urdu": "آپ کا نام کیا ہے؟",
             "en": "What is your name?",
             "quality": "wrong",
-            "feedback": "He already told you his name (Bilal). Now he's asking yours."
+            "feedback": "He already told you his name (Imran). Now he's asking yours."
           },
           {
             "roman": "Main theek hoon.",
@@ -81,9 +81,13 @@
       {
         "id": "n3",
         "line": {
-          "roman": "Aapse mil kar khushi hui! Aap kaise hain?",
+          "roman": "Aap se mil kar khushi hui! Aap kaise hain?",
           "urdu": "آپ سے مل کر خوشی ہوئی! آپ کیسے ہیں؟",
-          "en": "Nice to meet you! How are you?"
+          "en": "Nice to meet you! How are you?",
+          "f": {
+            "roman": "Aap se mil kar khushi hui! Aap kaisi hain?",
+            "urdu": "آپ سے مل کر خوشی ہوئی! آپ کیسی ہیں؟"
+          }
         },
         "choices": [
           {
@@ -179,7 +183,7 @@
             "next": "end"
           },
           {
-            "roman": "Aapse mil kar khushi hui. Khuda hafiz!",
+            "roman": "Aap se mil kar khushi hui. Khuda hafiz!",
             "urdu": "آپ سے مل کر خوشی ہوئی۔ خدا حافظ!",
             "en": "Nice to meet you. Goodbye!",
             "quality": "best",
@@ -195,17 +199,17 @@
           "urdu": "خدا حافظ!",
           "en": "Goodbye!"
         },
-        "end": "You greeted Bilal, introduced yourself, answered his questions and said goodbye."
+        "end": "You answered Imran, introduced yourself, answered his questions and said goodbye."
       }
     ]
   },
   {
     "id": "c-relatives",
-    "level": 1,
+    "level": 4,
     "title": "Visiting your aunt",
     "emoji": "👵",
     "context": "Your mother's sister (your Khala) has come to visit. She's warm, talkative and asks about the family.",
-    "goal": "Greet an elder respectfully, answer family questions and accept or decline tea.",
+    "goal": "Answer an elder respectfully, talk about the family and accept or decline tea.",
     "partner": {
       "name": "Khala",
       "role": "your mother's sister",
@@ -303,7 +307,11 @@
         "line": {
           "roman": "Wah! Chai piyenge?",
           "urdu": "واہ! چائے پئیں گے؟",
-          "en": "Wonderful! Will you have some tea?"
+          "en": "Wonderful! Will you have some tea?",
+          "f": {
+            "roman": "Wah! Chai piyengi?",
+            "urdu": "واہ! چائے پئیں گی؟"
+          }
         },
         "choices": [
           {
@@ -374,21 +382,21 @@
           "urdu": "خدا حافظ بیٹا۔ امی کو سلام کہنا!",
           "en": "Goodbye, dear. Give my regards to your mum!"
         },
-        "end": "You greeted your aunt respectfully, talked about family and handled tea like a pro."
+        "end": "You spoke to your aunt respectfully, talked about family and handled tea like a pro."
       }
     ]
   },
   {
     "id": "c-speak-slowly",
-    "level": 1,
+    "level": 4,
     "title": "Please speak slowly",
     "emoji": "🐢",
     "context": "A friendly neighbour stops you in the street and starts talking quickly.",
     "goal": "Admit you didn't understand, ask him to slow down, then introduce yourself.",
     "partner": {
-      "name": "Rashid sahab",
+      "name": "Saleem sahab",
       "role": "your new neighbour",
-      "character": "rashid"
+      "character": "townman"
     },
     "start": "n1",
     "nodes": [
@@ -397,7 +405,11 @@
         "line": {
           "roman": "Aap naye aaye hain is mohallay mein? Kab shift huay?",
           "urdu": "آپ نئے آئے ہیں اس محلے میں؟ کب شفٹ ہوئے؟",
-          "en": "Are you new to this neighbourhood? When did you move in?"
+          "en": "Are you new to this neighbourhood? When did you move in?",
+          "f": {
+            "roman": "Aap nayi aayi hain is mohallay mein? Kab shift huin?",
+            "urdu": "آپ نئی آئی ہیں اس محلے میں؟ کب شفٹ ہوئیں؟"
+          }
         },
         "choices": [
           {
@@ -430,7 +442,11 @@
         "line": {
           "roman": "Acha! To kab shift huay? Kis gali mein?",
           "urdu": "اچھا! تو کب شفٹ ہوئے؟ کس گلی میں؟",
-          "en": "Oh good! So when did you move? Which street?"
+          "en": "Oh good! So when did you move? Which street?",
+          "f": {
+            "roman": "Acha! To kab shift huin? Kis gali mein?",
+            "urdu": "اچھا! تو کب شفٹ ہوئیں؟ کس گلی میں؟"
+          }
         },
         "choices": [
           {
@@ -448,12 +464,16 @@
         "line": {
           "roman": "Ji, ji. Aap... naye... hain?",
           "urdu": "جی، جی۔ آپ... نئے... ہیں؟",
-          "en": "Yes, yes. Are... you... new?"
+          "en": "Yes, yes. Are... you... new?",
+          "f": {
+            "roman": "Ji, ji. Aap... nayi... hain?",
+            "urdu": "جی، جی۔ آپ... نئی... ہیں؟"
+          }
         },
         "newWords": [
           {
-            "roman": "naya / naye",
-            "urdu": "نیا / نئے",
+            "roman": "naya / naye / nayi",
+            "urdu": "نیا / نئے / نئی",
             "en": "new"
           }
         ],
@@ -481,7 +501,11 @@
         "line": {
           "roman": "Aap. Naye. Hain? New?",
           "urdu": "آپ۔ نئے۔ ہیں؟ نیو؟",
-          "en": "You. New. Are? New?"
+          "en": "You. New. Are? New?",
+          "f": {
+            "roman": "Aap. Nayi. Hain? New?",
+            "urdu": "آپ۔ نئی۔ ہیں؟ نیو؟"
+          }
         },
         "choices": [
           {
@@ -497,13 +521,13 @@
       {
         "id": "n3",
         "line": {
-          "roman": "Koi baat nahi! Aap ki Urdu achi hai. Mera naam Rashid hai.",
-          "urdu": "کوئی بات نہیں! آپ کی اردو اچھی ہے۔ میرا نام راشد ہے۔",
-          "en": "No problem! Your Urdu is good. My name is Rashid."
+          "roman": "Koi baat nahi! Aap ki Urdu achi hai. Mera naam Saleem hai.",
+          "urdu": "کوئی بات نہیں! آپ کی اردو اچھی ہے۔ میرا نام سلیم ہے۔",
+          "en": "No problem! Your Urdu is good. My name is Saleem."
         },
         "choices": [
           {
-            "roman": "Shukriya! Mera naam {name} hai. Aapse mil kar khushi hui.",
+            "roman": "Shukriya! Mera naam {name} hai. Aap se mil kar khushi hui.",
             "urdu": "شکریہ! میرا نام {name} ہے۔ آپ سے مل کر خوشی ہوئی۔",
             "en": "Thanks! My name is {name}. Nice to meet you.",
             "quality": "best",
@@ -525,7 +549,7 @@
   },
   {
     "id": "c-restaurant",
-    "level": 2,
+    "level": 4,
     "title": "Ordering at a restaurant",
     "emoji": "🍛",
     "context": "You sit down at a busy local restaurant. A waiter comes over.",
@@ -730,7 +754,7 @@
   },
   {
     "id": "c-shopping",
-    "level": 2,
+    "level": 4,
     "title": "Bargaining in the bazaar",
     "emoji": "🛍️",
     "context": "You're at a clothes stall in a busy bazaar, looking for a kurta. Prices here are negotiable.",
@@ -837,9 +861,9 @@
       {
         "id": "n3b",
         "line": {
-          "roman": "Acha, yeh doosra dekhiye. Yeh do hazaar ka hai.",
-          "urdu": "اچھا، یہ دوسرا دیکھیے۔ یہ دو ہزار کا ہے۔",
-          "en": "Alright, look at this other one. It's two thousand."
+          "roman": "Acha, yeh doosra dekhiye. Yeh bhi teen hazaar ka hai.",
+          "urdu": "اچھا، یہ دوسرا دیکھیے۔ یہ بھی تین ہزار کا ہے۔",
+          "en": "Alright, look at this other one. It's also three thousand."
         },
         "choices": [
           {
@@ -934,7 +958,7 @@
   },
   {
     "id": "c-directions",
-    "level": 2,
+    "level": 4,
     "title": "Asking for directions",
     "emoji": "🧭",
     "context": "You're lost on your way to the bazaar. You stop a passer-by.",
@@ -1076,11 +1100,11 @@
   },
   {
     "id": "c-visit-home",
-    "level": 4,
+    "level": 5,
     "title": "Visiting someone's home",
     "emoji": "🏠",
     "context": "You've been invited to a friend's home for the first time. Their mother (Aunty) opens the door.",
-    "goal": "Greet the host, make small talk, handle hospitality, and leave politely.",
+    "goal": "Thank the host, make small talk, handle hospitality, and leave politely.",
     "partner": {
       "name": "Aunty",
       "role": "your friend's mother",
@@ -1109,8 +1133,12 @@
             "urdu": "کیا میں اندر آ سکتا ہوں؟",
             "en": "May I come in?",
             "quality": "ok",
-            "feedback": "Polite, though she's already invited you in! Returning her greeting comes first.",
-            "next": "n2"
+            "feedback": "Polite, though she's already invited you in! Thanking her comes first.",
+            "next": "n2",
+            "f": {
+              "roman": "Kya main andar aa sakti hoon?",
+              "urdu": "کیا میں اندر آ سکتی ہوں؟"
+            }
           }
         ]
       },
@@ -1147,8 +1175,12 @@
             "urdu": "تھوڑی سی۔ پہلے میں غلط گلی میں چلا گیا!",
             "en": "A little. At first I went into the wrong street!",
             "quality": "best",
-            "feedback": "A friendly, honest answer. A woman would say \"chali gayi\".",
-            "next": "n3"
+            "feedback": "A friendly, honest answer.",
+            "next": "n3",
+            "f": {
+              "roman": "Thori si. Pehle main ghalat gali mein chali gayi!",
+              "urdu": "تھوڑی سی۔ پہلے میں غلط گلی میں چلی گئی!"
+            }
           },
           {
             "roman": "Mubarak ho!",
@@ -1164,7 +1196,11 @@
         "line": {
           "roman": "Chai lenge ya kuch thanda?",
           "urdu": "چائے لیں گے یا کچھ ٹھنڈا؟",
-          "en": "Will you have tea or something cold?"
+          "en": "Will you have tea or something cold?",
+          "f": {
+            "roman": "Chai lengi ya kuch thanda?",
+            "urdu": "چائے لیں گی یا کچھ ٹھنڈا؟"
+          }
         },
         "newWords": [
           {
@@ -1295,13 +1331,13 @@
           "urdu": "خدا حافظ بیٹا!",
           "en": "Goodbye, dear!"
         },
-        "end": "You navigated a home visit: greeting, small talk, hospitality and a polite goodbye."
+        "end": "You navigated a home visit: thanks, small talk, hospitality and a polite goodbye."
       }
     ]
   },
   {
     "id": "c-weekend",
-    "level": 4,
+    "level": 5,
     "title": "Weekend plans",
     "emoji": "🏏",
     "context": "Your friend Hamza calls to make plans for the weekend.",
@@ -1375,8 +1411,12 @@
             "urdu": "میں نہیں جا سکتا۔ پھر کبھی۔",
             "en": "I can't go. Some other time.",
             "quality": "ok",
-            "feedback": "A polite decline. (Women: \"nahi jaa sakti\".)",
-            "next": "decline"
+            "feedback": "A polite decline.",
+            "next": "decline",
+            "f": {
+              "roman": "Main nahi jaa sakti. Phir kabhi.",
+              "urdu": "میں نہیں جا سکتی۔ پھر کبھی۔"
+            }
           }
         ]
       },
@@ -1411,8 +1451,12 @@
             "urdu": "پرفیکٹ! میں انتظار کروں گا۔",
             "en": "Perfect! I'll wait for you.",
             "quality": "best",
-            "feedback": "(Women: \"intezaar karungi\".)",
-            "next": "n4"
+            "feedback": "Friendly and clear.",
+            "next": "n4",
+            "f": {
+              "roman": "Perfect! Main intezaar karungi.",
+              "urdu": "پرفیکٹ! میں انتظار کروں گی۔"
+            }
           },
           {
             "roman": "Paanch baje? Thora late, chhe baje?",
@@ -1427,9 +1471,9 @@
       {
         "id": "n4",
         "line": {
-          "roman": "Done! Saturday milte hain, zaroor.",
-          "urdu": "ڈن! سیٹرڈے ملتے ہیں، ضرور۔",
-          "en": "Done! See you Saturday, definitely."
+          "roman": "Done! Saturday ko milte hain.",
+          "urdu": "ڈن! سیٹرڈے کو ملتے ہیں۔",
+          "en": "Done! See you on Saturday."
         },
         "choices": [
           {
@@ -1480,13 +1524,13 @@
   },
   {
     "id": "c-friends",
-    "level": 4,
+    "level": 5,
     "title": "Catching up with a friend",
     "emoji": "☕",
-    "context": "You bump into your friend Ayesha after a long time.",
+    "context": "You bump into your old friend Sana after a long time.",
     "goal": "Use casual Urdu, react to news and keep the conversation flowing.",
     "partner": {
-      "name": "Ayesha",
+      "name": "Sana",
       "role": "an old friend",
       "character": "ayesha"
     },
@@ -1603,8 +1647,12 @@
             "urdu": "شکریہ! میں روز پریکٹس کرتا ہوں۔",
             "en": "Thanks! I practise every day.",
             "quality": "best",
-            "feedback": "(Women: \"karti hoon\".)",
-            "next": "n5"
+            "feedback": "Nice — honest, and a good habit.",
+            "next": "n5",
+            "f": {
+              "roman": "Shukriya! Main roz practice karti hoon.",
+              "urdu": "شکریہ! میں روز پریکٹس کرتی ہوں۔"
+            }
           },
           {
             "roman": "Bas, thori thori.",
@@ -1647,7 +1695,7 @@
   },
   {
     "id": "c-phone",
-    "level": 5,
+    "level": 6,
     "title": "A phone call to an office",
     "emoji": "📞",
     "context": "You call a company to speak to Mr Ahmed about a delivery. The receptionist answers.",
@@ -1672,8 +1720,12 @@
             "urdu": "کیا میں احمد صاحب سے بات کر سکتا ہوں؟",
             "en": "May I speak to Mr Ahmed?",
             "quality": "best",
-            "feedback": "Polite and professional. (Women: \"kar sakti hoon\".)",
-            "next": "n2"
+            "feedback": "Polite and professional.",
+            "next": "n2",
+            "f": {
+              "roman": "Kya main Ahmed sahab se baat kar sakti hoon?",
+              "urdu": "کیا میں احمد صاحب سے بات کر سکتی ہوں؟"
+            }
           },
           {
             "roman": "Kaun bol raha hai?",
@@ -1699,7 +1751,11 @@
             "en": "May I speak to Mr Ahmed?",
             "quality": "best",
             "feedback": "That's it.",
-            "next": "n2"
+            "next": "n2",
+            "f": {
+              "roman": "Kya main Ahmed sahab se baat kar sakti hoon?",
+              "urdu": "کیا میں احمد صاحب سے بات کر سکتی ہوں؟"
+            }
           }
         ]
       },
@@ -1708,7 +1764,11 @@
         "line": {
           "roman": "Ji, aap kaun bol rahe hain?",
           "urdu": "جی، آپ کون بول رہے ہیں؟",
-          "en": "May I ask who's speaking?"
+          "en": "May I ask who's speaking?",
+          "f": {
+            "roman": "Ji, aap kaun bol rahi hain?",
+            "urdu": "جی، آپ کون بول رہی ہیں؟"
+          }
         },
         "choices": [
           {
@@ -1716,8 +1776,12 @@
             "urdu": "میں {name} بول رہا ہوں۔",
             "en": "This is {name} speaking.",
             "quality": "best",
-            "feedback": "(Women: \"bol rahi hoon\".)",
-            "next": "n3"
+            "feedback": "That's how you say who's calling.",
+            "next": "n3",
+            "f": {
+              "roman": "Main {name} bol rahi hoon.",
+              "urdu": "میں {name} بول رہی ہوں۔"
+            }
           }
         ]
       },
@@ -1742,14 +1806,18 @@
             "en": "I'll call later. What time will the meeting end?",
             "quality": "best",
             "feedback": "A useful follow-up question.",
-            "next": "n4"
+            "next": "n4",
+            "f": {
+              "roman": "Main baad mein call karti hoon. Meeting kitne baje khatam hogi?",
+              "urdu": "میں بعد میں کال کرتی ہوں۔ میٹنگ کتنے بجے ختم ہوگی؟"
+            }
           },
           {
-            "roman": "Message chhor deta hoon: please mujhe call karein.",
-            "urdu": "میسج چھوڑ دیتا ہوں: پلیز مجھے کال کریں۔",
-            "en": "I'll leave a message: please call me.",
+            "roman": "Unse keh dein, mujhe call kar lein.",
+            "urdu": "ان سے کہہ دیں، مجھے کال کر لیں۔",
+            "en": "Please ask him to call me back.",
             "quality": "best",
-            "feedback": "Clear. (Women: \"chhor deti hoon\".)",
+            "feedback": "Clear and polite.",
             "next": "n5"
           },
           {
@@ -1782,8 +1850,12 @@
             "urdu": "ٹھیک ہے، شکریہ۔ میں تین بجے کال کروں گا۔",
             "en": "Okay, thanks. I'll call at three.",
             "quality": "best",
-            "feedback": "(Women: \"karungi\".)",
-            "next": "end"
+            "feedback": "Polite and clear: the call is arranged.",
+            "next": "end",
+            "f": {
+              "roman": "Theek hai, shukriya. Main teen baje call karungi.",
+              "urdu": "ٹھیک ہے، شکریہ۔ میں تین بجے کال کروں گی۔"
+            }
           }
         ]
       },
@@ -1818,7 +1890,7 @@
   },
   {
     "id": "c-misunderstanding",
-    "level": 5,
+    "level": 6,
     "title": "Fixing a misunderstanding",
     "emoji": "🚕",
     "context": "Your taxi driver has taken you to Liberty Market, but you wanted Liberty Hotel.",
@@ -1871,8 +1943,8 @@
         },
         "choices": [
           {
-            "roman": "Galti ho gayi, maazrat. Kya aap hotel le ja sakte hain?",
-            "urdu": "غلطی ہو گئی، معذرت۔ کیا آپ ہوٹل لے جا سکتے ہیں؟",
+            "roman": "Galti ho gayi, maazrat. Kya aap mujhe hotel le ja sakte hain?",
+            "urdu": "غلطی ہو گئی، معذرت۔ کیا آپ مجھے ہوٹل لے جا سکتے ہیں؟",
             "en": "My mistake, sorry. Can you take me to the hotel?",
             "quality": "best",
             "feedback": "Taking the blame lightly smooths things over. \"Le jaana\" = to take (someone).",
@@ -2003,9 +2075,13 @@
       {
         "id": "n1",
         "line": {
-          "roman": "Suna hai tum Murree gaye thay? Kaisa raha?",
-          "urdu": "سنا ہے تم مری گئے تھے؟ کیسا رہا؟",
-          "en": "I heard you went to Murree? How was it?"
+          "roman": "Suna hai aap Murree gaye thay? Kaisa raha?",
+          "urdu": "سنا ہے آپ مری گئے تھے؟ کیسا رہا؟",
+          "en": "I heard you went to Murree? How was it?",
+          "f": {
+            "roman": "Suna hai aap Murree gayi thin? Kaisa raha?",
+            "urdu": "سنا ہے آپ مری گئی تھیں؟ کیسا رہا؟"
+          }
         },
         "choices": [
           {
@@ -2029,8 +2105,8 @@
       {
         "id": "n1b",
         "line": {
-          "roman": "Bas? Kuch to batao!",
-          "urdu": "بس؟ کچھ تو بتاؤ!",
+          "roman": "Bas? Kuch to bataiye!",
+          "urdu": "بس؟ کچھ تو بتائیے!",
           "en": "That's it? Tell me something!"
         },
         "choices": [

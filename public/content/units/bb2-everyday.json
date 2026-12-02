@@ -15,7 +15,7 @@
           "id": "w-pasand",
           "roman": "pasand",
           "urdu": "پسند",
-          "en": "liked",
+          "en": "like (lit. pleasing) — mujhe … pasand hai = I like …",
           "kind": "word"
         },
         {
@@ -63,7 +63,7 @@
           "en": "I like ___."
         },
         "literal": "to me ___ liked is",
-        "explain": "Same idea as chahiye: \"to me, tea is liked\" — Mujhe chai pasand hai. Ask someone else with aap ko. For plural things (mangoes) the end becomes hain: Mujhe aam pasand hain."
+        "explain": "Same idea as chahiye: \"to me, tea is pleasing\" — Mujhe chai pasand hai. Ask someone else with aap ko. For plural things (mangoes) the end becomes hain: Mujhe aam pasand hain."
       },
       "builds": [
         {
@@ -512,7 +512,11 @@
             "who": "them",
             "roman": "Main Lahore se hoon. Aap kahan rehte hain?",
             "urdu": "میں لاہور سے ہوں۔ آپ کہاں رہتے ہیں؟",
-            "en": "I'm from Lahore. Where do you live?"
+            "en": "I'm from Lahore. Where do you live?",
+            "f": {
+              "roman": "Main Lahore se hoon. Aap kahan rehti hain?",
+              "urdu": "میں لاہور سے ہوں۔ آپ کہاں رہتی ہیں؟"
+            }
           },
           {
             "who": "you",
@@ -526,9 +530,9 @@
           },
           {
             "who": "them",
-            "roman": "Acha! Meri behen bhi London mein rehti hai.",
-            "urdu": "اچھا! میری بہن بھی لندن میں رہتی ہے۔",
-            "en": "Oh! My sister lives in London too."
+            "roman": "Acha! Meri dost bhi London mein rehti hai.",
+            "urdu": "اچھا! میری دوست بھی لندن میں رہتی ہے۔",
+            "en": "Oh! My friend lives in London too."
           }
         ]
       },
@@ -727,7 +731,7 @@
   "guide": [
     {
       "title": "Mujhe ___ pasand hai = I like ___",
-      "body": "Same idea as chahiye: \"to me, tea is liked\" — Mujhe chai pasand hai. Ask someone else with aap ko. For plural things (mangoes) the end becomes hain: Mujhe aam pasand hain.",
+      "body": "Same idea as chahiye: \"to me, tea is pleasing\" — Mujhe chai pasand hai. Ask someone else with aap ko. For plural things (mangoes) the end becomes hain: Mujhe aam pasand hain.",
       "examples": [
         "s-b5-1",
         "s-b5-2"

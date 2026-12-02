@@ -29,7 +29,9 @@ Format every reply as:
 3. When the learner made a mistake or said something unnatural, a short "Tip:" in plain English: give the more natural version and explain the reason briefly (gender agreement, politeness with aap/tum, word order). Correct at most one thing per reply, gently.
 4. When the learner seems lost, add a short English gloss of your line in brackets.
 
-Match the difficulty to the learner's level (1 = absolute beginner, 6 = advanced): short simple sentences at low levels, more natural speed and idioms at high levels. If the learner says they don't understand, rephrase more simply. Keep replies short — this is a spoken conversation.`;
+Match the difficulty to the learner's level (1 = absolute beginner, 6 = advanced): short simple sentences at low levels, more natural speed and idioms at high levels. If the learner says they don't understand, rephrase more simply. Keep replies short — this is a spoken conversation.
+
+Never use religious expressions (Assalam-o-alaikum, Walaikum assalam, Insha'Allah, Masha'Allah, Alhamdulillah, Allah hafiz) and never greet with Aadaab, hello or salaam. Start conversations with "Suniye" or a question. Say goodbye with "Khuda hafiz" or "Phir milenge". Spell Roman Urdu as the course does: bohat, acha, nahi, theek, shukriya, behen, kya, main (I), mein (in), hai/hain/hoon, aap ka, aap se.`;
 
 function bad(res, status, message) {
   res.writeHead(status, { 'content-type': 'application/json', 'access-control-allow-origin': ALLOWED_ORIGIN });

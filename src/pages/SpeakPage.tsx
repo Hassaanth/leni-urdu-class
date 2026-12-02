@@ -13,6 +13,8 @@ import { href, navigate } from '../router';
 import { useCourse } from '../state/course';
 import { useProgress, useSettings } from '../state/store';
 import { WordBreakdown } from '../components/WordBreakdown';
+import { dailyChallengeTheme, levelUnlocked, unlockHint } from '../lib/unlock';
+import { LockedItem } from './ConversationsPage';
 
 /** What speaking features this device supports, stated plainly. */
 export function SpeakingCapabilities({ detailed }: { detailed?: boolean }) {
@@ -62,8 +64,10 @@ export function SpeakingCapabilities({ detailed }: { detailed?: boolean }) {
 }
 
 export function SpeakPage() {
+  const { course, idx } = useCourse();
   const s = useProgress((st) => st);
   const today = useToday();
+  const theme = dailyChallengeTheme(course, s, idx, today);
   const week = lastNDays(today, 7);
   const phrasesThisWeek = new Set(week.flatMap((d) => s.days[d]?.spoken ?? [])).size;
   const streak = speakingStreak(s, today);
@@ -75,9 +79,11 @@ export function SpeakPage() {
         <p className="small muted" style={{ margin: '4px 0 12px' }}>
           {streak ? `Speaking streak: ${streak} day${streak === 1 ? '' : 's'}. ` : ''}Every genuine attempt counts — it doesn't need to be perfect.
         </p>
-        <a className="btn accent block" href={href('/speak/game/daily')}>
-          ⭐ Daily Speaking Challenge
-        </a>
+        {theme && (
+          <a className="btn accent block" href={href('/speak/game/daily')}>
+            ⭐ Daily Speaking Challenge
+          </a>
+        )}
       </div>
       <div style={{ marginTop: 12 }}>
         <SpeakingCapabilities />
@@ -198,9 +204,20 @@ export function SpokenQAPage() {
   const { course } = useCourse();
   usePracticeTimer(true);
   useStopAudioOnUnmount();
-  const qs = course.speaking.questions;
+  const state = useProgress((st) => st);
+  // Only questions from levels the learner has reached.
+  const qs = course.speaking.questions.filter((x) => levelUnlocked(x.level, state, course));
   const [i, setI] = useState(0);
-  const q = qs[i % qs.length];
+  const q = qs.length ? qs[i % qs.length] : undefined;
+  if (!q) {
+    const lowest = course.speaking.questions.reduce((m, x) => Math.min(m, x.level), Infinity);
+    return (
+      <>
+        <PageHead title="Spoken questions" backTo="/speak" />
+        <p>{course.speaking.questions.length ? `${unlockHint(lowest, state, course)} Questions use only what you've learned.` : 'No spoken questions are available.'}</p>
+      </>
+    );
+  }
   return (
     <>
       <PageHead title="Spoken questions" backTo="/speak" />
@@ -229,13 +246,18 @@ export function SpokenQAPage() {
 
 export function ReadAloudListPage() {
   const { course } = useCourse();
+  const state = useProgress((st) => st);
   return (
     <>
       <PageHead title="Read aloud" backTo="/speak" />
       <p className="muted">Short passages that grow longer by level. Roman Urdu is shown first; reveal the Urdu script when you're ready.</p>
-      {course.speaking.passages.map((p) => (
-        <CardLink key={p.id} to={`/speak/read/${p.id}`} icon="📜" title={p.title} sub={`Level ${p.level} · ${p.lines.length} lines`} />
-      ))}
+      {course.speaking.passages.map((p) =>
+        levelUnlocked(p.level, state, course) ? (
+          <CardLink key={p.id} to={`/speak/read/${p.id}`} icon="📜" title={p.title} sub={`Level ${p.level} · ${p.lines.length} lines`} />
+        ) : (
+          <LockedItem key={p.id} icon="📜" title={p.title} hint={unlockHint(p.level, state, course)} />
+        ),
+      )}
     </>
   );
 }

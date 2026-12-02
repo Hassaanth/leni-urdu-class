@@ -222,7 +222,11 @@
             "who": "them",
             "roman": "Aap kya kar rahe hain?",
             "urdu": "آپ کیا کر رہے ہیں؟",
-            "en": "What are you doing?"
+            "en": "What are you doing?",
+            "f": {
+              "roman": "Aap kya kar rahi hain?",
+              "urdu": "آپ کیا کر رہی ہیں؟"
+            }
           },
           {
             "who": "you",
@@ -308,7 +312,7 @@
         }
       ],
       "pattern": {
-        "title": "___ boliye = Please say ___",
+        "title": "Kya aap ___ sakte hain? = Can you ___?",
         "frame": {
           "roman": "Kya aap ___ sakte hain?",
           "urdu": "کیا آپ ___ سکتے ہیں؟",
@@ -392,7 +396,11 @@
             "who": "them",
             "roman": "Beta, aap kahan se hain aur aap kya kar rahe hain?",
             "urdu": "بیٹا، آپ کہاں سے ہیں اور آپ کیا کر رہے ہیں؟",
-            "en": "Dear, where are you from and what are you doing?"
+            "en": "Dear, where are you from and what are you doing?",
+            "f": {
+              "roman": "Beta, aap kahan se hain aur aap kya kar rahi hain?",
+              "urdu": "بیٹا، آپ کہاں سے ہیں اور آپ کیا کر رہی ہیں؟"
+            }
           },
           {
             "who": "you",
@@ -578,10 +586,10 @@
               "urdu": "آپ کل کہاں گئے؟"
             },
             "feminine": {
-              "roman": "Aap kal kahan gayi?",
+              "roman": "Aap kal kahan gayin?",
               "urdu": "آپ کل کہاں گئیں؟"
             },
-            "explain": "Asking a woman: gayi (written گئیں).",
+            "explain": "Asking a woman: gayin.",
             "by": "listener"
           }
         },
@@ -616,7 +624,11 @@
             "who": "them",
             "roman": "Aap kal kahan gaye?",
             "urdu": "آپ کل کہاں گئے؟",
-            "en": "Where did you go yesterday?"
+            "en": "Where did you go yesterday?",
+            "f": {
+              "roman": "Aap kal kahan gayin?",
+              "urdu": "آپ کل کہاں گئیں؟"
+            }
           },
           {
             "who": "you",
@@ -698,7 +710,7 @@
           "urdu": "ضرور",
           "en": "definitely / of course",
           "kind": "word",
-          "note": "Add it to plans to sound keen: \"Zaroor, hum phir milenge!\""
+          "note": "Zaroor = definitely. Say it to agree to a plan (\"Zaroor!\"), or put it in the promise itself: \"Phir zaroor milenge.\""
         },
         {
           "id": "w-khudahafiz",
@@ -811,12 +823,14 @@
         },
         {
           "id": "s-b12-7",
-          "en": "Of course, we'll meet again.",
-          "roman": "Zaroor, hum phir milenge.",
-          "urdu": "ضرور، ہم پھر ملیں گے۔",
+          "en": "We'll definitely meet again.",
+          "roman": "Phir zaroor milenge.",
+          "urdu": "پھر ضرور ملیں گے۔",
           "kind": "sentence",
           "accept": [
-            "inshallah hum phir milenge"
+            "zaroor phir milenge",
+            "hum phir zaroor milenge",
+            "phir zaroor milen ge"
           ]
         },
         {
@@ -826,7 +840,8 @@
           "urdu": "خدا حافظ!",
           "kind": "sentence",
           "accept": [
-            "allah hafiz"
+            "khudahafiz",
+            "khuda hafiz"
           ]
         },
         {
@@ -860,7 +875,11 @@
             "who": "them",
             "roman": "Kya aap kal aayenge?",
             "urdu": "کیا آپ کل آئیں گے؟",
-            "en": "Will you come tomorrow?"
+            "en": "Will you come tomorrow?",
+            "f": {
+              "roman": "Kya aap kal aayengi?",
+              "urdu": "کیا آپ کل آئیں گی؟"
+            }
           },
           {
             "who": "you",
@@ -906,7 +925,7 @@
       ]
     },
     {
-      "title": "___ boliye = Please say ___",
+      "title": "Kya aap ___ sakte hain? = Can you ___?",
       "body": "Two polite tools. 1) Add -iye to a verb for \"please …\": boliye = please speak. 2) Kya aap … sakte hain? = Can you …? These are your safety net — when you're lost in a conversation, they keep it going.",
       "examples": [
         "s-b10-1",

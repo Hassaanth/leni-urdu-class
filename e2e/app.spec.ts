@@ -1,17 +1,25 @@
 import { expect, test } from '@playwright/test';
-import { answerCurrentExercise, installFakeRecognition, queueSpeech, removeRecognitionAndRecorder, seedSettings } from './helpers';
+import { answerCurrentExercise, installFakeRecognition, metCard, queueSpeech, removeRecognitionAndRecorder, seedSettings, seedState } from './helpers';
 
 test.describe('core flows', () => {
-  test('onboarding, then every main area opens without console errors', async ({ page }) => {
+  test('first run: one welcome card, one tap to the first word, then every main area opens without console errors', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: /Welcome/ })).toBeVisible();
-    await page.getByPlaceholder('e.g. Sara').fill('Sara');
-    await page.getByRole('button', { name: 'Feminine (-i)' }).click();
-    await page.getByRole('button', { name: "Let's start" }).click();
-    await expect(page.getByRole('heading', { name: 'Start here' })).toBeVisible();
+    await expect(page.getByText(/Welcome to Leni Urdu Class\. I'm Leni/)).toBeVisible();
+    // only the welcome card: no course list, no questionnaire
+    await expect(page.getByText("Today's goal")).toHaveCount(0);
+    await expect(page.getByRole('button', { name: "Let's start" })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'I already know some Urdu' })).toBeVisible();
+    await page.getByPlaceholder('Your first name (optional)').fill('Sara');
+    await page.getByRole('button', { name: 'Start my first lesson' }).click();
+    await expect(page).toHaveURL(/#\/lesson\/w1/);
+    await expect(page.locator('.ex-kicker')).toHaveText('New word'); // the lesson started straight away
+    await expect(page.locator('.word-pic')).toHaveText('🙏');
+    await page.goto('/#/learn');
+    await expect(page.getByText(/Welcome to Leni Urdu Class/)).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Sounds & reading guide' })).toBeVisible();
 
     const nav = page.locator('.bottom-nav');
     for (const [label, heading] of [
@@ -50,7 +58,7 @@ test.describe('core flows', () => {
     await page.reload();
     await page.goto('/#/learn');
     await expect(page.getByText(`${xp}`, { exact: true })).toBeVisible();
-    await expect(page.getByText(`1/${65}`)).toBeVisible();
+    await expect(page.getByText(`1/${69}`)).toBeVisible();
   });
 
   test('first word lesson: four words with pictures, practised until known', async ({ page }) => {
@@ -62,6 +70,9 @@ test.describe('core flows', () => {
     await expect(page.locator('.ex-kicker')).toHaveText('New word');
     await expect(page.locator('.word-pic')).toHaveText('🙏');
     await page.getByRole('button', { name: 'Continue' }).click();
+    // the first word is said together, then picked from pictures
+    await expect(page.locator('.ex-kicker')).toHaveText('Repeat after me');
+    await answerCurrentExercise(page);
     await expect(page.locator('.picture-grid .option.picture')).toHaveCount(3);
     const kinds = new Set<string>();
     for (let i = 0; i < 60; i++) {
@@ -70,7 +81,10 @@ test.describe('core flows', () => {
       kinds.add(k);
     }
     await expect(page.getByRole('heading', { name: 'Lesson complete!' })).toBeVisible();
-    for (const k of ['intro', 'mcq', 'listen', 'match', 'repeat']) expect(kinds).toContain(k);
+    for (const k of ['intro', 'mcq', 'listen', 'match', 'say']) expect(kinds).toContain(k);
+    await expect(page.getByRole('heading', { name: 'Now you can say' })).toBeVisible();
+    // asked once, after the very first lesson
+    await expect(page.getByRole('group', { name: 'Daily goal' })).toBeVisible();
     const cards = await page.evaluate(() => JSON.parse(localStorage.getItem('bolo-urdu:v1')!).cards);
     for (const id of ['v-suniye', 'v-shukriya', 'v-haan', 'v-nahi']) expect(cards[id].correct).toBeGreaterThan(0);
   });
@@ -90,22 +104,22 @@ test.describe('core flows', () => {
       kinds.add(k);
     }
     await expect(page.getByRole('heading', { name: 'Lesson complete!' })).toBeVisible();
-    for (const k of ['dialogue', 'intro', 'pattern', 'order', 'say', 'repeat']) expect(kinds).toContain(k);
+    for (const k of ['dialogue', 'intro', 'pattern', 'order', 'say']) expect(kinds).toContain(k);
     const cards = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('bolo-urdu:v1')!).cards));
     expect(cards).toContain('w-khush');
     expect(cards).toContain('s-b1-3');
   });
 
-  test('wrong answers are explained and come back at the end', async ({ page }) => {
-    await seedSettings(page, { learnStyle: 'see' });
+  test('wrong answers are re-taught and asked again a few steps later', async ({ page }) => {
+    await seedSettings(page);
     await page.goto('/#/lesson/l2-numbers');
     await page.getByRole('button', { name: 'Start lesson' }).click();
-    // advance through intro cards to the first multiple-choice question
-    for (let i = 0; i < 10; i++) {
+    // answer correctly up to the first multiple-choice question
+    for (let i = 0; i < 20; i++) {
       if (await page.locator('.ex-kicker', { hasText: 'Choose the answer' }).count()) break;
-      await page.getByRole('button', { name: 'Continue' }).click();
+      await answerCurrentExercise(page);
     }
-    const total = await page.locator('.session-top > span').innerText();
+    const total = await page.locator('.session-top > .session-count').innerText();
     // pick an option that is wrong (read the answer index from the page props)
     const wrongIndex = await page.evaluate(() => {
       const el = document.querySelector('.session-body > :not(.teacher):not(.test-head)')!;
@@ -118,9 +132,25 @@ test.describe('core flows', () => {
     await page.locator('.session-body .options button.option').nth(wrongIndex).click();
     await page.getByRole('button', { name: 'Check' }).click();
     await expect(page.getByText('Not quite')).toBeVisible();
-    await expect(page.getByText('This one will come back at the end.')).toBeVisible();
-    const after = await page.locator('.session-top > span').innerText();
-    expect(Number(after.split('/')[1])).toBe(Number(total.split('/')[1]) + 1);
+    await expect(page.locator('.leni-says')).toBeVisible(); // Leni explains the mix-up
+    await expect(page.getByText("I'll bring it back in a moment.")).toBeVisible();
+    const after = await page.locator('.session-top > .session-count').innerText();
+    expect(Number(after.split('/')[1])).toBeGreaterThan(Number(total.split('/')[1]));
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(page.locator('.ex-kicker')).toHaveText(/New (word|phrase)/); // re-taught straight away
+  });
+
+  test('a lesson left part-way carries on from the same step', async ({ page }) => {
+    await installFakeRecognition(page);
+    await seedSettings(page, { recognitionConsent: 'granted' });
+    await page.goto('/#/lesson/w1');
+    await page.getByRole('button', { name: 'Start lesson' }).click();
+    for (let i = 0; i < 8; i++) await answerCurrentExercise(page);
+    await page.goto('/#/learn');
+    await page.getByRole('link', { name: /Continue: Thank you, yes & no/ }).click();
+    await expect(page.getByText(/You stopped at step 9 of \d+\. Carry on\?/)).toBeVisible();
+    await page.getByRole('button', { name: 'Carry on' }).click();
+    await expect(page.locator('.session-top > .session-count')).toHaveText(/^8\//);
   });
 
   test('typed answers accept spelling variants but explain gender endings', async ({ page }) => {
@@ -140,7 +170,7 @@ test.describe('core flows', () => {
     const variant = accepted[0].toLowerCase().replace(/[?.!,]/g, '').replace('{name}', 'Sara').replace(/aa/g, 'a').replace(/ee/g, 'i');
     await page.locator('textarea').fill(variant);
     await page.getByRole('button', { name: 'Check' }).click();
-    await expect(page.locator('.feedback-title')).toContainText(/Correct/);
+    await expect(page.locator('.session-foot.correct')).toBeVisible();
   });
 });
 
@@ -207,7 +237,8 @@ test.describe('speaking', () => {
 
   test('spoken question accepts alternative answers and any name', async ({ page }) => {
     await installFakeRecognition(page);
-    await seedSettings(page, { recognitionConsent: 'granted' });
+    // spoken questions open once the learner has reached their level
+    await seedState(page, { placement: { date: '2026-01-01', level: 6 } }, { recognitionConsent: 'granted' });
     await page.goto('/#/speak/qa');
     await queueSpeech(page, { alts: ['میرا نام زینب ہے'] });
     await page.getByRole('button', { name: 'Tap and speak' }).click();
@@ -216,7 +247,9 @@ test.describe('speaking', () => {
 
   test('daily speaking challenge counts genuine attempts', async ({ page }) => {
     await installFakeRecognition(page);
-    await seedSettings(page, { recognitionConsent: 'granted' });
+    // the challenge uses words already taught: here, the newest five
+    const met = ['v-shukriya', 'v-haan', 'v-nahi', 'v-suniye', 'v-ji'];
+    await seedState(page, { cards: Object.fromEntries(met.map((id, i) => [id, metCard(id, `2026-01-0${i + 1}`)])) }, { recognitionConsent: 'granted' });
     await page.goto('/#/speak/game/daily');
     await queueSpeech(page, { alts: ['something else entirely'] });
     await page.getByRole('button', { name: 'Tap and speak' }).click();
@@ -297,7 +330,7 @@ test.describe('tests', () => {
     });
     await page.locator('.session-body .options button.option').nth(wrong.i).click();
     await page.getByRole('button', { name: 'Check' }).click();
-    await expect(page.getByText('This one will come back at the end.')).toHaveCount(0); // no second chances in tests
+    await expect(page.getByText("I'll bring it back in a moment.")).toHaveCount(0); // no second chances in tests
     await page.getByRole('button', { name: 'Continue' }).click();
     for (let i = 0; i < 12; i++) if (!(await answerCurrentExercise(page))) break;
     await expect(page.getByText('90%')).toBeVisible();

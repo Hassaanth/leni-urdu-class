@@ -3,7 +3,7 @@
 
 export type RecErrorKind =
   | 'not-allowed' // permission denied by user or policy
-  | 'service-not-allowed' // browser/OS blocked the recognition service (common in iOS home-screen apps)
+  | 'service-not-allowed' // browser/OS blocked the recognition service (common on iPhone, where the app records instead)
   | 'no-speech'
   | 'audio-capture' // no microphone
   | 'network' // recognition service unreachable
@@ -233,12 +233,9 @@ export function errorMessage(kind: RecErrorKind, caps: RecognitionCaps): { title
     case 'service-not-allowed':
       return {
         title: 'Microphone or speech recognition is blocked.',
-        help:
-          caps.isIOS && caps.standalone
-            ? 'Speech recognition is often unavailable in Home Screen apps on iPhone. Open Leni Urdu Class in Safari to use it, or use "Record & compare" below.'
-            : caps.isIOS
-              ? 'On iPhone: Settings → Safari → Microphone → Allow, and check Settings → Screen Time isn’t blocking Siri & Dictation. You can keep practising with "Record & compare".'
-              : 'Allow microphone access using the icon in your browser’s address bar, then try again. You can keep practising without it.',
+        help: caps.isIOS
+          ? 'Speech recognition often doesn’t work on iPhone, so on iPhone the app uses "Record & compare": record yourself, then play your attempt next to the model.'
+          : 'Allow microphone access using the icon in your browser’s address bar, then try again. You can keep practising without it.',
       };
     case 'audio-capture':
       return { title: 'No microphone found.', help: 'Connect or enable a microphone. Meanwhile, practise aloud and self-check against the model.' };
@@ -248,7 +245,12 @@ export function errorMessage(kind: RecErrorKind, caps: RecognitionCaps): { title
         help: 'This browser sends speech to an online service for recognition. Check your connection — or keep practising and self-check.',
       };
     case 'language-not-supported':
-      return { title: "This browser can't recognize Urdu.", help: 'Try Chrome or Edge on desktop or Android, or Safari on iPhone. You can still practise aloud and self-check.' };
+      return {
+        title: "This browser can't recognize Urdu.",
+        help: caps.isIOS
+          ? 'On iPhone the app uses "Record & compare" instead: record yourself, then play your attempt next to the model.'
+          : 'Try Chrome or Edge on desktop or Android. You can still practise aloud and self-check.',
+      };
     case 'unsupported':
       return { title: 'Speech recognition isn’t available here.', help: caps.reason ?? 'You can still record yourself and compare with the model.' };
     case 'aborted':

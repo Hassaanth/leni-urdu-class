@@ -51,16 +51,20 @@ export function buildTestExercises(
     const kind = isSentence(p) ? ['build', 'hear', 'meaning'][i % 3] : (opts.allowTyping ? ['hear', 'meaning', 'urdu', 'type'] : ['hear', 'meaning', 'urdu'])[i % (opts.allowTyping ? 4 : 3)];
     switch (kind) {
       case 'hear':
-        return { kind: 'listen', id, phrase: p, options: opts3.map((o) => fillSlots(o.en, name)), answer: opts3.indexOf(p), phraseIds: [p.id] };
+        return {
+          kind: 'listen', id, phrase: p, options: opts3.map((o) => fillSlots(o.en, name)), answer: opts3.indexOf(p), phraseIds: [p.id],
+          optionRoman: opts3.map((o) => displayForm(o, gender, name).roman), optionUrdu: opts3.map((o) => displayForm(o, gender, name).urdu),
+        };
       case 'meaning':
         return {
-          kind: 'mcq', id, prompt: 'What does this mean?', promptSub: f.roman, promptPhrase: p,
-          options: opts3.map((o) => ({ label: fillSlots(o.en, name) })), answer: opts3.indexOf(p), phraseIds: [p.id], optionsAreRoman: false,
+          kind: 'mcq', id, prompt: 'What does this mean?', promptSub: f.roman, promptPhrase: p, phrase: p,
+          options: opts3.map((o) => ({ label: fillSlots(o.en, name), roman: displayForm(o, gender, name).roman, en: fillSlots(o.en, name) })),
+          answer: opts3.indexOf(p), phraseIds: [p.id], optionsAreRoman: false,
         };
       case 'urdu':
         return {
-          kind: 'mcq', id, prompt: `How do you say "${fillSlots(p.en, name)}"?`,
-          options: opts3.map((o) => ({ label: displayForm(o, gender, name).roman, urdu: displayForm(o, gender, name).urdu })),
+          kind: 'mcq', id, prompt: `How do you say "${fillSlots(p.en, name)}"?`, phrase: p,
+          options: opts3.map((o) => ({ label: displayForm(o, gender, name).roman, urdu: displayForm(o, gender, name).urdu, roman: displayForm(o, gender, name).roman, en: fillSlots(o.en, name) })),
           answer: opts3.indexOf(p), phraseIds: [p.id], optionsAreRoman: true,
         };
       case 'type':
@@ -110,7 +114,11 @@ export function currentLevel(s: ProgressState, course: Course): number {
   let reached = 0;
   for (const lvl of course.levels) {
     const ls = course.units.filter((u) => u.level === lvl.id).flatMap((u) => u.lessons);
-    if (ls.length && ls.every((l) => s.lessons[l.id])) reached = lvl.id;
+    if (!ls.length) break;
+    const done = ls.filter((l) => s.lessons[l.id]).length;
+    // Lessons added to a level later must not send a learner who has moved past it back down.
+    const later = course.units.filter((u) => u.level > lvl.id).some((u) => u.lessons.some((l) => s.lessons[l.id]));
+    if (done === ls.length || (later && done / ls.length >= 0.8)) reached = lvl.id;
     else break;
   }
   return Math.max(reached, s.placement?.level ?? 0);

@@ -3,15 +3,16 @@ import { PageHead, PhraseText, Segmented } from '../components/common';
 import { IconEye, IconPlay } from '../components/Icons';
 import { SpeakPanel } from '../components/SpeakPanel';
 import { useAudioState, useName, usePracticeTimer, useStopAudioOnUnmount } from '../hooks';
-import { choiceForTarget, getNode, reply, startConversation, type ConvState } from '../lib/conversation';
+import { choiceForTarget, getNode, replyTargets, reply, startConversation, type ConvState } from '../lib/conversation';
+import { forGender } from '../lib/exercises';
 import { dateKey } from '../lib/dates';
 import { completeConversation } from '../lib/progress';
 import { fillSlots } from '../lib/text';
 import { audio } from '../services/audio';
 import { href } from '../router';
 import { useCourse } from '../state/course';
-import { store } from '../state/store';
-import type { ConversationChoice } from '../types';
+import { store, useSettings } from '../state/store';
+import type { ConversationChoice, FormPair, Gendered } from '../types';
 import { WordBreakdown } from '../components/WordBreakdown';
 
 type Mode = 'beginner' | 'intermediate' | 'challenge';
@@ -22,6 +23,12 @@ export function ConversationPlayer({ id }: { id: string }) {
   useStopAudioOnUnmount();
   const name = useName();
   const { voice } = useAudioState();
+  const fem = useSettings().learnerGender === 'feminine';
+  // Lines said to a woman, and replies she gives, use their feminine form when there is one.
+  const said = (l: FormPair & Gendered) => {
+    const f = forGender(l, fem);
+    return { roman: fillSlots(f.roman, name), urdu: fillSlots(f.urdu, name) };
+  };
   const sc = course.conversations.find((c) => c.id === id);
   const [mode, setMode] = useState<Mode>('beginner');
   const [st, setSt] = useState<ConvState | null>(() => (sc ? startConversation(sc) : null));
@@ -34,7 +41,7 @@ export function ConversationPlayer({ id }: { id: string }) {
   const node = sc && st ? getNode(sc, st.nodeId) : null;
 
   useEffect(() => {
-    if (node) void audio.play({ urdu: fillSlots(node.line.urdu, name), voice: sc?.partner.character });
+    if (node) void audio.play({ urdu: said(node.line).urdu, voice: sc?.partner.character });
     setShowLineHelp(false);
     setShowOptions(false);
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
@@ -76,7 +83,6 @@ export function ConversationPlayer({ id }: { id: string }) {
   const lineTextVisible = mode === 'beginner' || mode === 'intermediate' || showLineHelp || !voice;
   const enVisible = mode === 'beginner' || showLineHelp;
   const optionsVisible = mode !== 'challenge' || showOptions;
-  const good = (node.choices ?? []).filter((c) => c.quality !== 'wrong');
 
   return (
     <>
@@ -106,12 +112,12 @@ export function ConversationPlayer({ id }: { id: string }) {
           <div key={k} style={{ display: 'contents' }}>
             <div className="bubble them">
               <div className="who">{sc.partner.name}</div>
-              <PhraseText roman={fillSlots(t.node.line.roman, name)} urdu={fillSlots(t.node.line.urdu, name)} en={t.node.line.en} size="sm" />
+              <PhraseText roman={said(t.node.line).roman} urdu={said(t.node.line).urdu} en={t.node.line.en} size="sm" />
             </div>
             {t.choice && (
               <div className="bubble me">
                 <div className="who">You</div>
-                <PhraseText roman={fillSlots(t.choice.roman, name)} urdu={fillSlots(t.choice.urdu, name)} en={fillSlots(t.choice.en, name)} size="sm" />
+                <PhraseText roman={said(t.choice).roman} urdu={said(t.choice).urdu} en={fillSlots(t.choice.en, name)} size="sm" />
               </div>
             )}
           </div>
@@ -120,15 +126,15 @@ export function ConversationPlayer({ id }: { id: string }) {
         <div className="bubble them" style={{ maxWidth: '100%' }}>
           <div className="who">{sc.partner.name}</div>
           {lineTextVisible ? (
-            <PhraseText roman={fillSlots(node.line.roman, name)} urdu={fillSlots(node.line.urdu, name)} en={enVisible ? node.line.en : undefined} />
+            <PhraseText roman={said(node.line).roman} urdu={said(node.line).urdu} en={enVisible ? node.line.en : undefined} />
           ) : (
             <p className="muted small">Listen carefully…</p>
           )}
           <div className="row wrap">
-            <button className="btn small ghost" onClick={() => void audio.play({ urdu: fillSlots(node.line.urdu, name), voice: sc.partner.character })}>
+            <button className="btn small ghost" onClick={() => void audio.play({ urdu: said(node.line).urdu, voice: sc.partner.character })}>
               <IconPlay /> Play
             </button>
-            <button className="btn small ghost" onClick={() => void audio.play({ urdu: fillSlots(node.line.urdu, name), voice: sc.partner.character }, { slow: true })}>
+            <button className="btn small ghost" onClick={() => void audio.play({ urdu: said(node.line).urdu, voice: sc.partner.character }, { slow: true })}>
               Slow
             </button>
             {!showLineHelp && mode !== 'beginner' && (
@@ -138,7 +144,7 @@ export function ConversationPlayer({ id }: { id: string }) {
             )}
           </div>
           {node.note && (mode === 'beginner' || showLineHelp) && <div className="note">{node.note}</div>}
-          {(mode === 'beginner' || showLineHelp) && <WordBreakdown urdu={fillSlots(node.line.urdu, name)} />}
+          {(mode === 'beginner' || showLineHelp) && <WordBreakdown urdu={said(node.line).urdu} />}
         </div>
       </div>
 
@@ -178,8 +184,8 @@ export function ConversationPlayer({ id }: { id: string }) {
           <div className="r-title">{feedback.choice.quality === 'best' ? '✅ Natural reply' : feedback.choice.quality === 'ok' ? '👍 That works' : "❌ That doesn't fit"}</div>
           <p className="small">{feedback.choice.feedback}</p>
           <div className="card" style={{ boxShadow: 'none' }}>
-            <PhraseText roman={fillSlots(feedback.choice.roman, name)} urdu={fillSlots(feedback.choice.urdu, name)} en={fillSlots(feedback.choice.en, name)} show={{ en: true, roman: true, urdu: true }} />
-            <button className="btn small ghost" onClick={() => void audio.play({ urdu: fillSlots(feedback.choice.urdu, name) })}>
+            <PhraseText roman={said(feedback.choice).roman} urdu={said(feedback.choice).urdu} en={fillSlots(feedback.choice.en, name)} show={{ en: true, roman: true, urdu: true }} />
+            <button className="btn small ghost" onClick={() => void audio.play({ urdu: said(feedback.choice).urdu, voice: 'leni' })}>
               <IconPlay /> Hear it
             </button>
           </div>
@@ -220,7 +226,7 @@ export function ConversationPlayer({ id }: { id: string }) {
               {(node.choices ?? []).map((c, k) => (
                 <button key={k} className="option" onClick={() => choose(c)}>
                   <span className="roman" lang="ur-Latn">
-                    {fillSlots(c.roman, name)}
+                    {said(c).roman}
                   </span>
                   {mode === 'beginner' && <span className="en small">{fillSlots(c.en, name)}</span>}
                 </button>
@@ -233,8 +239,8 @@ export function ConversationPlayer({ id }: { id: string }) {
           )}
           <SpeakPanel
             phraseKey={`${sc.id}:${node.id}`}
-            label={node.line.roman}
-            targets={good.map((c) => ({ roman: c.roman, urdu: c.urdu }))}
+            label={said(node.line).roman}
+            targets={replyTargets(node, fem)}
             model={null}
             name={name}
             hideExpected

@@ -33,7 +33,15 @@ export interface FormPair {
   urdu: string;
 }
 
-export interface DialogueLine {
+/**
+ * A line that changes when the learner is a woman (said to her or by her), e.g.
+ * "Aap kaise hain?" -> "Aap kaisi hain?". The base form is masculine; `f` is the feminine form.
+ */
+export interface Gendered {
+  f?: FormPair;
+}
+
+export interface DialogueLine extends Gendered {
   speaker: string;
   roman: string;
   urdu: string;
@@ -56,8 +64,9 @@ export interface PassageLine {
 
 export interface SpokenQuestion {
   id: string;
+  /** Course level (1–6) from which the question is offered. */
   level: number;
-  question: FormPair & { en: string };
+  question: FormPair & { en: string } & Gendered;
   /** Acceptable answers. "{name}" matches any name. */
   answers: (FormPair & { en: string })[];
   hints?: string[];
@@ -70,7 +79,7 @@ export type AuthoredExercise =
       id: string;
       context: DialogueLine[];
       prompt: string;
-      options: (FormPair & { en: string })[];
+      options: (FormPair & { en: string } & Gendered)[];
       answer: number;
       explain: string;
     }
@@ -105,13 +114,11 @@ export type AuthoredExercise =
   | { type: 'spokenQA'; id: string; questionId: string }
   | { type: 'readAloud'; id: string; passageId: string };
 
-export interface DialogueTurn {
+export interface DialogueTurn extends Gendered {
   who: 'them' | 'you';
   roman: string;
   urdu: string;
   en: string;
-  /** Feminine-speaker version of a "you" line, when it differs. */
-  f?: FormPair;
 }
 
 /** A short real conversation: heard at the start of a lesson, spoken by the learner at the end. */
@@ -196,7 +203,7 @@ export interface CourseIndex {
 
 // ---------- Conversations ----------
 
-export interface ConversationChoice {
+export interface ConversationChoice extends Gendered {
   roman: string;
   urdu: string;
   en: string;
@@ -209,7 +216,7 @@ export interface ConversationChoice {
 
 export interface ConversationNode {
   id: string;
-  line: FormPair & { en: string };
+  line: FormPair & { en: string } & Gendered;
   note?: string;
   newWords?: { roman: string; urdu: string; en: string }[];
   choices?: ConversationChoice[];
@@ -219,6 +226,7 @@ export interface ConversationNode {
 
 export interface ConversationScenario {
   id: string;
+  /** Course level (1–6): offered once the learner reaches it, or after the lesson that practises it. */
   level: number;
   title: string;
   emoji: string;

@@ -2,7 +2,7 @@
   "questions": [
     {
       "id": "q-naam",
-      "level": 1,
+      "level": 3,
       "question": {
         "roman": "Aap ka naam kya hai?",
         "urdu": "آپ کا نام کیا ہے؟",
@@ -28,11 +28,15 @@
     },
     {
       "id": "q-kaise-hain",
-      "level": 1,
+      "level": 3,
       "question": {
         "roman": "Aap kaise hain?",
         "urdu": "آپ کیسے ہیں؟",
-        "en": "How are you?"
+        "en": "How are you?",
+        "f": {
+          "roman": "Aap kaisi hain?",
+          "urdu": "آپ کیسی ہیں؟"
+        }
       },
       "answers": [
         {
@@ -58,7 +62,7 @@
     },
     {
       "id": "q-khairiyat",
-      "level": 1,
+      "level": 4,
       "question": {
         "roman": "Sab khairiyat hai?",
         "urdu": "سب خیریت ہے؟",
@@ -73,7 +77,7 @@
         {
           "roman": "Shukriya, sab theek hai.",
           "urdu": "شکریہ، سب ٹھیک ہے۔",
-          "en": "Thank God, all's fine."
+          "en": "All's fine, thanks."
         },
         {
           "roman": "Ji haan, shukriya.",
@@ -88,11 +92,11 @@
     },
     {
       "id": "q-english",
-      "level": 1,
+      "level": 4,
       "question": {
-        "roman": "Kya aap Urdu bolte hain?",
-        "urdu": "کیا آپ اردو بولتے ہیں؟",
-        "en": "Do you speak Urdu?"
+        "roman": "Kya aap ko Urdu aati hai?",
+        "urdu": "کیا آپ کو اردو آتی ہے؟",
+        "en": "Do you know Urdu?"
       },
       "answers": [
         {
@@ -123,7 +127,7 @@
     },
     {
       "id": "q-kahan-se",
-      "level": 1,
+      "level": 3,
       "question": {
         "roman": "Aap kahan se hain?",
         "urdu": "آپ کہاں سے ہیں؟",
@@ -143,7 +147,7 @@
     },
     {
       "id": "q-siblings",
-      "level": 2,
+      "level": 4,
       "question": {
         "roman": "Aap ke kitne behen bhai hain?",
         "urdu": "آپ کے کتنے بہن بھائی ہیں؟",
@@ -179,7 +183,7 @@
     },
     {
       "id": "q-pasand",
-      "level": 2,
+      "level": 3,
       "question": {
         "roman": "Aap ko kya pasand hai?",
         "urdu": "آپ کو کیا پسند ہے؟",
@@ -204,12 +208,12 @@
       ],
       "hints": [
         "mujhe = to me",
-        "pasand = liked"
+        "pasand = like (lit. pleasing)"
       ]
     },
     {
       "id": "q-time",
-      "level": 2,
+      "level": 4,
       "question": {
         "roman": "Kitne baje hain?",
         "urdu": "کتنے بجے ہیں؟",
@@ -238,7 +242,11 @@
       "question": {
         "roman": "Aap kya kar rahe hain?",
         "urdu": "آپ کیا کر رہے ہیں؟",
-        "en": "What are you doing?"
+        "en": "What are you doing?",
+        "f": {
+          "roman": "Aap kya kar rahi hain?",
+          "urdu": "آپ کیا کر رہی ہیں؟"
+        }
       },
       "answers": [
         {
@@ -274,7 +282,7 @@
     },
     {
       "id": "q-kal-kya-kiya",
-      "level": 3,
+      "level": 5,
       "question": {
         "roman": "Aap ne kal kya kiya?",
         "urdu": "آپ نے کل کیا کیا؟",
@@ -309,7 +317,7 @@
     },
     {
       "id": "q-weekend",
-      "level": 4,
+      "level": 5,
       "question": {
         "roman": "Is weekend kya plan hai?",
         "urdu": "اس ویک اینڈ کیا پلان ہے؟",
@@ -344,7 +352,7 @@
     },
     {
       "id": "q-opinion",
-      "level": 4,
+      "level": 5,
       "question": {
         "roman": "Aap ko Urdu seekhna kaisa lag raha hai?",
         "urdu": "آپ کو اردو سیکھنا کیسا لگ رہا ہے؟",
@@ -375,7 +383,7 @@
     },
     {
       "id": "q-kahan-jaana",
-      "level": 5,
+      "level": 6,
       "question": {
         "roman": "Ji, kahan jaana hai?",
         "urdu": "جی، کہاں جانا ہے؟",
@@ -399,7 +407,7 @@
     },
     {
       "id": "q-kya-masla",
-      "level": 5,
+      "level": 6,
       "question": {
         "roman": "Kya masla hai?",
         "urdu": "کیا مسئلہ ہے؟",
@@ -432,7 +440,7 @@
     {
       "id": "r-first-meeting",
       "title": "Meeting Ali",
-      "level": 1,
+      "level": 4,
       "lines": [
         {
           "speaker": "Ali",
@@ -460,7 +468,7 @@
         },
         {
           "speaker": "Ali",
-          "roman": "Main bhi theek hoon. Aapse mil kar khushi hui.",
+          "roman": "Main bhi theek hoon. Aap se mil kar khushi hui.",
           "urdu": "میں بھی ٹھیک ہوں۔ آپ سے مل کر خوشی ہوئی۔",
           "en": "I'm fine too. Nice to meet you."
         }
@@ -479,7 +487,7 @@
     {
       "id": "r-goodbye",
       "title": "Saying goodbye",
-      "level": 1,
+      "level": 4,
       "lines": [
         {
           "speaker": "Hina",
@@ -520,7 +528,7 @@
     {
       "id": "r-my-day",
       "title": "My day",
-      "level": 2,
+      "level": 4,
       "lines": [
         {
           "roman": "Main subah jaldi uthta hoon.",
@@ -562,7 +570,7 @@
     {
       "id": "r-family",
       "title": "My family",
-      "level": 2,
+      "level": 4,
       "lines": [
         {
           "roman": "Mere ghar mein paanch log hain.",
@@ -599,7 +607,7 @@
     {
       "id": "r-learning",
       "title": "Learning Urdu",
-      "level": 3,
+      "level": 5,
       "lines": [
         {
           "roman": "Main Urdu seekh raha hoon.",
@@ -641,7 +649,7 @@
     {
       "id": "r-bazaar",
       "title": "At the bazaar",
-      "level": 3,
+      "level": 6,
       "lines": [
         {
           "roman": "Kal main bazaar gayi thi.",
@@ -683,7 +691,7 @@
     {
       "id": "r-phone",
       "title": "A phone message",
-      "level": 5,
+      "level": 6,
       "lines": [
         {
           "roman": "Ahmed sahab, main Bilal bol raha hoon.",

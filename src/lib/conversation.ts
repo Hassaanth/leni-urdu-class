@@ -1,5 +1,6 @@
 // Branching conversation engine (pure functions).
-import type { ConversationChoice, ConversationNode, ConversationScenario } from '../types';
+import type { ConversationChoice, ConversationNode, ConversationScenario, FormPair } from '../types';
+import { forGender } from './exercises';
 
 export interface ConvTurn {
   node: ConversationNode;
@@ -50,7 +51,21 @@ export function reply(sc: ConversationScenario, st: ConvState, choice: Conversat
   };
 }
 
-/** Find the reply a recognised utterance corresponds to (by the target it matched). */
+/** Find the reply a recognised utterance corresponds to (by the target it matched, either form). */
 export function choiceForTarget(node: ConversationNode, roman: string): ConversationChoice | undefined {
-  return node.choices?.find((c) => c.roman === roman);
+  return node.choices?.find((c) => c.roman === roman || c.f?.roman === roman);
+}
+
+/**
+ * What the learner may say for this node: every reply that fits, in the learner's own form first
+ * (feminine when she is a woman), with the masculine form always accepted too.
+ */
+export function replyTargets(node: ConversationNode, fem: boolean): FormPair[] {
+  const out: FormPair[] = [];
+  for (const c of (node.choices ?? []).filter((x) => x.quality !== 'wrong')) {
+    out.push(forGender(c, fem));
+    if (c.f) out.push({ roman: c.roman, urdu: c.urdu }, { roman: c.f.roman, urdu: c.f.urdu });
+  }
+  const seen = new Set<string>();
+  return out.filter((t) => (seen.has(t.roman) ? false : (seen.add(t.roman), true)));
 }

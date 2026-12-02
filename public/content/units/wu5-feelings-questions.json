@@ -27,7 +27,7 @@
           "emoji": "😟",
           "roman": "pareshan",
           "urdu": "پریشان",
-          "en": "worried",
+          "en": "worried / troubled",
           "kind": "word"
         },
         {
@@ -45,6 +45,33 @@
           "urdu": "ناراض",
           "en": "upset / annoyed",
           "kind": "word"
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w13-1",
+          "context": [],
+          "prompt": "Zara asks why your brother didn't come to Lahore with you. He is sick.",
+          "options": [
+            {
+              "roman": "Mera bhai khush hai.",
+              "urdu": "میرا بھائی خوش ہے۔",
+              "en": "My brother is happy."
+            },
+            {
+              "roman": "Mera bhai naraz hai.",
+              "urdu": "میرا بھائی ناراض ہے۔",
+              "en": "My brother is upset."
+            },
+            {
+              "roman": "Mera bhai beemar hai.",
+              "urdu": "میرا بھائی بیمار ہے۔",
+              "en": "My brother is sick."
+            }
+          ],
+          "answer": 2,
+          "explain": "beemar = sick, khush = happy, naraz = upset. Hai (is) goes at the end."
         }
       ]
     },
@@ -89,6 +116,72 @@
       ],
       "tips": [
         "Almost every Urdu question word starts with k — handy!"
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w14-1",
+          "context": [
+            {
+              "speaker": "Zara",
+              "roman": "Yeh kya hai?",
+              "urdu": "یہ کیا ہے؟",
+              "en": "What is this?"
+            }
+          ],
+          "prompt": "Zara points at the glass of lassi in your hand.",
+          "options": [
+            {
+              "roman": "Yeh lassi hai.",
+              "urdu": "یہ لسی ہے۔",
+              "en": "This is lassi."
+            },
+            {
+              "roman": "Yeh doodh hai.",
+              "urdu": "یہ دودھ ہے۔",
+              "en": "This is milk."
+            },
+            {
+              "roman": "Woh kaun hai?",
+              "urdu": "وہ کون ہے؟",
+              "en": "Who is that?"
+            }
+          ],
+          "answer": 0,
+          "explain": "kya = what. Answer \"Yeh kya hai?\" with \"Yeh … hai\"."
+        },
+        {
+          "type": "complete",
+          "id": "x-w14-2",
+          "context": [
+            {
+              "speaker": "Zara",
+              "roman": "Woh kaun hai?",
+              "urdu": "وہ کون ہے؟",
+              "en": "Who is that?"
+            }
+          ],
+          "prompt": "Zara points at your friend at the door.",
+          "options": [
+            {
+              "roman": "Woh kahan hai?",
+              "urdu": "وہ کہاں ہے؟",
+              "en": "Where is he?"
+            },
+            {
+              "roman": "Woh mera dost hai.",
+              "urdu": "وہ میرا دوست ہے۔",
+              "en": "He's my friend."
+            },
+            {
+              "roman": "Yeh mera ghar hai.",
+              "urdu": "یہ میرا گھر ہے۔",
+              "en": "This is my house."
+            }
+          ],
+          "answer": 1,
+          "explain": "kaun = who. Answer with a person: \"Woh mera dost hai.\""
+        }
       ]
     },
     {
@@ -130,6 +223,194 @@
           "kind": "word",
           "note": "Also means \"more\": aur chai = more tea."
         }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w15-1",
+          "context": [
+            {
+              "speaker": "Zara",
+              "roman": "Kitna paani?",
+              "urdu": "کتنا پانی؟",
+              "en": "How much water?"
+            }
+          ],
+          "prompt": "Zara is pouring you water. Your glass is full enough.",
+          "options": [
+            {
+              "roman": "Bas, shukriya!",
+              "urdu": "بس، شکریہ!",
+              "en": "That's enough, thanks!"
+            },
+            {
+              "roman": "Kyun?",
+              "urdu": "کیوں؟",
+              "en": "Why?"
+            },
+            {
+              "roman": "Kaise?",
+              "urdu": "کیسے؟",
+              "en": "How?"
+            }
+          ],
+          "answer": 0,
+          "explain": "kitna = how much. When someone is pouring, \"Bas!\" means stop, that's enough."
+        },
+        {
+          "type": "complete",
+          "id": "x-w15-2",
+          "context": [
+            {
+              "speaker": "Zara",
+              "roman": "Aur chai?",
+              "urdu": "اور چائے؟",
+              "en": "More tea?"
+            }
+          ],
+          "prompt": "Zara offers you more tea. You would love some.",
+          "options": [
+            {
+              "roman": "Kyun?",
+              "urdu": "کیوں؟",
+              "en": "Why?"
+            },
+            {
+              "roman": "Nahi, bas.",
+              "urdu": "نہیں، بس۔",
+              "en": "No, that's enough."
+            },
+            {
+              "roman": "Ji, zaroor! Shukriya.",
+              "urdu": "جی، ضرور! شکریہ۔",
+              "en": "Yes, definitely! Thank you."
+            }
+          ],
+          "answer": 2,
+          "explain": "Aur means \"and\", and also \"more\": aur chai = more tea."
+        }
+      ]
+    },
+    {
+      "id": "w28",
+      "kind": "words",
+      "title": "Some, all, now",
+      "objective": "Small words you will hear in every conversation.",
+      "phrases": [
+        {
+          "id": "v-kuch",
+          "emoji": "🤏",
+          "roman": "kuch",
+          "urdu": "کچھ",
+          "en": "some / something",
+          "kind": "word",
+          "note": "Shopkeepers ask \"Aur kuch?\" = anything else?",
+          "accept": [
+            "kuchh"
+          ]
+        },
+        {
+          "id": "v-sab",
+          "emoji": "🌍",
+          "roman": "sab",
+          "urdu": "سب",
+          "en": "all / everything",
+          "kind": "word",
+          "note": "\"Sab theek hai\" = everything is fine.",
+          "accept": [
+            "sub"
+          ]
+        },
+        {
+          "id": "v-ab",
+          "emoji": "⌚",
+          "roman": "ab",
+          "urdu": "اب",
+          "en": "now",
+          "kind": "word",
+          "note": "A short, everyday \"now\". It often starts a sentence, like \"now then…\".",
+          "accept": [
+            "abb"
+          ]
+        },
+        {
+          "id": "v-phir",
+          "emoji": "🔄",
+          "roman": "phir",
+          "urdu": "پھر",
+          "en": "again / then",
+          "kind": "word",
+          "note": "Means \"again\" and also \"then, after that\". Many people say it \"fir\".",
+          "accept": [
+            "fir"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w28-1",
+          "context": [
+            {
+              "speaker": "Zara",
+              "roman": "Aur kuch?",
+              "urdu": "اور کچھ؟",
+              "en": "Anything else?"
+            }
+          ],
+          "prompt": "Zara is playing shopkeeper and has sold you a mango. You have everything you need.",
+          "options": [
+            {
+              "roman": "Ji, aur chai.",
+              "urdu": "جی، اور چائے۔",
+              "en": "Yes, more tea."
+            },
+            {
+              "roman": "Nahi, bas. Shukriya!",
+              "urdu": "نہیں، بس۔ شکریہ!",
+              "en": "No, that's all. Thanks!"
+            },
+            {
+              "roman": "Phir kab?",
+              "urdu": "پھر کب؟",
+              "en": "When, then?"
+            }
+          ],
+          "answer": 1,
+          "explain": "\"Aur kuch?\" = anything else? Kuch = something. \"Nahi, bas\" = no, that's all."
+        },
+        {
+          "type": "complete",
+          "id": "x-w28-2",
+          "context": [
+            {
+              "speaker": "Zara",
+              "roman": "Sab theek hai?",
+              "urdu": "سب ٹھیک ہے؟",
+              "en": "Is everything okay?"
+            }
+          ],
+          "prompt": "You look tired after the long trip, and Zara checks on you. Reassure her.",
+          "options": [
+            {
+              "roman": "Kuch nahi.",
+              "urdu": "کچھ نہیں۔",
+              "en": "Nothing."
+            },
+            {
+              "roman": "Haan, sab theek hai!",
+              "urdu": "ہاں، سب ٹھیک ہے!",
+              "en": "Yes, everything's fine!"
+            },
+            {
+              "roman": "Ab kahan?",
+              "urdu": "اب کہاں؟",
+              "en": "Where now?"
+            }
+          ],
+          "answer": 1,
+          "explain": "sab = all, everything. \"Sab theek hai\" = everything is fine."
+        }
       ]
     }
   ],
@@ -156,6 +437,14 @@
       "body": "Aur means \"and\", and also \"more\".",
       "examples": [
         "v-aur"
+      ]
+    },
+    {
+      "title": "Kuch, sab, ab, phir",
+      "body": "kuch (some, something), sab (all), ab (now) and phir (again, then) turn up in almost every conversation.",
+      "examples": [
+        "v-kuch",
+        "v-sab"
       ]
     }
   ]

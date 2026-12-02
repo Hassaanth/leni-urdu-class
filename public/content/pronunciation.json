@@ -2,7 +2,7 @@
   {
     "id": "pr-greetings",
     "title": "Saying everyday phrases smoothly",
-    "focus": "Common greetings",
+    "focus": "Everyday phrases",
     "tip": "Say each phrase as one smooth unit, not word by word. Long vowels (aa, ee) are held a little longer than in English.",
     "items": [
       {
@@ -30,7 +30,7 @@
         "guide": "khu-DAA haa-fiz (kh = throaty خ)"
       },
       {
-        "roman": "Aapse mil kar khushi hui",
+        "roman": "Aap se mil kar khushi hui",
         "urdu": "آپ سے مل کر خوشی ہوئی",
         "en": "Nice to meet you",
         "guide": "aap-se mil-kar khu-shi hu-i"
@@ -331,7 +331,7 @@
         "roman": "Aap kaise hain?",
         "urdu": "آپ کیسے ہیں؟",
         "en": "How are you?",
-        "guide": "aap KAI-se hãi — even beats"
+        "guide": "aap KAI-se hẽ — even beats"
       },
       {
         "roman": "Main theek hoon.",
@@ -366,7 +366,7 @@
         "guide": "aapka-naam-kyaa-hai"
       },
       {
-        "roman": "Aapse mil kar khushi hui.",
+        "roman": "Aap se mil kar khushi hui.",
         "urdu": "آپ سے مل کر خوشی ہوئی۔",
         "en": "Nice to meet you.",
         "guide": "aapse-milkar-khushi-hui"
@@ -381,7 +381,7 @@
         "roman": "Kya aap meri madad kar sakte hain?",
         "urdu": "کیا آپ میری مدد کر سکتے ہیں؟",
         "en": "Can you help me?",
-        "guide": "kyaa-aap meri-madad kar-sakte-hãi"
+        "guide": "kyaa-aap meri-madad kar-sakte-hẽ"
       }
     ]
   },

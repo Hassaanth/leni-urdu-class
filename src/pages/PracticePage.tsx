@@ -3,7 +3,7 @@ import { CardLink, PageHead } from '../components/common';
 import { SessionRunner, type SessionSummary } from '../components/SessionRunner';
 import { useName, useToday } from '../hooks';
 import { buildMatchExercises, buildOrderExercises, buildReviewExercises, rng, shuffle } from '../lib/exercises';
-import { dueQueue, weakest } from '../lib/srs';
+import { dueQueue, recentMistakes, weakest } from '../lib/srs';
 import { href, navigate } from '../router';
 import { useCourse } from '../state/course';
 import { store, useProgress, useSettings } from '../state/store';
@@ -15,7 +15,12 @@ const MODES: Record<string, { title: string; icon: string; sub: string }> = {
   recall: { title: 'Write from memory', icon: '⌨️', sub: 'English → Roman Urdu' },
   match: { title: 'Matching game', icon: '🧩', sub: 'Pair meanings with phrases' },
   order: { title: 'Sentence builder', icon: '🧱', sub: 'Put words in the right order' },
+  mistakes: { title: 'Your mistakes', icon: '🎯', sub: 'The words and sentences you missed lately' },
 };
+
+/** Shown as its own card once there are a few to practise. */
+const MISTAKES_MIN = 3;
+const MISTAKES_MAX = 12;
 
 function usePracticePool() {
   const { idx } = useCourse();
@@ -28,7 +33,13 @@ function usePracticePool() {
     const learned = all.map((c) => c.id);
     const fallback = idx.lessons.slice(0, 2).flatMap((l) => l.phrases.map((p) => p.id));
     const order = [...new Set([...due, ...weak, ...learned, ...(learned.length < 8 ? fallback : [])])];
-    return { ids: order.filter((id) => idx.phraseById.has(id)), dueCount: due.length, learnedCount: learned.length };
+    // Recently missed: most misses first.
+    const mistakes = all
+      .filter((c) => c.recent.includes('x') && idx.phraseById.has(c.id))
+      .sort((a, b) => recentMistakes(b) - recentMistakes(a) || b.incorrect - a.incorrect)
+      .slice(0, MISTAKES_MAX)
+      .map((c) => c.id);
+    return { ids: order.filter((id) => idx.phraseById.has(id)), dueCount: due.length, learnedCount: learned.length, mistakes };
   }, [cards, today, idx]);
 }
 
@@ -46,13 +57,18 @@ export function PracticePage() {
           Review spacing grows each time you remember a phrase, and shrinks when you miss it. Microphone or recognition problems never count as mistakes.
         </p>
       </div>
-      {Object.entries(MODES).map(([k, m]) => (
-        <CardLink key={k} to={`/practice/${k}`} icon={m.icon} title={m.title} sub={m.sub} right={k === 'review' && pool.dueCount ? <span className="chip amber">{pool.dueCount}</span> : undefined} />
-      ))}
+      {pool.mistakes.length >= MISTAKES_MIN && (
+        <CardLink to="/practice/mistakes" icon="🎯" accent title={`Practise your ${pool.mistakes.length} mistakes`} sub="Leni brings back what you missed lately" />
+      )}
+      {Object.entries(MODES)
+        .filter(([k]) => k !== 'mistakes')
+        .map(([k, m]) => (
+          <CardLink key={k} to={`/practice/${k}`} icon={m.icon} title={m.title} sub={m.sub} right={k === 'review' && pool.dueCount ? <span className="chip amber">{pool.dueCount}</span> : undefined} />
+        ))}
       <h2>Test yourself</h2>
       <CardLink to="/test/placement" icon="📝" title="Placement test" sub="Find your level and see what to work on" />
       <CardLink to="/progress" icon="📊" title="Your report card" sub="Your level, skills, test results and what to practise" />
-      <p className="small muted">Each unit also has its own test — find it on the unit card in Learn.</p>
+      <p className="small muted">Each unit also has its own test — it appears on the unit card in Learn once you've started that unit.</p>
 
       <h2>Speaking practice</h2>
       <CardLink to="/speak/game/memory" icon="🧠" accent title="Speak from memory" sub="See English, say the Urdu, check yourself" />
@@ -81,6 +97,12 @@ export function PracticeSessionPage({ mode }: { mode: string }) {
         return buildMatchExercises(shuffle(phrases.slice(0, 24), rand).slice(0, 12), opts);
       case 'order':
         return buildOrderExercises(shuffle(phrases.slice(0, 30), rand), opts).slice(0, 8);
+      case 'mistakes':
+        return buildReviewExercises(
+          pool.mistakes.map((id) => idx.phraseById.get(id)!).filter(Boolean),
+          idx,
+          { ...opts, mode: 'mixed' },
+        );
       case 'flashcards':
       case 'listening':
       case 'recall':
@@ -157,5 +179,5 @@ export function PracticeSessionPage({ mode }: { mode: string }) {
       </>
     );
   }
-  return <SessionRunner key={seed} title={meta.title} exercises={exercises} review onExit={() => navigate('/practice')} onFinish={setSummary} />;
+  return <SessionRunner key={seed} title={meta.title} exercises={exercises} review lessonKind="review" onExit={() => navigate('/practice')} onFinish={setSummary} />;
 }

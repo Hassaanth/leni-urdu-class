@@ -27,7 +27,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 URDU = re.compile(r"[؀-ۿ]")
 PUNCT = re.compile(r"[ً-ٰٟ]|[۔؟،!?.,:;\"'()…\-—]")
 # Spoken praise and encouragement (must match src/lib/teacher.ts).
-PRAISE = ["شاباش!", "بہت اچھا!", "زبردست!", "کمال!", "بالکل ٹھیک!", "کوئی بات نہیں، پھر کوشش کریں!", "شاباش! آپ نے کمال کر دیا!"]
+PRAISE = ["شاباش!", "بہت اچھا!", "زبردست!", "کمال!", "بالکل ٹھیک!", "کوئی بات نہیں، دوبارہ کوشش کریں!", "شاباش! آپ نے کمال کر دیا!"]
 
 
 def read(p):
@@ -73,15 +73,22 @@ for u in course["units"]:
         dlg = l.get("dialogue")
         if dlg:
             for line in dlg["lines"]:
-                add(partner if line["who"] == "them" else "leni", line["urdu"])
+                voice = partner if line["who"] == "them" else "leni"
+                add(voice, line["urdu"])
                 if line.get("f"):
-                    add("leni", line["f"]["urdu"])
+                    add(voice, line["f"]["urdu"])
         for ex in l.get("exercises", []):
             for c in ex.get("context", []):
-                add("leni", c["urdu"])
+                for t in [c.get("urdu"), (c.get("f") or {}).get("urdu")]:
+                    add("leni", t)
+                    if c.get("speaker") != "You":
+                        add(partner, t)
             for o in ex.get("options", []):
                 if isinstance(o, dict):
                     add("leni", o.get("urdu"))
+                    add("leni", (o.get("f") or {}).get("urdu"))
+            if ex.get("type") == "order":
+                add("leni", ex.get("urdu"))
 for t in PRAISE:
     add("leni", t)
 for c in read(course["extras"]["conversations"]):
@@ -90,8 +97,10 @@ for c in read(course["extras"]["conversations"]):
         add(pid, t)
     for n in c["nodes"]:
         add(pid, n["line"]["urdu"])
+        add(pid, (n["line"].get("f") or {}).get("urdu"))
         for ch in n.get("choices", []):
             add("leni", ch["urdu"])
+            add("leni", (ch.get("f") or {}).get("urdu"))
         for w in n.get("newWords", []):
             add("leni", w["urdu"])
 for d in read(course["extras"]["pronunciation"]):
@@ -100,6 +109,7 @@ for d in read(course["extras"]["pronunciation"]):
 sp = read(course["extras"]["speaking"])
 for q in sp["questions"]:
     add("leni", q["question"]["urdu"])
+    add("leni", (q["question"].get("f") or {}).get("urdu"))
     for a in q["answers"]:
         add("leni", a["urdu"])
 for p in sp["passages"]:

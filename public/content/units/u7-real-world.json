@@ -382,18 +382,13 @@
           "context": [
             {
               "speaker": "Caller",
-              "roman": "Ji? Aap sun rahe hain?",
-              "urdu": "جی؟ آپ سن رہے ہیں؟",
+              "roman": "Ji? Meri awaaz aa rahi hai?",
+              "urdu": "جی؟ میری آواز آ رہی ہے؟",
               "en": "Yes? Can you hear me?"
             }
           ],
           "prompt": "The line is bad. Tell them you can't hear and you'll call later.",
           "options": [
-            {
-              "roman": "Awaaz nahi aa rahi. Main baad mein call karta hoon.",
-              "urdu": "آواز نہیں آ رہی۔ میں بعد میں کال کرتا ہوں۔",
-              "en": "I can't hear you. I'll call later."
-            },
             {
               "roman": "Aaj chutti hai.",
               "urdu": "آج چھٹی ہے۔",
@@ -403,9 +398,18 @@
               "roman": "Kaun bol raha hai?",
               "urdu": "کون بول رہا ہے؟",
               "en": "Who's speaking?"
+            },
+            {
+              "roman": "Awaaz nahi aa rahi. Main baad mein call karta hoon.",
+              "urdu": "آواز نہیں آ رہی۔ میں بعد میں کال کرتا ہوں۔",
+              "en": "I can't hear you. I'll call later.",
+              "f": {
+                "roman": "Awaaz nahi aa rahi. Main baad mein call karti hoon.",
+                "urdu": "آواز نہیں آ رہی۔ میں بعد میں کال کرتی ہوں۔"
+              }
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "explain": "\"Awaaz nahi aa rahi\" is exactly what people say on a bad line."
         },
         {
@@ -640,11 +644,6 @@
           "prompt": "You only caught part of that. Check what they meant.",
           "options": [
             {
-              "roman": "Aap ka matlab hai pandrah din?",
-              "urdu": "آپ کا مطلب ہے پندرہ دن؟",
-              "en": "You mean fifteen days?"
-            },
-            {
               "roman": "Mazaa aa gaya!",
               "urdu": "مزہ آ گیا!",
               "en": "That was fun!"
@@ -653,9 +652,14 @@
               "roman": "Madad!",
               "urdu": "مدد!",
               "en": "Help!"
+            },
+            {
+              "roman": "Aap ka matlab hai pandrah din?",
+              "urdu": "آپ کا مطلب ہے پندرہ دن؟",
+              "en": "You mean fifteen days?"
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "explain": "Repeating the key part back with \"Aap ka matlab hai...?\" is a great way to confirm."
         },
         {

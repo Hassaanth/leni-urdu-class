@@ -20,12 +20,39 @@ export function detectScript(s: string): Script {
 
 // ---------- Roman Urdu ----------
 
+// Real-world spellings of one word that the general rules below don't fold together.
+// Never add 'nai': it also means "new" (nai / nayi).
 const ROMAN_SPECIAL: Record<string, string> = {
   me: 'men', // "mein" and "main" both key to "men" below
   mai: 'men',
   nahin: 'nahi',
   nhi: 'nahi',
   ni: 'nahi',
+  bahut: 'bohat',
+  bahot: 'bohat',
+  bohot: 'bohat',
+  bohut: 'bohat',
+  boht: 'bohat',
+  bht: 'bohat',
+  thek: 'theek',
+  tik: 'theek',
+  kyon: 'kyun',
+  kiyon: 'kyun',
+  kiun: 'kyun',
+  kyu: 'kyun',
+  q: 'kyun',
+  bada: 'bara',
+  gaadi: 'gaari',
+  gadi: 'gaari',
+  bacha: 'bachcha',
+  bachha: 'bachcha',
+};
+
+// Words whose long and short vowels mean different things: keyed as written, so one is never
+// accepted for the other (kam = less, kaam = work).
+const LONG_VOWEL_PAIRS: Record<string, string> = {
+  kam: 'kam',
+  kaam: 'kaam',
 };
 
 /** Fold a single Roman Urdu word to a spelling-insensitive key. */
@@ -36,7 +63,9 @@ export function romanKey(word: string): string {
     .replace(/[̀-ͯ]/g, '')
     .replace(/[^a-z0-9{}]/g, '');
   if (t.startsWith('{')) return t; // slot marker
+  if (LONG_VOWEL_PAIRS[t]) return LONG_VOWEL_PAIRS[t];
   if (ROMAN_SPECIAL[t]) t = ROMAN_SPECIAL[t];
+  t = t.replace(/chch/g, 'ch').replace(/chh/g, 'ch'); // bachcha / bachha, chhota / chota
   t = t.replace(/ee/g, 'i').replace(/oo/g, 'u');
   t = t.replace(/ph/g, 'f');
   t = t.replace(/([bcdfghjklmnpqrstvwxz])y([aeiou])/g, '$1i$2'); // kya -> kia
@@ -146,6 +175,8 @@ export function checkTyped(input: string, accepted: string[]): TypedCheck {
       let hint: string;
       if (al.agreement.length && al.missing.length === 0 && al.extra.length === 0) {
         hint = `Almost! Check the ending of "${al.agreement[0].input}" — it should be "${al.agreement[0].target}". Endings like -a/-i/-e change with gender or number.`;
+      } else if (al.missing.length === 1 && al.extra.length === 1 && LONG_VOWEL_PAIRS[al.missing[0]] && LONG_VOWEL_PAIRS[al.extra[0]]) {
+        hint = `"${al.extra[0]}" and "${al.missing[0]}" are different words: the long "aa" changes the meaning.`;
       } else if (al.missing.length && !al.extra.length) {
         hint = `You're missing "${al.missing.join(' ')}".`;
       } else if (al.extra.length && !al.missing.length) {

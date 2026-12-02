@@ -47,7 +47,7 @@
           "id": "w-pareshan",
           "roman": "pareshan",
           "urdu": "پریشان",
-          "en": "worried / upset",
+          "en": "worried / troubled",
           "kind": "word"
         },
         {
@@ -172,9 +172,9 @@
           },
           {
             "who": "them",
-            "roman": "Shukriya!",
-            "urdu": "شکریہ!",
-            "en": "Thank you!"
+            "roman": "Bohat acha!",
+            "urdu": "بہت اچھا!",
+            "en": "Great!"
           }
         ]
       },
@@ -339,7 +339,11 @@
             "who": "them",
             "roman": "Aap kaise hain?",
             "urdu": "آپ کیسے ہیں؟",
-            "en": "How are you?"
+            "en": "How are you?",
+            "f": {
+              "roman": "Aap kaisi hain?",
+              "urdu": "آپ کیسی ہیں؟"
+            }
           },
           {
             "who": "you",
@@ -587,7 +591,7 @@
           "id": "w-chahiye",
           "roman": "chahiye",
           "urdu": "چاہیے",
-          "en": "is needed / want",
+          "en": "need / want (lit. is needed)",
           "kind": "word",
           "note": "Always goes last: mujhe … chahiye."
         },
@@ -741,8 +745,8 @@
           },
           {
             "who": "you",
-            "roman": "Nahi, mujhe khaana nahi chahiye. Mujhe thora paani chahiye.",
-            "urdu": "نہیں، مجھے کھانا نہیں چاہیے۔ مجھے تھوڑا پانی چاہیے۔",
+            "roman": "Ji nahi, mujhe khaana nahi chahiye. Mujhe thora paani chahiye.",
+            "urdu": "جی نہیں، مجھے کھانا نہیں چاہیے۔ مجھے تھوڑا پانی چاہیے۔",
             "en": "No, I don't want food. I need a little water."
           },
           {

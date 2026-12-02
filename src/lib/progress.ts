@@ -1,5 +1,5 @@
 // Learner progress model and pure update functions (no React, no storage — easy to test).
-import { currentStreak, type DateKey } from './dates';
+import { currentStreak, diffDays, type DateKey } from './dates';
 import { grade, newCard, type SrsCard } from './srs';
 
 export interface Settings {
@@ -22,10 +22,14 @@ export interface Settings {
   qaMode: 'beginner' | 'intermediate' | 'challenge';
   soundEffects: boolean;
   onboarded: boolean;
-  /** How the learner prefers to pick up new language. Shapes the order and kind of exercises. */
+  /** Kept for old saves only; lessons no longer change with a learning style. */
   learnStyle: LearnStyle;
-  /** How many new phrases per step and how much repetition. */
+  /** Pace chosen by hand (used when paceAuto is false). */
   pace: Pace;
+  /** Pace follows first-try accuracy in recent lessons. undefined = true. */
+  paceAuto?: boolean;
+  /** Whether the learner has been asked which verb endings to learn (asked when the first gendered form arrives). */
+  genderAsked?: boolean;
   goal: Goal;
 }
 
@@ -40,7 +44,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showUrdu: true,
   learnerName: '',
   learnerGender: 'masculine',
-  dailyGoalMinutes: 10,
+  dailyGoalMinutes: 5,
   speechRate: 0.85,
   voiceURI: null,
   recognitionConsent: 'unset',
@@ -121,7 +125,20 @@ export interface ProgressState {
   /** Unit tests and the placement test. */
   tests: Record<string, TestRecord>;
   placement?: { date: DateKey; level: number };
+  /** First-try accuracy of the last few lessons (newest last), used to set the pace. */
+  recent?: RecentLesson[];
+  /** The word or phrase missed most in the last lesson; the next lesson starts with it. */
+  lastHardest?: { phraseId: string; on: DateKey };
 }
+
+export interface RecentLesson {
+  id: string;
+  acc: number;
+  on: DateKey;
+}
+
+/** How many recent lessons are remembered for pacing. */
+export const RECENT_LESSONS = 5;
 
 export interface TestRecord {
   date: DateKey;
@@ -216,7 +233,17 @@ export function introducePhrases(s: ProgressState, ids: string[], today: DateKey
   return { ...s, cards };
 }
 
-export function completeLesson(s: ProgressState, lessonId: string, accuracy: number, today: DateKey): { state: ProgressState; xpEarned: number } {
+/**
+ * Record a finished lesson. `hardest` is the phrase missed most in it (null = nothing missed):
+ * the next lesson opens with it.
+ */
+export function completeLesson(
+  s: ProgressState,
+  lessonId: string,
+  accuracy: number,
+  today: DateKey,
+  opts: { hardest?: string | null } = {},
+): { state: ProgressState; xpEarned: number } {
   const prev = s.lessons[lessonId];
   const first = !prev;
   let earned = first ? XP.lessonComplete : Math.round(XP.lessonComplete / 2);
@@ -227,7 +254,11 @@ export function completeLesson(s: ProgressState, lessonId: string, accuracy: num
       ...s.lessons,
       [lessonId]: { completedOn: today, bestAccuracy: Math.max(prev?.bestAccuracy ?? 0, accuracy), times: (prev?.times ?? 0) + 1 },
     },
+    recent: [...(s.recent ?? []), { id: lessonId, acc: accuracy, on: today }].slice(-RECENT_LESSONS),
   };
+  if (opts.hardest !== undefined) {
+    next = { ...next, lastHardest: opts.hardest ? { phraseId: opts.hardest, on: today } : undefined };
+  }
   next = withDay(next, today, (d) => ({ ...d, lessons: d.lessons + 1 }));
   next = addXp(next, earned, today);
   return { state: next, xpEarned: earned };
@@ -364,14 +395,41 @@ export function migrate(raw: unknown): ProgressState {
   if (typeof raw !== 'object' || raw === null) return base;
   const r = raw as Partial<ProgressState>;
   if (r.version !== 1) return base;
+  const settings: Settings = { ...base.settings, ...(r.settings ?? {}) };
+  // Learners who finished the old onboarding already chose their verb endings there.
+  if (settings.onboarded && settings.genderAsked === undefined) settings.genderAsked = true;
   return {
     ...base,
     ...r,
-    settings: { ...base.settings, ...(r.settings ?? {}) },
+    version: 1,
+    settings,
     speaking: { ...base.speaking, ...(r.speaking ?? {}) },
     skills: { ...base.skills, ...(r.skills ?? {}) },
     tests: { ...(r.tests ?? {}) },
+    recent: Array.isArray(r.recent) ? r.recent.filter((x) => x && typeof x.acc === 'number').slice(-RECENT_LESSONS) : [],
   } as ProgressState;
+}
+
+/**
+ * Pace from behaviour, not a questionnaire: the average first-try accuracy of the last two
+ * lessons. Below 70% -> gentle, above 90% -> faster, otherwise steady.
+ */
+export function autoPace(s: Pick<ProgressState, 'recent'>): Pace {
+  const last = (s.recent ?? []).slice(-2);
+  if (!last.length) return 'steady';
+  const avg = last.reduce((n, r) => n + r.acc, 0) / last.length;
+  return avg < 0.7 ? 'relaxed' : avg > 0.9 ? 'fast' : 'steady';
+}
+
+/** The pace the next lesson is built with: automatic unless the learner picked one by hand. */
+export function lessonPace(s: ProgressState): Pace {
+  return s.settings.paceAuto === false ? s.settings.pace : autoPace(s);
+}
+
+/** Days since the learner last finished a lesson (Infinity if never). */
+export function daysSinceLastLesson(s: ProgressState, today: DateKey): number {
+  const last = (s.recent ?? []).slice(-1)[0]?.on ?? Object.values(s.lessons).map((l) => l.completedOn).sort().slice(-1)[0];
+  return last ? diffDays(last, today) : Infinity;
 }
 
 /** The skill with the lowest first-try accuracy (needs a few answers before it counts). */

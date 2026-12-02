@@ -12,10 +12,12 @@ import {
 
 export type JsonFetcher = (path: string) => Promise<unknown>;
 
+// No cache override: the service worker owns freshness (cached copy at once, refreshed in the
+// background), so lessons open instantly from the home screen and work offline.
 const defaultFetcher =
   (base: string): JsonFetcher =>
   async (path) => {
-    const res = await fetch(base + path, { cache: 'no-cache' });
+    const res = await fetch(base + path);
     if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
     return res.json();
   };

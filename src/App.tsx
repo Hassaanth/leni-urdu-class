@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Toasts } from './components/common';
 import { IconBook, IconChart, IconChat, IconLearn, IconLogo, IconMic, IconPractice, IconSettings } from './components/Icons';
 import { ConversationPlayer } from './pages/ConversationPlayer';
@@ -16,6 +16,7 @@ import { PronunciationDrillPage, PronunciationListPage } from './pages/Pronuncia
 import { ReadAloudListPage, ReadAloudPage, RepeatPage, SpokenQAPage, SpeakPage } from './pages/SpeakPage';
 import { TutorPage } from './pages/TutorPage';
 import { VocabularyPage } from './pages/VocabularyPage';
+import { applyUpdate, isQuietRoute, useUpdateReady } from './platform/update';
 import { href, useRoute } from './router';
 import { CourseProvider } from './state/course';
 import { useSettings } from './state/store';
@@ -66,6 +67,30 @@ function Page() {
     default:
       return <LearnPage />;
   }
+}
+
+/**
+ * "New lessons are ready" — shown only on quiet screens and never while an exercise session is
+ * on screen, so an update can never interrupt a lesson. Only a tap applies it.
+ */
+function UpdateBanner({ path }: { path: string }) {
+  const ready = useUpdateReady();
+  const quiet = isQuietRoute(path);
+  const [sessionOpen, setSessionOpen] = useState(false);
+  useEffect(() => {
+    if (!ready || !quiet) return;
+    const check = () => setSessionOpen(!!document.querySelector('.session'));
+    check();
+    const mo = new MutationObserver(check);
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => mo.disconnect();
+  }, [ready, quiet]);
+  if (!ready || !quiet || sessionOpen) return null;
+  return (
+    <button className="update-banner" onClick={applyUpdate}>
+      New lessons are ready — tap to update
+    </button>
+  );
 }
 
 export function App() {
@@ -142,6 +167,7 @@ export function App() {
           ))}
         </ul>
       </nav>
+      <UpdateBanner path={path} />
       <Toasts />
     </div>
   );

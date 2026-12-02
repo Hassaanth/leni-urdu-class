@@ -1,0 +1,156 @@
+/* Teacher-led lesson UI: Leni's feedback, the welcome card, lesson opening/closing, resume,
+   and locked items. Uses the colour tokens from styles.css, so light and dark both work. */
+
+/* Leni in the feedback footer and inside exercises */
+.leni-says {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 2px 0 8px;
+}
+.leni-says .t-avatar {
+  width: 34px;
+  height: 34px;
+  font-size: 1.2rem;
+}
+.leni-says p {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 4px 16px 16px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text, inherit);
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Bubble on the lesson intro and results screens */
+.teacher.lesson-voice {
+  margin: 4px 0 14px;
+}
+.teacher.lesson-voice .t-bubble {
+  font-size: 1rem;
+  flex: 1;
+  min-width: 0;
+}
+.t-bubble .row {
+  margin-top: 10px;
+}
+
+/* First run: one welcome card */
+.welcome-card {
+  text-align: left;
+  padding: 20px 18px;
+}
+.welcome-card .welcome-leni {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 2.2rem;
+  background: var(--accent-soft);
+  margin-bottom: 10px;
+}
+.welcome-card p {
+  margin: 0 0 14px;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+.welcome-card input {
+  width: 100%;
+  font-size: 16px; /* 16px stops iPhone Safari zooming into the field */
+}
+.welcome-card .btn.primary {
+  margin-top: 14px;
+  min-height: 52px;
+  font-size: 1.05rem;
+}
+.welcome-card .link-btn {
+  margin-top: 12px;
+}
+.link-btn {
+  background: none;
+  border: 0;
+  padding: 6px 0;
+  color: var(--primary);
+  font: inherit;
+  font-size: 0.92rem;
+  text-decoration: underline;
+  cursor: pointer;
+  display: inline-block;
+}
+
+/* "Which should I teach you to say?" */
+.gender-ask .grid-2 .btn {
+  min-height: 48px;
+  white-space: normal;
+}
+
+/* Results: what you can now say */
+.can-say {
+  padding: 4px 16px;
+}
+.can-say .vocab-item {
+  gap: 10px;
+}
+.goal-pick {
+  margin-top: 10px;
+}
+
+/* SayEx: one big action, tools tucked away */
+.say-main {
+  min-height: 54px;
+  font-size: 1.05rem;
+  margin-top: 12px;
+}
+.say-tools-toggle {
+  display: block;
+  margin: 10px auto 0;
+}
+.say-tools {
+  margin-top: 8px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px dashed var(--border);
+  background: var(--surface-2);
+}
+
+/* Locked role-plays and speaking items */
+.locked-item {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  margin: 0 0 10px;
+  border-radius: 16px;
+  border: 1px dashed var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  opacity: 0.85;
+}
+.locked-item .icon-bubble {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+.locked-item strong {
+  color: var(--muted);
+}
+
+/* Small reference links on the home screen */
+.quiet-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 8px 0 4px;
+}
+
+@media (max-width: 380px) {
+  .welcome-card {
+    padding: 16px 14px;
+  }
+  .leni-says .t-avatar {
+    display: none;
+  }
+}

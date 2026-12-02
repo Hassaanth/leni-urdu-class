@@ -153,14 +153,14 @@
           "prompt": "Tease your cousin kindly.",
           "options": [
             {
-              "roman": "Koi baat nahi — der aayad durust aayad!",
-              "urdu": "کوئی بات نہیں — دیر آید درست آید!",
-              "en": "No worries — better late than never!"
-            },
-            {
               "roman": "Oont ke munh mein zeera.",
               "urdu": "اونٹ کے منہ میں زیرہ۔",
               "en": "Cumin in a camel's mouth."
+            },
+            {
+              "roman": "Koi baat nahi — der aayad durust aayad!",
+              "urdu": "کوئی بات نہیں — دیر آید درست آید!",
+              "en": "No worries — better late than never!"
             },
             {
               "roman": "Aankhon ka tara.",
@@ -168,12 +168,12 @@
               "en": "Apple of the eye."
             }
           ],
-          "answer": 0,
+          "answer": 1,
           "explain": "\"Der aayad durust aayad\" is the classic friendly reply to someone arriving late."
         }
       ],
       "dialogue": {
-        "title": "Zara’s little brother",
+        "title": "Zara and Bilal bhai",
         "partner": {
           "name": "Zara",
           "character": "zara"
@@ -181,9 +181,9 @@
         "lines": [
           {
             "who": "them",
-            "roman": "Mere bhai ne aaj naak mein dam kar diya!",
-            "urdu": "میرے بھائی نے آج ناک میں دم کر دیا!",
-            "en": "My brother drove me up the wall today!"
+            "roman": "Bilal bhai ne aaj naak mein dam kar diya!",
+            "urdu": "بلال بھائی نے آج ناک میں دم کر دیا!",
+            "en": "Bilal bhai drove me up the wall today!"
           },
           {
             "who": "you",
@@ -193,21 +193,21 @@
           },
           {
             "who": "them",
-            "roman": "Woh har waqt mera sir khaata hai!",
-            "urdu": "وہ ہر وقت میرا سر کھاتا ہے!",
+            "roman": "Woh har waqt mera sir khaate hain!",
+            "urdu": "وہ ہر وقت میرا سر کھاتے ہیں!",
             "en": "He pesters me all the time!"
           },
           {
             "who": "you",
-            "roman": "Lekin woh aap ki aankhon ka tara hai!",
-            "urdu": "لیکن وہ آپ کی آنکھوں کا تارا ہے!",
-            "en": "But he's the apple of your eye!"
+            "roman": "Lekin tum to unki aankhon ka tara ho!",
+            "urdu": "لیکن تم تو ان کی آنکھوں کا تارا ہو!",
+            "en": "But you're the apple of his eye!"
           },
           {
             "who": "them",
-            "roman": "Haan, yeh bhi sach hai. Ghar ki murghi daal barabar!",
-            "urdu": "ہاں، یہ بھی سچ ہے۔ گھر کی مرغی دال برابر!",
-            "en": "Yes, that's true too. We never value what's at home!"
+            "roman": "Haan, yeh bhi sach hai!",
+            "urdu": "ہاں، یہ بھی سچ ہے!",
+            "en": "Yes, that's true too!"
           }
         ]
       }
@@ -458,7 +458,7 @@
         },
         {
           "id": "p-yaqeen-nahi",
-          "en": "I'm not sure. / I can't believe it.",
+          "en": "I can't believe it. / I'm not convinced.",
           "roman": "Mujhe yaqeen nahi.",
           "urdu": "مجھے یقین نہیں۔",
           "accept": [
@@ -548,11 +548,6 @@
           "prompt": "Disagree respectfully with an elder.",
           "options": [
             {
-              "roman": "Aap ki baat kisi had tak theek hai, lekin phone se bachche seekhte bhi hain.",
-              "urdu": "آپ کی بات کسی حد تک ٹھیک ہے، لیکن فون سے بچے سیکھتے بھی ہیں۔",
-              "en": "You're right to some extent, but children also learn from phones."
-            },
-            {
               "roman": "Mera sir mat khao!",
               "urdu": "میرا سر مت کھاؤ!",
               "en": "Stop pestering me!"
@@ -561,9 +556,14 @@
               "roman": "Bilkul nahi, aap ghalat hain.",
               "urdu": "بالکل نہیں، آپ غلط ہیں۔",
               "en": "Absolutely not, you're wrong."
+            },
+            {
+              "roman": "Aap ki baat kisi had tak theek hai, lekin phone se bachche seekhte bhi hain.",
+              "urdu": "آپ کی بات کسی حد تک ٹھیک ہے، لیکن فون سے بچے سیکھتے بھی ہیں۔",
+              "en": "You're right to some extent, but children also learn from phones."
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "explain": "Acknowledging the elder's point before adding yours is respectful. Flat contradiction sounds rude to an elder."
         },
         {

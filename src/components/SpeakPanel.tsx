@@ -61,8 +61,9 @@ export function SpeakPanel({ phraseKey, label, targets, model, name, hideExpecte
   const [attempts, setAttempts] = useState(0);
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
   const [showConsent, setShowConsent] = useState(false);
-  // iPhone Home Screen apps block speech recognition, so start with Record & compare there.
-  const [preferRecorder, setPreferRecorder] = useState(() => caps.isIOS && caps.standalone);
+  // Speech recognition on iPhone/iPad is unreliable for Urdu and is blocked in Home Screen apps
+  // (Siri & Dictation errors), so every iPhone/iPad starts with Record & compare.
+  const [preferRecorder, setPreferRecorder] = useState(() => caps.isIOS);
   const [selfRated, setSelfRated] = useState<null | 'good' | 'retry'>(null);
   const recRef = useRef<RecognitionSession | null>(null);
   const recordingRef = useRef<ActiveRecording | null>(null);
@@ -205,11 +206,10 @@ export function SpeakPanel({ phraseKey, label, targets, model, name, hideExpecte
     setBlobUrl(null);
     setPhase('idle');
   };
+  // The learner's recording plays through the same (already unlocked) audio element as the model.
   const playMine = () => {
     if (!blobUrl) return;
-    audio.stop();
-    const el = new Audio(blobUrl);
-    el.play().catch(() => undefined);
+    void audio.playUrl(blobUrl);
   };
 
   // ---- Self check ----
@@ -240,7 +240,12 @@ export function SpeakPanel({ phraseKey, label, targets, model, name, hideExpecte
   const fb = assessment ? speechFeedback(assessment) : null;
   const errInfo =
     error === 'rec-not-allowed'
-      ? { title: 'Microphone access is blocked.', help: 'Allow the microphone in your browser settings to record yourself. You can still practise aloud and self-check.' }
+      ? {
+          title: 'Microphone access is blocked.',
+          help: caps.isIOS
+            ? 'In the iPhone Settings app, find Safari → Microphone and choose Ask or Allow, then try again. You can still practise aloud and self-check.'
+            : 'Allow the microphone in your browser settings to record yourself. You can still practise aloud and self-check.',
+        }
       : error === 'rec-no-mic'
         ? { title: 'No microphone found.', help: 'Connect a microphone, or practise aloud and self-check.' }
         : error === 'rec-unknown'
@@ -319,8 +324,8 @@ export function SpeakPanel({ phraseKey, label, targets, model, name, hideExpecte
                 : 'Say the phrase out loud, then check yourself against the example.'}
           </p>
         )}
-        {caps.supported && caps.isIOS && caps.standalone && mode === 'recognition' && attempts === 0 && (
-          <p className="small muted center">On iPhone Home Screen apps, speech recognition may not work. If it fails, use Record & compare.</p>
+        {caps.supported && caps.isIOS && mode === 'recognition' && attempts === 0 && (
+          <p className="small muted center">On iPhone, speech recognition may not work. If it fails, use Record & compare.</p>
         )}
       </div>
 
@@ -432,7 +437,8 @@ export function SpeakPanel({ phraseKey, label, targets, model, name, hideExpecte
       {(hideExpected ? attempts > 0 || phase === 'self' : true) && expected && (
         <details className="disclosure" open={!hideExpected}>
           <summary>{hideExpected ? 'Show example answer' : 'Example'}</summary>
-          {targets.slice(0, hideExpected ? 3 : 1).map((t, i) => (
+          {/* Only the model answer: the other targets are accepted spellings/variants for checking, not things to teach. */}
+          {targets.slice(0, 1).map((t, i) => (
             <div key={i} style={{ marginBottom: 6 }}>
               <div className="roman" lang="ur-Latn">
                 {fillSlots(t.roman, name)}

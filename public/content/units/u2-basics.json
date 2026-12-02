@@ -150,11 +150,11 @@
           "urdu": "ایک، دو، ___، چار",
           "en": "one, two, three, four",
           "options": [
-            "teen",
             "saat",
-            "das"
+            "das",
+            "teen"
           ],
-          "answer": 0,
+          "answer": 2,
           "explain": "teen = three."
         }
       ],
@@ -336,11 +336,6 @@
           "prompt": "Answer Ayesha's question.",
           "options": [
             {
-              "roman": "Main London se hoon.",
-              "urdu": "میں لندن سے ہوں۔",
-              "en": "I'm from London."
-            },
-            {
               "roman": "Mera naam Sara hai.",
               "urdu": "میرا نام سارہ ہے۔",
               "en": "My name is Sara."
@@ -349,9 +344,14 @@
               "roman": "Kahan?",
               "urdu": "کہاں؟",
               "en": "Where?"
+            },
+            {
+              "roman": "Main London se hoon.",
+              "urdu": "میں لندن سے ہوں۔",
+              "en": "I'm from London."
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "explain": "\"Kahan se\" = from where. Answer with \"[place] se hoon\"."
         },
         {
@@ -552,11 +552,11 @@
           "id": "x-ppl-mcq-1",
           "prompt": "You are meeting your friend's grandmother. Which \"you\" should you use?",
           "options": [
-            "aap",
             "tum",
+            "aap",
             "tu"
           ],
-          "answer": 0,
+          "answer": 1,
           "explain": "Use \"aap\" with elders and anyone you want to show respect to."
         },
         {

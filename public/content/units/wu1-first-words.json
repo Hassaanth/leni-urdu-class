@@ -42,7 +42,7 @@
         },
         {
           "id": "v-suniye",
-          "emoji": "🙋",
+          "emoji": "👂",
           "roman": "Suniye",
           "urdu": "سنیے",
           "en": "excuse me (to get attention)",
@@ -54,6 +54,58 @@
             "sunie",
             "suniye ji"
           ]
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w1-1",
+          "context": [],
+          "prompt": "Bilal offers to carry your bag, but you're fine. Say 'No, thank you.'",
+          "options": [
+            {
+              "roman": "Haan, shukriya.",
+              "urdu": "ہاں، شکریہ۔",
+              "en": "Yes, thank you."
+            },
+            {
+              "roman": "Nahi, shukriya.",
+              "urdu": "نہیں، شکریہ۔",
+              "en": "No, thank you."
+            },
+            {
+              "roman": "Suniye!",
+              "urdu": "سنیے!",
+              "en": "Excuse me!"
+            }
+          ],
+          "answer": 1,
+          "explain": "\"Nahi, shukriya\" = no, thank you. Polite and clear."
+        },
+        {
+          "type": "complete",
+          "id": "x-w1-2",
+          "context": [],
+          "prompt": "You need the waiter to look your way.",
+          "options": [
+            {
+              "roman": "Suniye!",
+              "urdu": "سنیے!",
+              "en": "Excuse me!"
+            },
+            {
+              "roman": "Shukriya!",
+              "urdu": "شکریہ!",
+              "en": "Thank you!"
+            },
+            {
+              "roman": "Nahi.",
+              "urdu": "نہیں۔",
+              "en": "No."
+            }
+          ],
+          "answer": 0,
+          "explain": "\"Suniye!\" is the polite way to get someone's attention, like \"excuse me\"."
         }
       ]
     },
@@ -92,12 +144,78 @@
         },
         {
           "id": "v-khudahafiz",
-          "emoji": "🫡",
+          "emoji": "👋",
           "roman": "Khuda hafiz",
           "urdu": "خدا حافظ",
           "en": "goodbye",
           "kind": "word",
           "note": "The \"kh\" is a soft scrape in the throat, like Scottish \"loch\"."
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w2-1",
+          "context": [
+            {
+              "speaker": "Bilal",
+              "roman": "Suniye!",
+              "urdu": "سنیے!",
+              "en": "Excuse me!"
+            }
+          ],
+          "prompt": "Bilal calls you from across the room. Answer him politely.",
+          "options": [
+            {
+              "roman": "Khuda hafiz!",
+              "urdu": "خدا حافظ!",
+              "en": "Goodbye!"
+            },
+            {
+              "roman": "Nahi, shukriya.",
+              "urdu": "نہیں، شکریہ۔",
+              "en": "No, thank you."
+            },
+            {
+              "roman": "Ji?",
+              "urdu": "جی؟",
+              "en": "Yes?"
+            }
+          ],
+          "answer": 2,
+          "explain": "\"Ji?\" is the polite \"yes?\" when someone calls you. Ji makes everything polite."
+        },
+        {
+          "type": "complete",
+          "id": "x-w2-2",
+          "context": [
+            {
+              "speaker": "Bilal",
+              "roman": "Acha, Khuda hafiz!",
+              "urdu": "اچھا، خدا حافظ!",
+              "en": "Okay, goodbye!"
+            }
+          ],
+          "prompt": "Bilal is heading off. Say goodbye back.",
+          "options": [
+            {
+              "roman": "Suniye!",
+              "urdu": "سنیے!",
+              "en": "Excuse me!"
+            },
+            {
+              "roman": "Haan, shukriya.",
+              "urdu": "ہاں، شکریہ۔",
+              "en": "Yes, thank you."
+            },
+            {
+              "roman": "Ji, Khuda hafiz!",
+              "urdu": "جی، خدا حافظ!",
+              "en": "Yes, goodbye!"
+            }
+          ],
+          "answer": 2,
+          "explain": "Answer \"Khuda hafiz\" with \"Khuda hafiz\". Here acha means \"okay then\"."
         }
       ]
     },
@@ -141,6 +259,194 @@
           "en": "that",
           "kind": "word"
         }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w3-1",
+          "context": [
+            {
+              "speaker": "Bilal",
+              "roman": "Yeh?",
+              "urdu": "یہ؟",
+              "en": "This one?"
+            }
+          ],
+          "prompt": "At baggage claim, Bilal grabs a suitcase. Yours is the other one, further away.",
+          "options": [
+            {
+              "roman": "Nahi, woh.",
+              "urdu": "نہیں، وہ۔",
+              "en": "No, that one."
+            },
+            {
+              "roman": "Ji, shukriya.",
+              "urdu": "جی، شکریہ۔",
+              "en": "Yes, thank you."
+            },
+            {
+              "roman": "Khuda hafiz!",
+              "urdu": "خدا حافظ!",
+              "en": "Goodbye!"
+            }
+          ],
+          "answer": 0,
+          "explain": "\"Yeh\" = this (close by), \"woh\" = that (further away). \"Nahi, woh\" = no, that one."
+        },
+        {
+          "type": "complete",
+          "id": "x-w3-2",
+          "context": [],
+          "prompt": "Someone in the crowd says \"Suniye!\" and looks your way. Check if they mean you.",
+          "options": [
+            {
+              "roman": "Woh?",
+              "urdu": "وہ؟",
+              "en": "That one?"
+            },
+            {
+              "roman": "Main?",
+              "urdu": "میں؟",
+              "en": "Me?"
+            },
+            {
+              "roman": "Shukriya!",
+              "urdu": "شکریہ!",
+              "en": "Thank you!"
+            }
+          ],
+          "answer": 1,
+          "explain": "\"Main?\" = me? Point at yourself as you say it. Main means \"I\" or \"me\"."
+        }
+      ]
+    },
+    {
+      "id": "w26",
+      "kind": "words",
+      "title": "Everyday replies",
+      "objective": "Four little answers you will need every day.",
+      "phrases": [
+        {
+          "id": "v-theek-hai",
+          "emoji": "🆗",
+          "roman": "Theek hai",
+          "urdu": "ٹھیک ہے",
+          "en": "okay / alright",
+          "kind": "phrase",
+          "note": "The everyday way to agree. Hai means \"is\", so it is literally \"(it) is fine\".",
+          "accept": [
+            "theek he",
+            "thik hai",
+            "theek hay",
+            "theek ha"
+          ]
+        },
+        {
+          "id": "v-koi-baat-nahi",
+          "emoji": "😌",
+          "roman": "Koi baat nahi",
+          "urdu": "کوئی بات نہیں",
+          "en": "no problem / never mind",
+          "kind": "phrase",
+          "note": "The kind reply when someone says sorry or thanks you. Literally \"not any matter\".",
+          "accept": [
+            "koi baat nahin",
+            "koi bat nahi",
+            "koi baat nai"
+          ]
+        },
+        {
+          "id": "v-bas",
+          "emoji": "✋",
+          "roman": "bas",
+          "urdu": "بس",
+          "en": "enough / that's all",
+          "kind": "word",
+          "note": "Use it to stop someone serving you more: \"Bas, shukriya\" = that's enough, thank you.",
+          "accept": [
+            "bass",
+            "bus"
+          ]
+        },
+        {
+          "id": "v-zaroor",
+          "emoji": "🙌",
+          "roman": "zaroor",
+          "urdu": "ضرور",
+          "en": "sure / definitely",
+          "kind": "word",
+          "note": "Say it to accept an offer or agree to a plan warmly: \"Ji, zaroor!\" = yes, definitely!",
+          "accept": [
+            "zarur",
+            "zarour"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w26-1",
+          "context": [
+            {
+              "speaker": "Bilal",
+              "roman": "Sorry!",
+              "urdu": "سوری!",
+              "en": "Sorry!"
+            }
+          ],
+          "prompt": "Bilal bumps into you with the luggage trolley.",
+          "options": [
+            {
+              "roman": "Koi baat nahi.",
+              "urdu": "کوئی بات نہیں۔",
+              "en": "No problem."
+            },
+            {
+              "roman": "Zaroor!",
+              "urdu": "ضرور!",
+              "en": "Sure!"
+            },
+            {
+              "roman": "Bas, shukriya.",
+              "urdu": "بس، شکریہ۔",
+              "en": "That's enough, thank you."
+            }
+          ],
+          "answer": 0,
+          "explain": "\"Koi baat nahi\" = no problem, never mind. It is the kind reply to \"sorry\" and to \"thank you\"."
+        },
+        {
+          "type": "complete",
+          "id": "x-w26-2",
+          "context": [
+            {
+              "speaker": "Bilal",
+              "roman": "Yeh theek hai?",
+              "urdu": "یہ ٹھیک ہے؟",
+              "en": "Is this okay?"
+            }
+          ],
+          "prompt": "Bilal puts your bag in the car and checks with you.",
+          "options": [
+            {
+              "roman": "Khuda hafiz!",
+              "urdu": "خدا حافظ!",
+              "en": "Goodbye!"
+            },
+            {
+              "roman": "Suniye!",
+              "urdu": "سنیے!",
+              "en": "Excuse me!"
+            },
+            {
+              "roman": "Ji, theek hai. Shukriya!",
+              "urdu": "جی، ٹھیک ہے۔ شکریہ!",
+              "en": "Yes, it's fine. Thanks!"
+            }
+          ],
+          "answer": 2,
+          "explain": "\"Theek hai\" = it's fine, okay. Add ji to be polite and shukriya to thank him."
+        }
       ]
     }
   ],
@@ -165,6 +471,15 @@
       "body": "Aap is the respectful word for \"you\". There are less polite ones, but aap is always safe.",
       "examples": [
         "v-aap"
+      ]
+    },
+    {
+      "title": "Everyday replies",
+      "body": "Theek hai (okay), koi baat nahi (no problem), bas (enough) and zaroor (sure) answer half of what people say to you.",
+      "examples": [
+        "v-theek-hai",
+        "v-koi-baat-nahi",
+        "v-zaroor"
       ]
     }
   ]

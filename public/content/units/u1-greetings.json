@@ -1,13 +1,13 @@
 {
   "id": "u1",
   "level": 4,
-  "title": "Greetings & Introductions",
+  "title": "First Conversations",
   "description": "Get attention politely, introduce yourself, and get through your first conversation.",
   "lessons": [
     {
       "id": "l1-intro",
       "title": "Introducing Yourself",
-      "objective": "Greet someone, ask their name, introduce yourself, and respond to a basic question.",
+      "objective": "Get someone's attention, ask their name, introduce yourself, and say how you are.",
       "tips": [
         "Aap is the respectful word for \"you\". Use it with strangers, elders, and anyone you are not close to. It is never rude.",
         "Urdu usually puts the verb at the end: \"Mera naam Ali hai\" is literally \"My name Ali is\".",
@@ -123,10 +123,10 @@
         {
           "id": "p-mil-kar-khushi",
           "en": "Nice to meet you.",
-          "roman": "Aapse mil kar khushi hui.",
+          "roman": "Aap se mil kar khushi hui.",
           "urdu": "آپ سے مل کر خوشی ہوئی۔",
           "accept": [
-            "aap se mil kar khushi hui",
+            "aapse mil kar khushi hui",
             "aapse milkar khushi hui",
             "aap se mil ke khushi hui",
             "aapse mil ke khushi hui"
@@ -168,19 +168,14 @@
           "id": "x-intro-complete-1",
           "context": [
             {
-              "speaker": "Bilal",
+              "speaker": "Imran",
               "roman": "Suniye!",
               "urdu": "سنیے!",
               "en": "Excuse me!"
             }
           ],
-          "prompt": "Bilal wants your attention. What do you reply?",
+          "prompt": "Someone at a dinner wants your attention. What do you reply?",
           "options": [
-            {
-              "roman": "Ji, boliye.",
-              "urdu": "جی، بولیے۔",
-              "en": "Yes, go ahead."
-            },
             {
               "roman": "Main theek hoon.",
               "urdu": "میں ٹھیک ہوں۔",
@@ -190,9 +185,14 @@
               "roman": "Aap ka naam kya hai?",
               "urdu": "آپ کا نام کیا ہے؟",
               "en": "What is your name?"
+            },
+            {
+              "roman": "Ji, boliye.",
+              "urdu": "جی، بولیے۔",
+              "en": "Yes, go ahead."
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "explain": "When someone says \"Suniye!\" (excuse me), answer \"Ji, boliye\" (yes, go ahead)."
         },
         {
@@ -200,10 +200,14 @@
           "id": "x-intro-complete-2",
           "context": [
             {
-              "speaker": "Bilal",
+              "speaker": "Imran",
               "roman": "Aap kaise hain?",
               "urdu": "آپ کیسے ہیں؟",
-              "en": "How are you?"
+              "en": "How are you?",
+              "f": {
+                "roman": "Aap kaisi hain?",
+                "urdu": "آپ کیسی ہیں؟"
+              }
             },
             {
               "speaker": "You",
@@ -212,13 +216,8 @@
               "en": "I'm fine. ___"
             }
           ],
-          "prompt": "Answer, then ask Bilal how he is.",
+          "prompt": "Answer, then ask Imran how he is.",
           "options": [
-            {
-              "roman": "Aap sunayein?",
-              "urdu": "آپ سنائیں؟",
-              "en": "And how about you?"
-            },
             {
               "roman": "Ji haan.",
               "urdu": "جی ہاں۔",
@@ -228,9 +227,14 @@
               "roman": "Khuda hafiz.",
               "urdu": "خدا حافظ۔",
               "en": "Goodbye."
+            },
+            {
+              "roman": "Aap sunayein?",
+              "urdu": "آپ سنائیں؟",
+              "en": "And how about you?"
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "explain": "\"Aap sunayein?\" politely turns the question back to the other person."
         },
         {
@@ -271,10 +275,10 @@
       ],
       "roleplayId": "c-first-meeting",
       "dialogue": {
-        "title": "Meeting Bilal",
+        "title": "Meeting Imran",
         "partner": {
-          "name": "Bilal",
-          "character": "bilal"
+          "name": "Imran",
+          "character": "townman"
         },
         "lines": [
           {
@@ -291,9 +295,9 @@
           },
           {
             "who": "them",
-            "roman": "Mera naam Bilal hai. Aap ka naam kya hai?",
-            "urdu": "میرا نام بلال ہے۔ آپ کا نام کیا ہے؟",
-            "en": "My name is Bilal. What is your name?"
+            "roman": "Mera naam Imran hai. Aap ka naam kya hai?",
+            "urdu": "میرا نام عمران ہے۔ آپ کا نام کیا ہے؟",
+            "en": "My name is Imran. What is your name?"
           },
           {
             "who": "you",
@@ -303,9 +307,13 @@
           },
           {
             "who": "them",
-            "roman": "Aapse mil kar khushi hui. Aap kaise hain?",
+            "roman": "Aap se mil kar khushi hui. Aap kaise hain?",
             "urdu": "آپ سے مل کر خوشی ہوئی۔ آپ کیسے ہیں؟",
-            "en": "Nice to meet you. How are you?"
+            "en": "Nice to meet you. How are you?",
+            "f": {
+              "roman": "Aap se mil kar khushi hui. Aap kaisi hain?",
+              "urdu": "آپ سے مل کر خوشی ہوئی۔ آپ کیسی ہیں؟"
+            }
           },
           {
             "who": "you",
@@ -325,7 +333,7 @@
     {
       "id": "l1-greetings",
       "title": "Thanks & Goodbyes",
-      "objective": "Greet people, thank them, apologise politely and say goodbye.",
+      "objective": "Thank people, apologise politely, ask if all is well and say goodbye.",
       "tips": [
         "\"Shukriya\" is the everyday \"thank you\". Many Pakistanis also simply say \"thank you\" in English.",
         "For goodbye, \"Khuda hafiz\" is the most common. Friends often say \"Phir milte hain\" (see you later) or just \"bye\"."
@@ -458,7 +466,7 @@
             "sab theek he"
           ],
           "note": "A very common reply to \"How are you?\" or \"Is everything okay?\".",
-          "kind": "word"
+          "kind": "phrase"
         }
       ],
       "exercises": [
@@ -476,14 +484,14 @@
           "prompt": "The shopkeeper hands you your change. What do you say?",
           "options": [
             {
-              "roman": "Bohat shukriya!",
-              "urdu": "بہت شکریہ!",
-              "en": "Thank you very much!"
-            },
-            {
               "roman": "Maaf kijiye.",
               "urdu": "معاف کیجیے۔",
               "en": "Sorry."
+            },
+            {
+              "roman": "Bohat shukriya!",
+              "urdu": "بہت شکریہ!",
+              "en": "Thank you very much!"
             },
             {
               "roman": "Sab khairiyat hai?",
@@ -491,7 +499,7 @@
               "en": "Is everything well?"
             }
           ],
-          "answer": 0,
+          "answer": 1,
           "explain": "When someone gives you something, \"shukriya\" or \"bohat shukriya\" fits."
         },
         {
@@ -533,11 +541,11 @@
           "urdu": "کوئی بات ___۔",
           "en": "No problem.",
           "options": [
-            "nahi",
             "hai",
-            "kya"
+            "kya",
+            "nahi"
           ],
-          "answer": 0,
+          "answer": 2,
           "explain": "\"Nahi\" means not/no: koi baat nahi."
         },
         {
@@ -569,7 +577,7 @@
             "who": "you",
             "roman": "Ji, sab theek hai. Bohat shukriya.",
             "urdu": "جی، سب ٹھیک ہے۔ بہت شکریہ۔",
-            "en": "Yes, thanks. Thank you very much."
+            "en": "Yes, everything's fine. Thank you so much."
           },
           {
             "who": "them",
@@ -662,25 +670,14 @@
         {
           "id": "p-english-bolte",
           "en": "Do you speak English?",
-          "roman": "Kya aap English bolte hain?",
-          "urdu": "کیا آپ انگلش بولتے ہیں؟",
+          "roman": "Kya aap ko English aati hai?",
+          "urdu": "کیا آپ کو انگلش آتی ہے؟",
           "accept": [
-            "kya aap angrezi bolte hain",
-            "kia aap english bolte hain",
-            "kya ap english bolte hain"
+            "kya aapko english aati hai",
+            "aap ko angrezi aati hai",
+            "kya aap english bolte hain",
+            "kya aap english bolti hain"
           ],
-          "genderVariants": {
-            "masculine": {
-              "roman": "Kya aap English bolte hain?",
-              "urdu": "کیا آپ انگلش بولتے ہیں؟"
-            },
-            "feminine": {
-              "roman": "Kya aap English bolti hain?",
-              "urdu": "کیا آپ انگلش بولتی ہیں؟"
-            },
-            "explain": "\"Bolte\" when asking a man, \"bolti\" when asking a woman. \"Kya\" at the start turns a sentence into a yes/no question.",
-            "by": "listener"
-          },
           "kind": "sentence"
         },
         {
@@ -768,20 +765,24 @@
               "speaker": "Uncle",
               "roman": "Aap kab se yahan reh rahe hain aur aap ko yeh shehar kaisa laga?",
               "urdu": "آپ کب سے یہاں رہ رہے ہیں اور آپ کو یہ شہر کیسا لگا؟",
-              "en": "How long have you been living here and how do you like this city?"
+              "en": "How long have you been living here and how do you like this city?",
+              "f": {
+                "roman": "Aap kab se yahan reh rahi hain aur aap ko yeh shehar kaisa laga?",
+                "urdu": "آپ کب سے یہاں رہ رہی ہیں اور آپ کو یہ شہر کیسا لگا؟"
+              }
             }
           ],
           "prompt": "That was too fast for you. What do you say?",
           "options": [
             {
-              "roman": "Maaf kijiye, aahista boliye.",
-              "urdu": "معاف کیجیے، آہستہ بولیے۔",
-              "en": "Excuse me, please speak slowly."
-            },
-            {
               "roman": "Mujhe paani chahiye.",
               "urdu": "مجھے پانی چاہیے۔",
               "en": "I need water."
+            },
+            {
+              "roman": "Maaf kijiye, aahista boliye.",
+              "urdu": "معاف کیجیے، آہستہ بولیے۔",
+              "en": "Excuse me, please speak slowly."
             },
             {
               "roman": "Khuda hafiz.",
@@ -789,7 +790,7 @@
               "en": "Goodbye."
             }
           ],
-          "answer": 0,
+          "answer": 1,
           "explain": "Asking someone to slow down is normal and polite. People are usually happy to help a learner."
         },
         {
@@ -799,11 +800,11 @@
           "urdu": "مجھے پانی ___۔",
           "en": "I need water.",
           "options": [
-            "chahiye",
             "hai",
+            "chahiye",
             "boliye"
           ],
-          "answer": 0,
+          "answer": 1,
           "explain": "\"Chahiye\" means \"is needed / want\": Mujhe paani chahiye."
         },
         {
@@ -822,9 +823,9 @@
         "lines": [
           {
             "who": "them",
-            "roman": "Aap ko kya chahiye? Yeh bohat acha hai!",
-            "urdu": "آپ کو کیا چاہیے؟ یہ بہت اچھا ہے!",
-            "en": "What do you need? This is very good!"
+            "roman": "Ji, aap ko kya chahiye? Aaj aam bohat ache hain!",
+            "urdu": "جی، آپ کو کیا چاہیے؟ آج آم بہت اچھے ہیں!",
+            "en": "Yes, what do you need? The mangoes are very good today!"
           },
           {
             "who": "you",
@@ -861,8 +862,8 @@
     }
   ],
   "host": "bilal",
-  "chapter": "Chapter 12 · Real conversations: greetings",
-  "story": "With the basics in place, it's time for real conversations: greetings, goodbyes and getting out of trouble.",
+  "chapter": "Chapter 12 · Real conversations: first meetings",
+  "story": "With the basics in place, it's time for real conversations: introductions, thanks, goodbyes and getting out of trouble.",
   "guide": [
     {
       "title": "\"Aap\" — the polite \"you\"",

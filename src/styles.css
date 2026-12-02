@@ -84,6 +84,14 @@ textarea {
   color: inherit;
 }
 
+/* iPhone zooms the page when a field under 16px gets focus: never let a field go below 16px,
+   even with a small text scale. */
+input,
+textarea,
+select {
+  font-size: max(16px, 1rem);
+}
+
 button {
   cursor: pointer;
 }
@@ -620,9 +628,14 @@ p {
 
 /* ---------- Session (exercise) screen ---------- */
 
+/* Sized to the visible area (--vvh/--vvtop come from platform/viewport.ts), so on iPhone the
+   footer with the Check button sits just above the keyboard instead of under it. */
 .session {
   position: fixed;
-  inset: 0;
+  left: 0;
+  right: 0;
+  top: var(--vvtop, 0px);
+  height: var(--vvh, 100dvh);
   z-index: 50;
   background: var(--bg);
   display: flex;
@@ -777,7 +790,7 @@ p {
   border-radius: 16px;
   border: 2px solid var(--border);
   background: var(--surface);
-  font-size: 1.1rem;
+  font-size: max(16px, 1.1rem); /* never below 16px: iPhone would zoom on focus */
   resize: vertical;
 }
 .text-answer:focus {
@@ -1607,4 +1620,34 @@ strong,
   line-height: 1.1;
   text-align: center;
   margin-bottom: 6px;
+}
+
+/* Model audio the browser would not start before a tap (iPhone): one big, obvious button. */
+.tap-to-hear {
+  margin-bottom: 8px;
+}
+
+/* "New lessons are ready" — only on quiet screens; a tap applies the update. */
+.update-banner {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--nav-h) + var(--safe-b) + 12px);
+  z-index: 40;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-ink);
+  font-weight: 700;
+  box-shadow: var(--shadow);
+}
+@media (min-width: 960px) {
+  .update-banner {
+    bottom: 24px;
+    left: calc(232px + (100% - 232px) / 2);
+  }
 }

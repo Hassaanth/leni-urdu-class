@@ -222,21 +222,17 @@ describe('adaptive teaching flow', async () => {
     }
   });
 
+  // The learning-style questionnaire is gone: everyone hears a phrase before choosing it.
   it('gentle pace introduces two phrases at a time; fast pace four', () => {
     const firstStep = (k: string[]) => k.slice(k.indexOf('intro')).findIndex((x) => x !== 'intro');
-    expect(firstStep(kinds({ gender: 'masculine', name: 'Ali', seed: 1, pace: 'relaxed', style: 'see' }))).toBe(2);
-    expect(firstStep(kinds({ gender: 'masculine', name: 'Ali', seed: 1, pace: 'fast', style: 'see' }))).toBe(4);
+    expect(firstStep(kinds({ gender: 'masculine', name: 'Ali', seed: 1, pace: 'relaxed' }))).toBe(2);
+    expect(firstStep(kinds({ gender: 'masculine', name: 'Ali', seed: 1, pace: 'fast' }))).toBe(4);
   });
 
-  it('speakers repeat each phrase straight after meeting it', () => {
-    const k = kinds({ gender: 'masculine', name: 'Ali', seed: 1, style: 'speak' });
-    k.forEach((x, i) => x === 'intro' && expect(k[i + 1]).toBe('repeat'));
-  });
-
-  it('listeners recognise by ear first; visual learners by reading', () => {
-    const afterIntros = (k: string[]) => k[k.lastIndexOf('intro', 6) + 1];
-    expect(afterIntros(kinds({ gender: 'masculine', name: 'Ali', seed: 1, style: 'listen' }))).toBe('listen');
-    expect(afterIntros(kinds({ gender: 'masculine', name: 'Ali', seed: 1, style: 'see' }))).toBe('mcq');
+  it('recognises new phrases by ear first, then the other way round', () => {
+    const k = kinds({ gender: 'masculine', name: 'Ali', seed: 1 });
+    const after = k.slice(k.indexOf('intro')).filter((x) => x !== 'intro' && x !== 'repeat');
+    expect(after[0]).toBe('listen');
   });
 
   it('gentle pace uses word banks instead of typing', () => {
@@ -275,9 +271,10 @@ describe('Building Blocks engine', async () => {
       const firstBuild = kinds.findIndex((k, i) => i > pattern && (k === 'order' || k === 'say'));
       expect(lastIntro, l.id).toBeLessThan(pattern);
       expect(pattern, l.id).toBeLessThan(firstBuild);
-      // every sentence of the lesson is practised
+      // the first four sentences are always built, six in all at a steady pace (fewer when the lesson has fewer)
       const practised = new Set(ex.flatMap((e) => ('phraseIds' in e ? e.phraseIds : [])));
-      for (const b of l.builds!) expect(practised.has(b.id), `${l.id}:${b.id}`).toBe(true);
+      for (const b of l.builds!.slice(0, 4)) expect(practised.has(b.id), `${l.id}:${b.id}`).toBe(true);
+      expect(l.builds!.filter((b) => practised.has(b.id)).length, l.id).toBeGreaterThanOrEqual(Math.min(6, l.builds!.length));
       // and some are recalled again later in the lesson
       expect(ex.some((e) => e.id.includes(':final:')), l.id).toBe(true);
     }
@@ -287,7 +284,12 @@ describe('Building Blocks engine', async () => {
     const b2 = idx.lessonById.get('b2')!;
     const prev = idx.lessonById.get('b1')!.builds!.slice(0, 3);
     const ex = buildPatternLesson(b2, idx, { gender: 'masculine', name: 'Ali', seed: 1, previousBuilds: prev });
-    expect(ex.slice(0, 3).map((e) => e.kind)).toEqual(['say', 'say', 'say']);
+    // two warm-up sentences (one at a gentle pace), then today's conversation
+    expect(ex.slice(0, 2).map((e) => e.kind)).toEqual(['say', 'say']);
+    expect(ex.slice(0, 2).every((e) => e.id.includes(':warm:'))).toBe(true);
+    expect(ex[2].id.includes(':warm:')).toBe(false);
+    const gentle = buildPatternLesson(b2, idx, { gender: 'masculine', name: 'Ali', seed: 1, previousBuilds: prev, pace: 'relaxed' });
+    expect(gentle.filter((e) => e.id.includes(':warm:'))).toHaveLength(1);
     const afterPattern = ex.slice(ex.findIndex((e) => e.kind === 'pattern') + 1).filter((e) => e.kind === 'order' || e.kind === 'say');
     expect(afterPattern[0].kind).toBe('order');
   });
@@ -325,7 +327,8 @@ describe('word lessons (Duolingo pace)', async () => {
     const taught = ex.filter((e) => e.kind === 'intro').map((e) => (e as { phrase: { roman: string } }).phrase.roman);
     expect(taught).not.toContain('shukriya');
     expect(taught).not.toContain('main');
-    expect(ex.some((e) => e.id.includes(':known:'))).toBe(true);
+    // words met before are checked together once, not re-taught one by one
+    expect(ex.filter((e) => e.id.includes(':known:'))).toHaveLength(1);
   });
 });
 
@@ -372,10 +375,14 @@ describe('tests: placement and unit tests', async () => {
     expect(s.lessons['b1']).toBeUndefined();
   });
 
-  it('there are no religious greetings left in the course', () => {
-    const text = JSON.stringify(course);
-    for (const w of ['Assalamu', 'alaikum', 'Alhamdulillah', "Insha'Allah", "Masha'Allah", 'Allah hafiz', 'السلام', 'علیکم', 'الحمدللہ', 'ان شاء اللہ', 'ماشاءاللہ'])
-      expect(text.includes(w), w).toBe(false);
+  it('there are no religious greetings left in the course (any spelling or case, accept lists too)', () => {
+    // Every text field, accepted answers included. Ids are left out: a few legacy ids (p-inshallah,
+    // p-mashallah, p-alhamdulillah, w-inshallah) are kept so saved progress still matches, but
+    // their content is neutral now.
+    const idKeys = /^(id|.*Id|.*Ids|examples|next)$/;
+    const text = JSON.stringify(course, (k, v) => (idKeys.test(k) ? undefined : v)).toLowerCase();
+    for (const w of ['Assalamu', 'Assalam', 'alaikum', 'Alhamdulillah', "Insha'Allah", 'Inshallah', "Masha'Allah", 'Mashallah', 'Allah hafiz', 'السلام', 'علیکم', 'الحمدللہ', 'ان شاء اللہ', 'ماشاءاللہ', 'اللہ حافظ'])
+      expect(text.includes(w.toLowerCase()), w).toBe(false);
   });
 
   it('teaches no "hello": no Aadaab, no Hello ji', () => {

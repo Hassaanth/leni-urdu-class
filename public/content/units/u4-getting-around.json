@@ -160,11 +160,11 @@
           "id": "x-dir-mcq-1",
           "prompt": "Someone tells you \"Baayen murein\". What do you do?",
           "options": [
-            "Turn left",
             "Turn right",
-            "Go straight"
+            "Go straight",
+            "Turn left"
           ],
-          "answer": 0,
+          "answer": 2,
           "explain": "baayen = left, daayen = right, seedha = straight."
         },
         {
@@ -370,11 +370,11 @@
           "urdu": "کتنے ___ ہیں؟",
           "en": "What time is it?",
           "options": [
-            "baje",
             "din",
+            "baje",
             "kal"
           ],
-          "answer": 0,
+          "answer": 1,
           "explain": "baje = o'clock."
         },
         {
@@ -428,8 +428,8 @@
       "title": "Daily Routine & Likes",
       "objective": "Describe what you do every day and what you like or don't like.",
       "tips": [
-        "Habit verbs end in -ta (men) or -ti (women): \"Main kaam par jaata hoon\" / \"Main kaam par jaati hoon\". This is your first speaker-gender pattern — pick the form that matches you.",
-        "Likes use \"mujhe\": \"Mujhe cricket pasand hai\" (to me cricket is liked). This form doesn't change for gender."
+        "Habit verbs end in -ta (men) or -ti (women): \"Main kaam par jaata hoon\" / \"Main kaam par jaati hoon\". Like rehta/rehti and raha/rahi, pick the form that matches you.",
+        "Likes use \"mujhe\": \"Mujhe cricket pasand hai\" (to me cricket is pleasing). This form doesn't change for gender."
       ],
       "phrases": [
         {
@@ -598,12 +598,12 @@
           "urdu": "مجھے کرکٹ ___ ہے۔",
           "en": "I like cricket.",
           "options": [
-            "pasand",
             "neend",
-            "roz"
+            "roz",
+            "pasand"
           ],
-          "answer": 0,
-          "explain": "pasand = liked."
+          "answer": 2,
+          "explain": "pasand = like: Mujhe cricket pasand hai = I like cricket."
         },
         {
           "type": "spokenQA",
@@ -637,9 +637,9 @@
           },
           {
             "who": "them",
-            "roman": "Mujhe cricket pasand nahi! Main roz subah jaldi uthti hoon aur kaam par jaati hoon.",
-            "urdu": "مجھے کرکٹ پسند نہیں! میں روز صبح جلدی اٹھتی ہوں اور کام پر جاتی ہوں۔",
-            "en": "I don't like cricket! I get up early every morning and go to work."
+            "roman": "Mujhe cricket pasand nahi! Main roz subah jaldi uthti hoon aur university jaati hoon.",
+            "urdu": "مجھے کرکٹ پسند نہیں! میں روز صبح جلدی اٹھتی ہوں اور یونیورسٹی جاتی ہوں۔",
+            "en": "I don't like cricket! I get up early every morning and go to university."
           },
           {
             "who": "you",
@@ -681,7 +681,7 @@
     },
     {
       "title": "Habits: -ta / -ti hoon",
-      "body": "Here's your first verb that changes with YOU: a man says Main kaam par jaata hoon, a woman says jaati hoon. The app shows your version first.",
+      "body": "Like rehta/rehti and raha/rahi, habit verbs change with YOU: a man says Main kaam par jaata hoon, a woman says jaati hoon.",
       "examples": [
         "p-kaam-par",
         "p-jaldi-uthta"

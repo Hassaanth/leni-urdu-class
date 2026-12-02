@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { seedSettings } from './helpers';
+import { seedState } from './helpers';
 
 const ROUTES = [
   '/learn',
@@ -19,7 +19,8 @@ const ROUTES = [
 ];
 
 test('no horizontal overflow and Urdu text is right-to-left', async ({ page }) => {
-  await seedSettings(page);
+  // A placement opens the gated pages (spoken questions, shadowing) so their real content is checked.
+  await seedState(page, { placement: { date: '2026-01-01', level: 6 } });
   for (const r of ROUTES) {
     await page.goto('/#' + r);
     await page.waitForTimeout(150);

@@ -1,9 +1,9 @@
 // One component per exercise type. All share the ExApi contract with SessionRunner.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useName } from '../hooks';
-import { displayForm, speechTargets, type Exercise } from '../lib/exercises';
+import { displayForm, forGender, speechTargets, type Exercise } from '../lib/exercises';
 import { checkTyped, fillSlots } from '../lib/text';
-import { audio } from '../services/audio';
+import { audio, type Playable } from '../services/audio';
 import { store, useSettings } from '../state/store';
 import type { Phrase } from '../types';
 import { PhraseText, PlayButtons } from './common';
@@ -12,13 +12,16 @@ import { SpeakPanel, type AttemptResult } from './SpeakPanel';
 import { WordBreakdown } from './WordBreakdown';
 import { DialogueEx } from './DialogueEx';
 import { PatternCard, SayEx } from './BuildEx';
-import { useCharacter } from '../state/course';
 import { TEACHER } from '../lib/teacher';
 
 export interface Feedback {
   correctAnswer?: ReactNode;
   explain?: string;
   hint?: string;
+  /** What the learner picked, so Leni can say what it actually means. */
+  chosen?: { roman?: string; en?: string };
+  /** The right answer, spoken by Leni straight after a wrong answer. */
+  say?: Playable;
 }
 
 export interface ExApi {
@@ -27,8 +30,17 @@ export interface ExApi {
   setCheck(fn: (() => void) | null): void;
   /** Speaking exercises report attempts so the footer can say "Continue" instead of "Skip". */
   noteAttempt(r: AttemptResult): void;
-  /** Character teaching this lesson: their voice says the phrases. */
+  /** A multi-step exercise (a conversation) reports that the learner reached its end. */
+  finished?(): void;
+  /** Character of this lesson: their voice speaks listening checks, dialogue and context lines. */
   host?: string;
+  /** Leni's bubble already shows the phrase's note as her tip, so the card leaves it out. */
+  noteInBubble?: boolean;
+}
+
+/** The learner's verb endings and whether lines should use their feminine form. */
+export function useFem() {
+  return useSettings().learnerGender === 'feminine';
 }
 
 type Of<K extends Exercise['kind']> = Extract<Exercise, { kind: K }>;
@@ -53,7 +65,6 @@ export function IntroCard({ ex, api }: { ex: Of<'intro'>; api?: ExApi }) {
   return (
     <div>
       <Kicker>{p.kind === 'word' ? 'New word' : 'New phrase'}</Kicker>
-      <Speaker id={api?.host} line="teaches you:" />
       <div className="phrase-card">
         {p.emoji && (
           <div className="word-pic" aria-hidden>
@@ -62,14 +73,14 @@ export function IntroCard({ ex, api }: { ex: Of<'intro'>; api?: ExApi }) {
         )}
         <PhraseText roman={f.roman} urdu={f.urdu} en={fillSlots(p.en, name)} show={{ en: true, roman: true }} size="lg" />
         <div style={{ marginTop: 12 }}>
-          <PlayButtons item={{ urdu: f.urdu, audio: p.audio, voice: api?.host }} autoPlay />
+          <PlayButtons item={{ urdu: f.urdu, audio: p.audio, voice: 'leni' }} autoPlay />
         </div>
         {p.literal && (
           <p className="small muted" style={{ marginTop: 10 }}>
             Word for word: <em>{p.literal}</em>
           </p>
         )}
-        {p.note && <div className="note">{p.note}</div>}
+        {p.note && !api?.noteInBubble && <div className="note">{p.note}</div>}
         {p.genderVariants && <GenderBox phrase={p} name={name} />}
         <WordBreakdown urdu={f.urdu} />
         {p.slot === 'name' && (
@@ -140,7 +151,21 @@ export function McqEx({ ex, api }: { ex: Of<'mcq'>; api: ExApi }) {
   const name = useName();
   const gender = useGender();
   useEffect(() => {
-    api.setCheck(sel === null ? null : () => api.answer(sel === ex.answer, { correctAnswer: ex.options[ex.answer].label, explain: ex.explain }));
+    api.setCheck(
+      sel === null
+        ? null
+        : () => {
+            const right = ex.options[ex.answer];
+            const picked = ex.options[sel];
+            const target = ex.phrase ? displayForm(ex.phrase, gender, name) : null;
+            api.answer(sel === ex.answer, {
+              correctAnswer: ex.optionsAreRoman || !right.roman ? right.label : `${right.roman} = ${right.label}`,
+              explain: ex.explain,
+              chosen: { roman: picked.roman, en: picked.en },
+              say: target ? { urdu: target.urdu, audio: ex.phrase!.audio, voice: 'leni' } : right.urdu ? { urdu: right.urdu, voice: 'leni' } : undefined,
+            });
+          },
+    );
   }, [sel]);
   const promptForm = ex.promptPhrase ? displayForm(ex.promptPhrase, gender, name) : null;
   return (
@@ -198,7 +223,8 @@ export function ListenEx({ ex, api }: { ex: Of<'listen'>; api: ExApi }) {
   const name = useName();
   const gender = useGender();
   const f = displayForm(ex.phrase, gender, name);
-  const item = { urdu: f.urdu, audio: ex.phrase.audio, voice: api.host };
+  // Listening checks use the lesson character's voice, for variety; Leni says the answer after a mistake.
+  const item = useMemo(() => ({ urdu: f.urdu, audio: ex.phrase.audio, voice: api.host }), [f.urdu, ex.phrase.audio, api.host]);
   const source = audio.sourceFor(item);
   useEffect(() => {
     api.setCheck(
@@ -214,13 +240,14 @@ export function ListenEx({ ex, api }: { ex: Of<'listen'>; api: ExApi }) {
                   = {ex.options[ex.answer]}
                 </>
               ),
+              chosen: { roman: ex.optionRoman?.[sel], en: ex.options[sel] },
+              say: { urdu: f.urdu, audio: ex.phrase.audio, voice: 'leni' },
             }),
     );
   }, [sel]);
   return (
     <div>
       <Kicker>Listening</Kicker>
-      <Speaker id={api.host} line="says something:" />
       <h2 className="ex-title">What do you hear?</h2>
       {source !== 'none' ? (
         <div className="phrase-card center" style={{ marginBottom: 16 }}>
@@ -332,9 +359,13 @@ export function OrderEx({ ex, api }: { ex: Of<'order'>; api: ExApi }) {
       chosen.length === 0
         ? null
         : () => {
-            const got = chosen.map((i) => norm(ex.tokens[i])).join(' ');
-            const want = ex.answer.map(norm).join(' ');
-            api.answer(got === want, { correctAnswer: <span lang="ur-Latn">{ex.roman}</span>, explain: ex.explain });
+            const got = chosen.map((i) => norm(ex.tokens[i]));
+            const ok = got.join(' ') === ex.answer.map(norm).join(' ');
+            api.answer(ok, {
+              correctAnswer: <span lang="ur-Latn">{ex.roman}</span>,
+              explain: ok ? ex.explain : [misplacedTile(got, ex.answer), ex.explain].filter(Boolean).join(' '),
+              say: { urdu: ex.urdu, voice: 'leni' },
+            });
           },
     );
   }, [chosen]);
@@ -366,6 +397,26 @@ export function OrderEx({ ex, api }: { ex: Of<'order'>; api: ExApi }) {
   );
 }
 
+/** Names the first tile in the wrong place: "'hoon' goes last" / "'bohat' comes before 'khush'". */
+export function misplacedTile(got: string[], answer: string[]): string {
+  const norm = (w: string) => w.toLowerCase().replace(/[^a-z']/g, '');
+  const want = answer.map(norm);
+  const k = want.findIndex((w, i) => got[i] !== w);
+  if (k === -1) return got.length > want.length ? `'${got[want.length]}' doesn't belong here.` : '';
+  const word = answer[k].replace(/[.,!?]/g, '');
+  if (k === want.length - 1) return `'${word}' goes last.`;
+  return `'${word}' comes before '${answer[k + 1].replace(/[.,!?]/g, '')}'.`;
+}
+
+/** True on phones and tablets, where focusing a text field pops the keyboard up over the question. */
+function coarsePointer(): boolean {
+  try {
+    return typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
+  } catch {
+    return false;
+  }
+}
+
 // ---------- Type the translation ----------
 
 export function TranslateEx({ ex, api }: { ex: Of<'translate'>; api: ExApi }) {
@@ -376,7 +427,10 @@ export function TranslateEx({ ex, api }: { ex: Of<'translate'>; api: ExApi }) {
   const hintUsed = useRef(false);
   const f = displayForm(ex.phrase, gender, name);
   const ref = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => ref.current?.focus({ preventScroll: true }), []);
+  // On touch screens the keyboard would jump up before the learner has read the question.
+  useEffect(() => {
+    if (!coarsePointer()) ref.current?.focus({ preventScroll: true });
+  }, []);
   const check = () => {
     const r = checkTyped(text, ex.accepted);
     if (r.status === 'close' && !hintUsed.current) {
@@ -386,8 +440,9 @@ export function TranslateEx({ ex, api }: { ex: Of<'translate'>; api: ExApi }) {
     }
     api.answer(r.status === 'correct', {
       correctAnswer: <span lang="ur-Latn">{fillSlots(r.status === 'correct' ? r.best : f.roman, name)}</span>,
-      hint: r.status === 'correct' ? r.hint : r.hint,
+      hint: r.hint,
       explain: ex.phrase.note,
+      say: { urdu: f.urdu, audio: ex.phrase.audio, voice: 'leni' },
     });
   };
   useEffect(() => {
@@ -440,7 +495,16 @@ export function TranslateEx({ ex, api }: { ex: Of<'translate'>; api: ExApi }) {
 export function FillEx({ ex, api }: { ex: Of<'fill'>; api: ExApi }) {
   const [sel, setSel] = useState<number | null>(null);
   useEffect(() => {
-    api.setCheck(sel === null ? null : () => api.answer(sel === ex.answer, { correctAnswer: <span lang="ur-Latn">{ex.roman.replace('___', ex.options[ex.answer])}</span>, explain: ex.explain }));
+    api.setCheck(
+      sel === null
+        ? null
+        : () =>
+            api.answer(sel === ex.answer, {
+              correctAnswer: <span lang="ur-Latn">{ex.roman.replace('___', ex.options[ex.answer])}</span>,
+              explain: ex.explain,
+              chosen: { roman: ex.options[sel] },
+            }),
+    );
   }, [sel]);
   const [before, after] = ex.roman.split('___');
   return (
@@ -478,28 +542,62 @@ export function FillEx({ ex, api }: { ex: Of<'fill'>; api: ExApi }) {
 
 export function CompleteEx({ ex, api }: { ex: Of<'complete'>; api: ExApi }) {
   const [sel, setSel] = useState<number | null>(null);
+  const fem = useFem();
+  const name = useName();
+  const lineOf = (l: { roman: string; urdu: string; f?: { roman: string; urdu: string } }) => {
+    const f = forGender(l, fem);
+    return { roman: fillSlots(f.roman, name), urdu: fillSlots(f.urdu, name) };
+  };
+  const options = ex.options.map((o) => ({ ...lineOf(o), en: fillSlots(o.en, name) }));
+  // The other person's line plays as soon as the exchange opens, in the character's voice.
   useEffect(() => {
-    api.setCheck(sel === null ? null : () => api.answer(sel === ex.answer, { correctAnswer: <span lang="ur-Latn">{ex.options[ex.answer].roman}</span>, explain: ex.explain }));
+    let stop = false;
+    void (async () => {
+      for (const l of ex.context) {
+        if (stop || l.speaker === 'You' || l.urdu.includes('___')) continue;
+        const r = await audio.play({ urdu: lineOf(l).urdu, voice: api.host });
+        if (r !== 'played') break;
+      }
+    })();
+    return () => {
+      stop = true;
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    api.setCheck(
+      sel === null
+        ? null
+        : () =>
+            api.answer(sel === ex.answer, {
+              correctAnswer: <span lang="ur-Latn">{options[ex.answer].roman}</span>,
+              explain: ex.explain,
+              chosen: { roman: options[sel].roman, en: options[sel].en },
+              say: { urdu: options[ex.answer].urdu, voice: 'leni' },
+            }),
+    );
   }, [sel]);
   return (
     <div>
       <Kicker>Complete the conversation</Kicker>
       <h2 className="ex-title">{ex.prompt}</h2>
       <div className="dialogue">
-        {ex.context.map((l, i) => (
-          <div key={i} className={`bubble ${l.speaker === 'You' ? 'me' : 'them'}`}>
-            <div className="who">{l.speaker}</div>
-            <PhraseText roman={l.roman} urdu={l.urdu} en={l.en} />
-            {l.speaker !== 'You' && (
-              <button className="btn small ghost" onClick={() => void audio.play({ urdu: l.urdu })} aria-label={`Play ${l.speaker}'s line`}>
-                <IconPlay /> Play
-              </button>
-            )}
-          </div>
-        ))}
+        {ex.context.map((l, i) => {
+          const f = lineOf(l);
+          return (
+            <div key={i} className={`bubble ${l.speaker === 'You' ? 'me' : 'them'}`}>
+              <div className="who">{l.speaker}</div>
+              <PhraseText roman={f.roman} urdu={f.urdu} en={fillSlots(l.en, name)} />
+              {l.speaker !== 'You' && (
+                <button className="btn small ghost" onClick={() => void audio.play({ urdu: f.urdu, voice: api.host })} aria-label={`Play ${l.speaker}'s line`}>
+                  <IconPlay /> Play
+                </button>
+              )}
+            </div>
+          );
+        })}
       </div>
       <div className="options" role="group" aria-label="Your reply">
-        {ex.options.map((o, i) => (
+        {options.map((o, i) => (
           <button
             key={i}
             className={`option ${api.locked && i === ex.answer ? 'is-correct' : ''} ${api.locked && sel === i && i !== ex.answer ? 'is-wrong' : ''}`}
@@ -592,7 +690,7 @@ export function RepeatEx({ ex, api }: { ex: Of<'repeat'>; api: ExApi }) {
         phraseKey={p.id}
         label={f.roman}
         targets={speechTargets(p)}
-        model={{ urdu: f.urdu, audio: p.audio, voice: api.host }}
+        model={{ urdu: f.urdu, audio: p.audio, voice: 'leni' }}
         name={name}
         onAttempt={api.noteAttempt}
       />
@@ -606,7 +704,8 @@ export function SpokenQAEx({ ex, api }: { ex: Of<'spokenQA'>; api: ExApi }) {
   const name = useName();
   const settings = useSettings();
   const mode = settings.qaMode;
-  const q = ex.question;
+  const fem = useFem();
+  const q = { ...ex.question, question: { ...ex.question.question, ...forGender(ex.question.question, fem) } };
   const [helpShown, setHelpShown] = useState(mode === 'beginner');
   useEffect(() => api.setCheck(null), []);
   useEffect(() => setHelpShown(mode === 'beginner'), [mode]);
@@ -827,21 +926,6 @@ export function ExerciseView({ ex, api }: { ex: Exercise; api: ExApi }) {
 }
 
 
-/** "Bilal teaches you:" — shows which character is speaking. */
-export function Speaker({ id, line }: { id?: string; line: string }) {
-  const c = useCharacter(id);
-  return (
-    <div className="speaker">
-      <span className="speaker-avatar" aria-hidden>
-        {c.avatar}
-      </span>
-      <span>
-        <strong>{c.name}</strong> <span className="muted">{line}</span>
-      </span>
-    </div>
-  );
-}
-
 /** Leni explains a grammar or culture point, with an example from the lesson. */
 export function TipCard({ ex, api }: { ex: Of<'tip'>; api: ExApi }) {
   const name = useName();
@@ -861,7 +945,7 @@ export function TipCard({ ex, api }: { ex: Of<'tip'>; api: ExApi }) {
             <div className="small muted">For example:</div>
             <PhraseText roman={f.roman} urdu={f.urdu} en={fillSlots(ex.example.en, name)} show={{ en: true, roman: true }} />
             <div style={{ marginTop: 6 }}>
-              <PlayButtons item={{ urdu: f.urdu, audio: ex.example.audio, voice: api.host }} compact />
+              <PlayButtons item={{ urdu: f.urdu, audio: ex.example.audio, voice: 'leni' }} compact />
             </div>
             <WordBreakdown urdu={f.urdu} />
           </div>

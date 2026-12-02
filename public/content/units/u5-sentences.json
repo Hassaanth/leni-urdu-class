@@ -183,11 +183,11 @@
           "id": "x-pres-mcq-1",
           "prompt": "Which sentence means \"I am drinking tea (right now)\" for a female speaker?",
           "options": [
-            "Main chai pee rahi hoon.",
             "Main chai peeti hoon.",
+            "Main chai pee rahi hoon.",
             "Main chai pee raha hoon."
           ],
-          "answer": 0,
+          "answer": 1,
           "explain": "\"Rahi\" = ongoing action, female speaker. \"Peeti hoon\" is a habit."
         },
         {
@@ -223,7 +223,11 @@
             "who": "them",
             "roman": "Aap kya kar rahe hain?",
             "urdu": "آپ کیا کر رہے ہیں؟",
-            "en": "What are you doing?"
+            "en": "What are you doing?",
+            "f": {
+              "roman": "Aap kya kar rahi hain?",
+              "urdu": "آپ کیا کر رہی ہیں؟"
+            }
           },
           {
             "who": "you",
@@ -239,7 +243,11 @@
             "who": "them",
             "roman": "Wah! Main chai pee raha hoon. Aap kahan rehte hain?",
             "urdu": "واہ! میں چائے پی رہا ہوں۔ آپ کہاں رہتے ہیں؟",
-            "en": "Wow! I'm drinking tea. Where do you live?"
+            "en": "Wow! I'm drinking tea. Where do you live?",
+            "f": {
+              "roman": "Wah! Main chai pee raha hoon. Aap kahan rehti hain?",
+              "urdu": "واہ! میں چائے پی رہا ہوں۔ آپ کہاں رہتی ہیں؟"
+            }
           },
           {
             "who": "you",
@@ -419,11 +427,11 @@
           "id": "x-pf-mcq-1",
           "prompt": "Ayesha wants to say \"I drank tea\". Which is correct?",
           "options": [
-            "Maine chai pi.",
             "Maine chai piya.",
+            "Maine chai pi.",
             "Main chai pi rahi."
           ],
-          "answer": 0,
+          "answer": 1,
           "explain": "With \"maine\", the verb agrees with chai (feminine): pi. That's the same for men and women."
         },
         {
@@ -455,9 +463,9 @@
         "lines": [
           {
             "who": "them",
-            "roman": "Kal kya hua?",
-            "urdu": "کل کیا ہوا؟",
-            "en": "What happened yesterday?"
+            "roman": "Kal kya kiya?",
+            "urdu": "کل کیا کیا؟",
+            "en": "What did you do yesterday?"
           },
           {
             "who": "you",
@@ -473,7 +481,11 @@
             "who": "them",
             "roman": "Aur aaj? Aap kab aayenge?",
             "urdu": "اور آج؟ آپ کب آئیں گے؟",
-            "en": "And today? When will you come?"
+            "en": "And today? When will you come?",
+            "f": {
+              "roman": "Aur aaj? Aap kab aayengi?",
+              "urdu": "اور آج؟ آپ کب آئیں گی؟"
+            }
           },
           {
             "who": "you",
@@ -649,11 +661,11 @@
           "id": "x-req-mcq-1",
           "prompt": "Which is the most polite way to ask an older stranger not to worry?",
           "options": [
-            "Fikr na karein.",
             "Fikr mat karo.",
-            "Fikr nahi."
+            "Fikr nahi.",
+            "Fikr na karein."
           ],
-          "answer": 0,
+          "answer": 2,
           "explain": "\"Na karein\" is the polite negative command for aap."
         },
         {
@@ -670,11 +682,6 @@
           "prompt": "Ask for help politely.",
           "options": [
             {
-              "roman": "Kya aap meri madad kar sakte hain?",
-              "urdu": "کیا آپ میری مدد کر سکتے ہیں؟",
-              "en": "Can you help me?"
-            },
-            {
               "roman": "Mat karo!",
               "urdu": "مت کرو!",
               "en": "Don't do it!"
@@ -683,10 +690,15 @@
               "roman": "Kuch nahi.",
               "urdu": "کچھ نہیں۔",
               "en": "Nothing."
+            },
+            {
+              "roman": "Kya aap meri madad kar sakti hain?",
+              "urdu": "کیا آپ میری مدد کر سکتی ہیں؟",
+              "en": "Can you help me?"
             }
           ],
-          "answer": 0,
-          "explain": "\"Kya aap ... kar sakte hain?\" is a polite request pattern."
+          "answer": 2,
+          "explain": "\"Kya aap … kar sakti hain?\" (sakti, because she is a woman) is a polite request."
         }
       ],
       "dialogue": {
@@ -726,9 +738,9 @@
           },
           {
             "who": "you",
-            "roman": "Shukriya. Darwaza band kar dein, please.",
-            "urdu": "شکریہ۔ دروازہ بند کر دیں، پلیز۔",
-            "en": "Thanks. Please close the door."
+            "roman": "Bohat shukriya!",
+            "urdu": "بہت شکریہ!",
+            "en": "Thank you very much!"
           }
         ]
       }

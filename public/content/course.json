@@ -4,7 +4,7 @@
     {
       "id": 1,
       "title": "Your first words",
-      "description": "Basic words, 3–5 at a time: greetings, food, family, numbers.",
+      "description": "Basic words, 3–5 at a time: polite words, food, family, numbers.",
       "speakingGoal": "Recognise and say about 50 everyday words."
     },
     {
@@ -22,7 +22,7 @@
     {
       "id": 4,
       "title": "Everyday conversations",
-      "description": "Greetings, introductions, family, food, shopping, directions and time.",
+      "description": "Introductions, family, food, shopping, directions and time.",
       "speakingGoal": "Handle short everyday conversations."
     },
     {

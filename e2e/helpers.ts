@@ -55,13 +55,29 @@ export async function removeRecognitionAndRecorder(page: Page) {
   });
 }
 
-/** Seeds settings so tests skip onboarding. */
+/** Seeds settings so tests skip onboarding (and Leni's "which should I teach you to say?"). */
 export async function seedSettings(page: Page, settings: Record<string, unknown> = {}) {
-  await page.addInitScript((s) => {
-    if (!localStorage.getItem('bolo-urdu:v1')) {
-      localStorage.setItem('bolo-urdu:v1', JSON.stringify({ version: 1, settings: { onboarded: true, soundEffects: false, ...s } }));
-    }
-  }, settings);
+  await seedState(page, {}, settings);
+}
+
+/**
+ * Seeds a saved state (version 1) plus settings, for flows that only open once something has
+ * been taught: e.g. `placement: { date, level: 3 }` or review `cards`.
+ */
+export async function seedState(page: Page, state: Record<string, unknown>, settings: Record<string, unknown> = {}) {
+  await page.addInitScript(
+    ({ st, s }) => {
+      if (!localStorage.getItem('bolo-urdu:v1')) {
+        localStorage.setItem('bolo-urdu:v1', JSON.stringify({ version: 1, ...st, settings: { onboarded: true, genderAsked: true, soundEffects: false, ...s } }));
+      }
+    },
+    { st: state, s: settings },
+  );
+}
+
+/** A review card for a phrase the learner has met (for seeding). */
+export function metCard(id: string, introducedOn: string) {
+  return { id, introducedOn, box: 1, correct: 1, incorrect: 0, streak: 1, due: '2099-01-01', recent: ['c'] };
 }
 
 /**
@@ -141,18 +157,29 @@ export async function answerCurrentExercise(page: Page): Promise<string | null> 
         break;
       }
       case 'say':
-        byText("I've said it — show me the answer");
+        byText("I've said it — show me");
         await sleep(150);
-        byText('I got it!');
+        byText('Got it');
         break;
       case 'dialogue':
         if (ex.mode === 'speak') {
-          for (let i = 0; i < 20 && document.querySelector('.session-body .btn.primary.block'); i++) {
-            byText('Next line');
+          // Partner lines play by themselves; for each of the learner's lines: say it, then Continue.
+          for (let i = 0; i < 40; i++) {
+            if (document.querySelector('.session-body .result-card')) break;
+            if (byText("I've said it — show me")) {
+              await sleep(300);
+              continue;
+            }
+            const lineContinue = [...document.querySelectorAll('.session-body button')].find(
+              (b) => b.textContent!.trim() === 'Continue' && !(b as HTMLButtonElement).disabled,
+            ) as HTMLButtonElement | undefined;
+            if (lineContinue) {
+              lineContinue.click();
+              await sleep(300);
+              continue;
+            }
             await sleep(900);
           }
-          await sleep(1500);
-          for (let i = 0; i < 10 && byText('Next line'); i++) await sleep(1500);
         }
         break;
       case 'readAloud':

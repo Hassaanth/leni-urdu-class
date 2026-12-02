@@ -192,11 +192,11 @@
           "urdu": "چلو، چائے ___ ہیں۔",
           "en": "Let's have tea.",
           "options": [
-            "peete",
             "peeta",
+            "peete",
             "pi"
           ],
-          "answer": 0,
+          "answer": 1,
           "explain": "\"Chalo ... peete hain\" = let's drink. The plural -te matches \"we\"."
         },
         {
@@ -227,8 +227,8 @@
           },
           {
             "who": "them",
-            "roman": "Hamare ghar aaiye! Chalo, chai peete hain.",
-            "urdu": "ہمارے گھر آئیے! چلو، چائے پیتے ہیں۔",
+            "roman": "Hamare ghar aao! Chalo, chai peete hain.",
+            "urdu": "ہمارے گھر آؤ! چلو، چائے پیتے ہیں۔",
             "en": "Come to our place! Let's have tea."
           },
           {
@@ -282,7 +282,7 @@
         },
         {
           "id": "p-pareshan",
-          "en": "I'm worried / upset.",
+          "en": "I'm worried / troubled.",
           "roman": "Main pareshan hoon.",
           "urdu": "میں پریشان ہوں۔",
           "accept": [
@@ -436,11 +436,11 @@
           "urdu": "مجھے ___ ہے کہ یہ اچھا ہے۔",
           "en": "I think that this is good.",
           "options": [
-            "lagta",
             "gussa",
-            "khayal"
+            "khayal",
+            "lagta"
           ],
-          "answer": 0,
+          "answer": 2,
           "explain": "\"Mujhe lagta hai ke...\" = I think that..."
         },
         {
@@ -452,7 +452,7 @@
       "dialogue": {
         "title": "Good news from Sana",
         "partner": {
-          "name": "Ayesha",
+          "name": "Sana",
           "character": "ayesha"
         },
         "lines": [
@@ -482,9 +482,9 @@
           },
           {
             "who": "them",
-            "roman": "Aap ki baat theek hai. Shukriya!",
-            "urdu": "آپ کی بات ٹھیک ہے۔ شکریہ!",
-            "en": "You've got a point. Thanks!"
+            "roman": "Umeed hai! Shukriya.",
+            "urdu": "امید ہے! شکریہ۔",
+            "en": "I hope so! Thanks."
           }
         ]
       }
@@ -585,15 +585,15 @@
         },
         {
           "id": "p-inshallah",
-          "en": "hopefully / I hope so",
+          "en": "I hope (so)",
           "roman": "Umeed hai",
           "urdu": "امید ہے",
           "accept": [
             "ummeed hai",
             "umeed he"
           ],
-          "note": "Add it to future plans: \"Kal milenge, umeed hai\" — we'll meet tomorrow, hopefully.",
-          "kind": "word"
+          "note": "Put it at the START: \"Umeed hai sab theek hoga\" = I hope everything will be fine. On its own, \"Umeed hai!\" = I hope so!",
+          "kind": "phrase"
         },
         {
           "id": "p-mashallah",
@@ -605,7 +605,7 @@
             "kia baat hai"
           ],
           "note": "Said when praising something — someone's cooking, home, or good news.",
-          "kind": "word"
+          "kind": "phrase"
         },
         {
           "id": "p-kya-scene",
@@ -626,11 +626,11 @@
           "id": "x-cas-mcq-1",
           "prompt": "Your friend's aunt shows you her new home. What fits best?",
           "options": [
-            "Wah, bohat acha hai!",
             "Yaar, kya scene hai?",
+            "Wah, bohat acha hai!",
             "Bas."
           ],
-          "answer": 0,
+          "answer": 1,
           "explain": "\"Wah\" is a warm compliment, and suits speaking to an elder. \"Yaar\" is too casual for an aunt."
         },
         {
@@ -647,14 +647,14 @@
           "prompt": "Reply casually and ask back.",
           "options": [
             {
-              "roman": "Sab theek! Tum sunao?",
-              "urdu": "سب ٹھیک! تم سناؤ؟",
-              "en": "All good! What about you?"
-            },
-            {
               "roman": "Mubarak ho!",
               "urdu": "مبارک ہو!",
               "en": "Congratulations!"
+            },
+            {
+              "roman": "Sab theek! Tum sunao?",
+              "urdu": "سب ٹھیک! تم سناؤ؟",
+              "en": "All good! What about you?"
             },
             {
               "roman": "Maaf kijiye.",
@@ -662,7 +662,7 @@
               "en": "Excuse me."
             }
           ],
-          "answer": 0,
+          "answer": 1,
           "explain": "With a friend, \"Tum sunao?\" is the casual version of \"Aap sunayein?\"."
         }
       ],
@@ -670,7 +670,7 @@
       "dialogue": {
         "title": "Chatting with Ali",
         "partner": {
-          "name": "Hamza",
+          "name": "Ali",
           "character": "hamza"
         },
         "lines": [
@@ -700,9 +700,9 @@
           },
           {
             "who": "them",
-            "roman": "Haan! Chalo, kal phir khelenge, zaroor.",
-            "urdu": "ہاں! چلو، کل پھر کھیلیں گے، ضرور۔",
-            "en": "Yes! Let's play again tomorrow, definitely."
+            "roman": "Haan! Chalo, kal phir khelenge?",
+            "urdu": "ہاں! چلو، کل پھر کھیلیں گے؟",
+            "en": "Yes! Shall we play again tomorrow?"
           },
           {
             "who": "you",
@@ -745,7 +745,7 @@
     },
     {
       "title": "Little reactions",
-      "body": "Kya baat hai! (how wonderful) when praising something, and umeed hai (hopefully) for plans. You'll hear them constantly.",
+      "body": "Kya baat hai! (how wonderful) when praising something, and Umeed hai… (I hope…) at the start of a wish.",
       "examples": [
         "p-mashallah",
         "p-inshallah"

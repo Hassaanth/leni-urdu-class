@@ -144,11 +144,11 @@
           "id": "x-fam-mcq-1",
           "prompt": "Your mother's sister is your…",
           "options": [
-            "khala",
             "chacha",
-            "dada"
+            "dada",
+            "khala"
           ],
-          "answer": 0,
+          "answer": 2,
           "explain": "khala = mother's sister. chacha = father's brother. dada = father's father."
         },
         {
@@ -158,11 +158,11 @@
           "urdu": "میرے دو ___ ہیں۔",
           "en": "I have two brothers.",
           "options": [
-            "bhai",
             "behen",
+            "bhai",
             "ammi"
           ],
-          "answer": 0,
+          "answer": 1,
           "explain": "bhai = brother(s)."
         },
         {
@@ -327,7 +327,7 @@
             "bohat mazedaar hai",
             "bohot mazay ka hai"
           ],
-          "note": "\"Bohat mazedaar hai\" means the same thing.",
+          "note": "\"Bohat mazedaar hai\" means the same thing. For feminine things (chai, biryani) say \"bohat mazay ki hai\".",
           "kind": "sentence"
         },
         {
@@ -342,7 +342,7 @@
         },
         {
           "id": "p-thora-aur",
-          "en": "A little more, please.",
+          "en": "A little more.",
           "roman": "Thora aur.",
           "urdu": "تھوڑا اور۔",
           "accept": [
@@ -368,14 +368,14 @@
           "prompt": "You're full. Decline politely.",
           "options": [
             {
-              "roman": "Bas, shukriya. Bohat mazay ka tha!",
-              "urdu": "بس، شکریہ۔ بہت مزے کا تھا!",
-              "en": "That's enough, thanks. It was delicious!"
-            },
-            {
               "roman": "Mujhe bhook lagi hai.",
               "urdu": "مجھے بھوک لگی ہے۔",
               "en": "I'm hungry."
+            },
+            {
+              "roman": "Bas, shukriya. Bohat mazay ka tha!",
+              "urdu": "بس، شکریہ۔ بہت مزے کا تھا!",
+              "en": "That's enough, thanks. It was delicious!"
             },
             {
               "roman": "Yeh kitne ka hai?",
@@ -383,7 +383,7 @@
               "en": "How much is this?"
             }
           ],
-          "answer": 0,
+          "answer": 1,
           "explain": "\"Bas, shukriya\" stops the food politely, and praising the meal is always appreciated."
         },
         {
@@ -398,7 +398,7 @@
             "paani"
           ],
           "answer": 0,
-          "explain": "\"Pasand\" = liked. Mujhe X pasand hai = I like X."
+          "explain": "\"Pasand\" = like (lit. pleasing). Mujhe X pasand hai = I like X."
         },
         {
           "type": "spokenQA",
@@ -408,7 +408,7 @@
       ],
       "roleplayId": "c-restaurant",
       "dialogue": {
-        "title": "Dinner at Aunty’s",
+        "title": "Dinner at Khala's",
         "partner": {
           "name": "Khala",
           "character": "khala"
@@ -418,7 +418,11 @@
             "who": "them",
             "roman": "Beta, khaana khayenge?",
             "urdu": "بیٹا، کھانا کھائیں گے؟",
-            "en": "Dear, will you eat?"
+            "en": "Dear, will you eat?",
+            "f": {
+              "roman": "Beta, khaana khayengi?",
+              "urdu": "بیٹا، کھانا کھائیں گی؟"
+            }
           },
           {
             "who": "you",
@@ -434,9 +438,9 @@
           },
           {
             "who": "you",
-            "roman": "Ji, mujhe chai pasand hai. Bohat mazay ka hai!",
-            "urdu": "جی، مجھے چائے پسند ہے۔ بہت مزے کا ہے!",
-            "en": "Yes, I like tea. It's delicious!"
+            "roman": "Ji, mujhe chai pasand hai. Khaana bohat mazay ka hai!",
+            "urdu": "جی، مجھے چائے پسند ہے۔ کھانا بہت مزے کا ہے!",
+            "en": "Yes, I like tea. The food is delicious!"
           },
           {
             "who": "them",
@@ -609,11 +613,6 @@
           "prompt": "That seems too much. Bargain politely.",
           "options": [
             {
-              "roman": "Yeh bohat mehenga hai. Thora kam karein.",
-              "urdu": "یہ بہت مہنگا ہے۔ تھوڑا کم کریں۔",
-              "en": "It's very expensive. Please lower it a little."
-            },
-            {
               "roman": "Bas, itna hi.",
               "urdu": "بس، اتنا ہی۔",
               "en": "That's all."
@@ -622,9 +621,14 @@
               "roman": "Mujhe pyaas lagi hai.",
               "urdu": "مجھے پیاس لگی ہے۔",
               "en": "I'm thirsty."
+            },
+            {
+              "roman": "Yeh bohat mehenga hai. Thora kam karein.",
+              "urdu": "یہ بہت مہنگا ہے۔ تھوڑا کم کریں۔",
+              "en": "It's very expensive. Please lower it a little."
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "explain": "Saying it's expensive and asking to lower it is the classic polite bargaining move."
         },
         {
@@ -700,7 +704,7 @@
     },
     {
       "title": "Saying what you like",
-      "body": "Mujhe … pasand hai = I like … (literally \"to me … is liked\"). Add nahi for don't: Mujhe yeh pasand nahi.",
+      "body": "Mujhe … pasand hai = I like … (literally \"to me … is pleasing\"). Add nahi for don't: Mujhe yeh pasand nahi.",
       "examples": [
         "p-chai-pasand",
         "p-pasand-nahi"

@@ -20,6 +20,8 @@ export function TutorPage() {
   const [error, setError] = useState<string | null>(null);
   const [listening, setListening] = useState(false);
   const caps = recognitionCapabilities();
+  // On iPhone/iPad browser speech recognition fails or raises Siri & Dictation errors: offer typing.
+  const canDictate = caps.supported && !caps.isIOS;
   const abortRef = useRef<AbortController | null>(null);
 
   if (!tutorConfigured()) {
@@ -66,6 +68,7 @@ export function TutorPage() {
   };
 
   const speak = () => {
+    if (!canDictate) return;
     if (settings.recognitionConsent !== 'granted') {
       setError('Turn on speech recognition in Settings → Speaking to talk to the tutor by voice.');
       return;
@@ -140,8 +143,18 @@ export function TutorPage() {
         <label className="sr-only" htmlFor="tutor-input">
           Your reply
         </label>
-        <input id="tutor-input" className="search grow" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Type in Roman Urdu or English" lang="ur-Latn" />
-        {caps.supported && (
+        <input
+          id="tutor-input"
+          className="search grow"
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder="Type in Roman Urdu or English"
+          lang="ur-Latn"
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
+        />
+        {canDictate && (
           <button type="button" className={`icon-btn ${listening ? 'live' : ''}`} onClick={speak} aria-label="Speak your reply" disabled={listening}>
             <IconMic />
           </button>

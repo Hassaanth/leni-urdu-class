@@ -30,7 +30,57 @@ describe('Roman Urdu spelling keys', () => {
     ['raha', 'rahi'], // gender
     ['mera', 'meri'],
     ['ka', 'ki'],
+    ['nai', 'nahi'], // nai / nayi also means "new"
+    ['kam', 'kaam'], // less / work
+    ['saat', 'saath'], // seven / with
+    ['gaya', 'gayi'],
   ])('keeps %s and %s distinct', (a, b) => expect(romanKey(a)).not.toBe(romanKey(b)));
+});
+
+describe('real-world Roman Urdu spellings', () => {
+  it.each([
+    ['bohat', 'bahut'],
+    ['bohat', 'bahot'],
+    ['bohat', 'bohot'],
+    ['bohat', 'bohut'],
+    ['bohat', 'boht'],
+    ['bohat', 'bht'],
+    ['theek', 'thek'],
+    ['theek', 'tik'],
+    ['theek', 'thik'],
+    ['kyun', 'kyon'],
+    ['kyun', 'kiyon'],
+    ['kyun', 'kiun'],
+    ['kyun', 'kyu'],
+    ['kyun', 'q'],
+    ['bara', 'bada'],
+    ['gaari', 'gaadi'],
+    ['gaari', 'gadi'],
+    ['gaari', 'gari'],
+    ['bachcha', 'bacha'],
+    ['bachcha', 'bachha'],
+    ['chhota', 'chota'],
+  ])('%s ≈ %s', (a, b) => expect(romanKey(b)).toBe(romanKey(a)));
+
+  it('accepts them in typed answers', () => {
+    expect(checkTyped('bahut shukriya', ['Bohat shukriya.']).status).toBe('correct');
+    expect(checkTyped('bht acha', ['Bohat acha.']).status).toBe('correct');
+    expect(checkTyped('main thek hoon', ['Main theek hoon.']).status).toBe('correct');
+    expect(checkTyped('kyon', ['Kyun?']).status).toBe('correct');
+    expect(checkTyped('bada ghar', ['Bara ghar']).status).toBe('correct');
+    expect(checkTyped('meri gaadi', ['Meri gaari']).status).toBe('correct');
+    expect(checkTyped('chhota bacha', ['Chhota bachcha']).status).toBe('correct');
+  });
+
+  it('still refuses meaning-changing look-alikes', () => {
+    expect(checkTyped('woh chali gaya', ['Woh chali gayi.']).status).not.toBe('correct');
+    expect(checkTyped('gaya', ['gayi']).status).not.toBe('correct');
+    const kam = checkTyped('mujhe kam hai', ['Mujhe kaam hai.']);
+    expect(kam.status).not.toBe('correct');
+    expect(kam.hint).toMatch(/different words/);
+    expect(checkTyped('thora kaam karein', ['Thora kam karein.']).status).not.toBe('correct');
+    expect(checkTyped('woh mere saat hai', ['Woh mere saath hai.']).status).not.toBe('correct');
+  });
 });
 
 describe('checkTyped (typed answers)', () => {

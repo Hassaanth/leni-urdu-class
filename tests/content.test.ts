@@ -41,7 +41,7 @@ describe('curriculum content', () => {
     }
   });
 
-  it('contains the required "Introducing Yourself" sample lesson with its 8 phrases', async () => {
+  it('contains the "Introducing Yourself" lesson with its core phrases and exercise types', async () => {
     const { course } = await loadCourse(fsFetcher);
     const idx = buildIndexes(course);
     const lesson = idx.lessons.find((l) => l.title === 'Introducing Yourself');
@@ -55,7 +55,7 @@ describe('curriculum content', () => {
       'Aap kaise hain?',
       'Main theek hoon.',
       'Aap sunayein?',
-      'Aapse mil kar khushi hui.',
+      'Aap se mil kar khushi hui.',
     ])
       expect(romans).toContain(r);
     const types = new Set(lesson!.exercises!.map((e) => e.type));
@@ -108,15 +108,16 @@ describe('characters, story and guidebooks', () => {
   });
 });
 
-describe('Building Blocks path', () => {
-  it('comes first, and every sentence only uses words already taught (or explained in a note)', async () => {
+describe('Words-first path', () => {
+  it('teaches every word lesson first, then Building Blocks sentences that only use words already taught (or explained in a note)', async () => {
     const { course } = await loadCourse(fsFetcher);
     const idx = buildIndexes(course);
     expect(idx.lessons[0].id).toBe('w1');
-    // all word lessons come before any sentence lesson
+    // all word lessons come before any sentence lesson, and the first sentence lesson is b1
     const firstSentence = idx.lessons.findIndex((l) => l.kind !== 'words');
     expect(idx.lessons.slice(firstSentence).some((l) => l.kind === 'words')).toBe(false);
     expect(firstSentence).toBeGreaterThanOrEqual(20);
+    expect(idx.lessons[firstSentence].id).toBe('b1');
     const { romanKey, romanWords } = await import('../src/lib/text');
     const known = new Set<string>();
     const extra = new Set(['ali', 'bilal', 'zara', 'acha', 'beta', 'kuch', 'please', 'aaya', 'bol', 'aayenge', 'jayenge', 'kaisi', 'gayi', 'aaungi', 'jaungi', 'rehte', 'khayi', 'pi', 'aapne', 'thori', 'ne']);

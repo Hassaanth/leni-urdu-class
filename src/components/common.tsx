@@ -46,26 +46,54 @@ export function PhraseText({
   );
 }
 
-/** Model audio controls. Says honestly where the audio comes from (or that there is none). */
+/**
+ * Model audio controls. Says honestly where the audio comes from (or that there is none).
+ * If the browser refuses to play before the learner has tapped (iPhone), a big "Tap to hear"
+ * button replaces the error; auto-play takes the same path.
+ */
 export function PlayButtons({ item, compact, autoPlay }: { item: Playable; compact?: boolean; autoPlay?: boolean }) {
   const { voice, speaking } = useAudioState();
   const [msg, setMsg] = useState<string | null>(null);
+  const [blocked, setBlocked] = useState(false);
   const source = audio.sourceFor(item);
   const played = useRef(false);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   const play = async (slow = false) => {
     setMsg(null);
+    setBlocked(false);
     const r = await audio.play(item, { slow });
-    if (r === 'unavailable') setMsg('No Urdu voice is available on this device. Read the Roman Urdu aloud instead.');
+    if (!mounted.current) return;
+    if (r === 'blocked') setBlocked(true);
+    else if (r === 'unavailable') setMsg('No Urdu voice is available on this device. Read the Roman Urdu aloud instead.');
     else if (r === 'error') setMsg("Audio couldn't play. You can keep going without it.");
   };
+  const playRef = useRef(play);
+  playRef.current = play;
 
   useEffect(() => {
     if (autoPlay && !played.current && source !== 'none') {
       played.current = true;
-      void audio.play(item);
+      void playRef.current(false);
     }
   }, [autoPlay, item, source]);
+
+  // A blocked clip that then plays (the learner tapped somewhere else) no longer needs the button.
+  useEffect(() => {
+    if (speaking) setBlocked(false);
+  }, [speaking]);
+
+  const tapToHear = blocked && (
+    <button className="btn primary block tap-to-hear" onClick={() => void play(false)}>
+      <IconPlay /> Tap to hear
+    </button>
+  );
 
   if (source === 'none') {
     if (compact) {
@@ -84,6 +112,7 @@ export function PlayButtons({ item, compact, autoPlay }: { item: Playable; compa
   }
   return (
     <div>
+      {tapToHear}
       <div className="model-row">
         <button className={`btn ${compact ? 'small' : ''}`} onClick={() => play(false)} aria-label="Play model pronunciation">
           <IconPlay /> {compact ? 'Play' : 'Listen'}

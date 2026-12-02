@@ -201,7 +201,7 @@
   ],
   "چاہیے": [
     "chahiye",
-    "need / want"
+    "need / want (lit. is needed)"
   ],
   "کہاں": [
     "kahan",
@@ -213,7 +213,7 @@
   ],
   "پسند": [
     "pasand",
-    "liked"
+    "like / liking"
   ],
   "بعد": [
     "baad",
@@ -1297,7 +1297,7 @@
   ],
   "پریشان": [
     "pareshan",
-    "worried / upset"
+    "worried / troubled"
   ],
   "لگتا": [
     "lagta",
@@ -1704,8 +1704,8 @@
     "heard"
   ],
   "تھے": [
-    "the",
-    "were"
+    "thay",
+    "were (plural / respectful)"
   ],
   "سنو": [
     "suno",
@@ -2072,8 +2072,8 @@
     "saw"
   ],
   "گئیں": [
-    "gayi",
-    "went (asking a woman, polite)"
+    "gayin",
+    "went (to a woman, polite)"
   ],
   "کھائی": [
     "khayi",
@@ -2126,5 +2126,105 @@
   "سنیے": [
     "suniye",
     "excuse me / listen (polite)"
+  ],
+  "چھوٹا": [
+    "chhota",
+    "small"
+  ],
+  "پرانا": [
+    "purana",
+    "old (things)"
+  ],
+  "برا": [
+    "bura",
+    "bad"
+  ],
+  "لال": [
+    "laal",
+    "red"
+  ],
+  "نیلا": [
+    "neela",
+    "blue"
+  ],
+  "ہرا": [
+    "hara",
+    "green"
+  ],
+  "پیلا": [
+    "peela",
+    "yellow"
+  ],
+  "سفید": [
+    "safed",
+    "white"
+  ],
+  "سڑک": [
+    "sarak",
+    "road"
+  ],
+  "کمرہ": [
+    "kamra",
+    "room"
+  ],
+  "کرسی": [
+    "kursi",
+    "chair"
+  ],
+  "کتاب": [
+    "kitaab",
+    "book"
+  ],
+  "عمران": [
+    "Imran",
+    "Imran (a name)"
+  ],
+  "سلیم": [
+    "Saleem",
+    "Saleem (a name)"
+  ],
+  "آؤ": [
+    "aao",
+    "come (informal)"
+  ],
+  "اچھے": [
+    "ache",
+    "good (plural / respectful)"
+  ],
+  "یونیورسٹی": [
+    "university",
+    "university"
+  ],
+  "بتائیے": [
+    "bataiye",
+    "please tell"
+  ],
+  "نئی": [
+    "nayi",
+    "new (feminine)"
+  ],
+  "آئی": [
+    "aayi",
+    "came (feminine)"
+  ],
+  "ہوئیں": [
+    "huin",
+    "happened / did (to a woman, polite)"
+  ],
+  "چلی": [
+    "chali",
+    "went off (feminine): chali gayi"
+  ],
+  "تھیں": [
+    "thin",
+    "were (to a woman, polite)"
+  ],
+  "انکل": [
+    "uncle",
+    "uncle (any older man)"
+  ],
+  "باجی": [
+    "baji",
+    "older sister (also polite to a woman)"
   ]
 }

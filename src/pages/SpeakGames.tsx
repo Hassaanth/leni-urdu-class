@@ -5,8 +5,9 @@ import { IconPlay } from '../components/Icons';
 import { SpeakPanel, type AttemptResult } from '../components/SpeakPanel';
 import { useAudioState, useName, usePracticeTimer, useStopAudioOnUnmount, useToday } from '../hooks';
 import type { CourseIndexes } from '../content/loader';
-import { dateKey, diffDays, type DateKey } from '../lib/dates';
-import { displayForm, rng, shuffle, speechTargets } from '../lib/exercises';
+import { dateKey } from '../lib/dates';
+import { displayForm, forGender, rng, shuffle, speechTargets } from '../lib/exercises';
+import { conversationUnlocked, dailyChallengeTheme, levelUnlocked, unlockHint } from '../lib/unlock';
 import { markDailyChallenge, recordAnswer } from '../lib/progress';
 import { fillSlots } from '../lib/text';
 import { audio } from '../services/audio';
@@ -14,14 +15,12 @@ import { recorderSupported, startRecording, type ActiveRecording } from '../serv
 import { href } from '../router';
 import { useCourse } from '../state/course';
 import { store, useProgress, useSettings } from '../state/store';
-import type { ConversationChoice, Course, Phrase } from '../types';
+import type { ConversationChoice, Phrase } from '../types';
+import { choiceForTarget, replyTargets } from '../lib/conversation';
 import { GAMES } from './SpeakPage';
 
-export function dailyTheme(course: Course, today: DateKey) {
-  const themes = course.speaking.dailyThemes;
-  if (!themes.length) return null;
-  return themes[Math.abs(diffDays('2024-01-01', today)) % themes.length];
-}
+/** The lowest level among items (for "Unlocks after …" when nothing is open yet). */
+const lowestLevel = (items: { level: number }[]) => items.reduce((m, x) => Math.min(m, x.level), Infinity);
 
 function phrasePool(idx: CourseIndexes, n: number, seed: number): Phrase[] {
   const cards = store.getState().cards;
@@ -212,11 +211,13 @@ function DailyChallenge() {
   const name = useName();
   const settings = useSettings();
   const today = useToday();
-  const theme = dailyTheme(course, today);
+  const state = useProgress((s) => s);
+  // Only words already taught: a ready course theme, or the learner's newest words.
+  const theme = useMemo(() => dailyChallengeTheme(course, state, idx, today), [course, idx, today, state.lessons]); // eslint-disable-line react-hooks/exhaustive-deps
   const phrases = (theme?.phraseIds ?? []).map((id) => idx.phraseById.get(id)).filter((p): p is Phrase => !!p);
   const done = useProgress((s) => s.dailyChallenge[today]) ?? [];
   const [i, setI] = useState(() => Math.min(done.length, Math.max(0, phrases.length - 1)));
-  if (!theme || phrases.length === 0) return <p>No daily challenge is configured in the course content.</p>;
+  if (!theme || phrases.length === 0) return <p>The daily challenge opens once you've met a few words. Do your first lesson, then come back here.</p>;
   const total = phrases.length;
   const p = phrases[Math.min(i, total - 1)];
   const f = displayForm(p, settings.learnerGender, name);
@@ -224,7 +225,7 @@ function DailyChallenge() {
   return (
     <>
       <p className="muted">
-        Today's theme: <strong>{theme.title}</strong>. Say five useful phrases aloud. A new theme appears tomorrow.
+        Today's theme: <strong>{theme.title}</strong>. Say these {total} aloud. A new challenge appears tomorrow.
       </p>
       <ProgressBar value={done.length / total} label="Daily challenge progress" />
       <p className="small muted">
@@ -378,21 +379,34 @@ function QuickResponse() {
   const { course } = useCourse();
   const name = useName();
   const { voice } = useAudioState();
+  const fem = useSettings().learnerGender === 'feminine';
   const [seed, setSeed] = useState(() => Date.now());
-  const qs = useMemo(() => shuffle(course.speaking.questions, rng(seed)).slice(0, 6), [course, seed]);
+  // Only questions from levels the learner has reached.
+  const qs = useMemo(() => {
+    const st = store.getState();
+    return shuffle(
+      course.speaking.questions.filter((q) => levelUnlocked(q.level, st, course)),
+      rng(seed),
+    ).slice(0, 6);
+  }, [course, seed]);
   const [i, setI] = useState(0);
   const [left, setLeft] = useState(8);
   const [revealQ, setRevealQ] = useState(false);
   const q = qs[i];
+  const asked = q ? forGender(q.question, fem) : null;
   useEffect(() => {
-    if (!q) return;
+    if (!q || !asked) return;
     setLeft(8);
-    setRevealQ(audio.sourceFor({ urdu: q.question.urdu }) === 'none');
-    void audio.play({ urdu: q.question.urdu });
+    setRevealQ(audio.sourceFor({ urdu: asked.urdu }) === 'none');
+    void audio.play({ urdu: asked.urdu });
     const t = setInterval(() => setLeft((l) => (l > 0 ? l - 1 : 0)), 1000);
     return () => clearInterval(t);
   }, [q, voice]);
-  if (!q)
+  if (!qs.length) {
+    const st = store.getState();
+    return <p>{unlockHint(lowestLevel(course.speaking.questions), st, course)} Quick questions use only what you've learned.</p>;
+  }
+  if (!q || !asked)
     return (
       <GameDone
         title="Quick round done"
@@ -413,12 +427,12 @@ function QuickResponse() {
           {left}s
         </div>
         {left === 0 && <p className="small">Time! Still answer — speed comes with practice.</p>}
-        <button className="btn small" onClick={() => void audio.play({ urdu: q.question.urdu })}>
+        <button className="btn small" onClick={() => void audio.play({ urdu: asked.urdu })}>
           <IconPlay /> Hear again
         </button>
         {revealQ ? (
           <div style={{ marginTop: 8 }}>
-            <PhraseText roman={q.question.roman} urdu={q.question.urdu} en={q.question.en} show={{ en: true, roman: true }} />
+            <PhraseText roman={asked.roman} urdu={asked.urdu} en={q.question.en} show={{ en: true, roman: true }} />
           </div>
         ) : (
           <button className="btn small ghost" onClick={() => setRevealQ(true)}>
@@ -426,7 +440,7 @@ function QuickResponse() {
           </button>
         )}
       </div>
-      <SpeakPanel phraseKey={q.id} label={q.question.roman} targets={q.answers} model={null} name={name} hideExpected />
+      <SpeakPanel phraseKey={q.id} label={asked.roman} targets={q.answers} model={null} name={name} hideExpected />
       <button className="btn primary block" style={{ marginTop: 12 }} onClick={() => setI(i + 1)}>
         Next question
       </button>
@@ -439,7 +453,8 @@ function QuickResponse() {
 function Shadowing() {
   const { course } = useCourse();
   useAudioState(); // re-render when audio becomes available
-  const passages = course.speaking.passages;
+  const state = useProgress((s) => s);
+  const passages = course.speaking.passages.filter((p) => levelUnlocked(p.level, state, course));
   const [pid, setPid] = useState(passages[0]?.id);
   const [gap, setGap] = useState(1);
   const [running, setRunning] = useState(false);
@@ -455,7 +470,8 @@ function Shadowing() {
     recRef.current?.cancel();
   }, []);
   useEffect(() => () => void (blobUrl && URL.revokeObjectURL(blobUrl)), [blobUrl]);
-  if (!passage) return <p>No passages available.</p>;
+  if (!passage)
+    return <p>{course.speaking.passages.length ? `${unlockHint(lowestLevel(course.speaking.passages), state, course)} Shadowing uses passages from levels you've reached.` : 'No passages available.'}</p>;
 
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
   const run = async () => {
@@ -476,7 +492,7 @@ function Shadowing() {
       setTurn('model');
       const l = passage.lines[k];
       const r = await audio.play({ urdu: l.urdu });
-      if (r === 'interrupted' || stopRef.current) break;
+      if (r === 'interrupted' || r === 'blocked' || stopRef.current) break;
       if (r !== 'played') await wait(Math.max(1500, l.roman.length * 70)); // read-along timing without audio
       setTurn('you');
       await wait(Math.max(1500, l.roman.length * 75) * gap);
@@ -581,11 +597,17 @@ function Shadowing() {
 // ---------- Conversation Response Challenge ----------
 
 function ResponseChallenge() {
-  const { course } = useCourse();
+  const { course, idx } = useCourse();
   const name = useName();
+  const fem = useSettings().learnerGender === 'feminine';
+  const said = (l: Parameters<typeof forGender>[0]) => {
+    const f = forGender(l, fem);
+    return { roman: fillSlots(f.roman, name), urdu: fillSlots(f.urdu, name) };
+  };
   const [seed, setSeed] = useState(() => Date.now());
   const items = useMemo(() => {
-    const all = course.conversations.flatMap((c) =>
+    const st = store.getState();
+    const all = course.conversations.filter((c) => conversationUnlocked(c, st, idx, course)).flatMap((c) =>
       c.nodes.filter((n) => n.choices?.some((ch) => ch.quality === 'best') && !n.end).map((n) => ({ scenario: c, node: n })),
     );
     return shuffle(all, rng(seed)).slice(0, 6);
@@ -595,8 +617,9 @@ function ResponseChallenge() {
   const [heardMatch, setHeardMatch] = useState(false);
   const item = items[i];
   useEffect(() => {
-    if (item) void audio.play({ urdu: item.node.line.urdu, voice: item.scenario.partner.character });
-  }, [item]);
+    if (item) void audio.play({ urdu: said(item.node.line).urdu, voice: item.scenario.partner.character });
+  }, [item]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!items.length) return <p>Reply practice opens after your first role-play is unlocked. Keep going with the lessons — it won't be long.</p>;
   if (!item)
     return (
       <GameDone
@@ -609,7 +632,6 @@ function ResponseChallenge() {
         }}
       />
     );
-  const good = item.node.choices!.filter((c) => c.quality !== 'wrong');
   return (
     <>
       <p className="muted">
@@ -617,23 +639,23 @@ function ResponseChallenge() {
       </p>
       <div className="bubble them" style={{ maxWidth: '100%' }}>
         <div className="who">{item.scenario.partner.name}</div>
-        <PhraseText roman={fillSlots(item.node.line.roman, name)} urdu={item.node.line.urdu} en={item.node.line.en} />
-        <button className="btn small ghost" onClick={() => void audio.play({ urdu: item.node.line.urdu, voice: item.scenario.partner.character })}>
+        <PhraseText roman={said(item.node.line).roman} urdu={said(item.node.line).urdu} en={item.node.line.en} />
+        <button className="btn small ghost" onClick={() => void audio.play({ urdu: said(item.node.line).urdu, voice: item.scenario.partner.character })}>
           <IconPlay /> Play
         </button>
       </div>
       {!picked && (
         <SpeakPanel
           phraseKey={`${item.scenario.id}:${item.node.id}`}
-          label={item.node.line.roman}
-          targets={good.map((c) => ({ roman: c.roman, urdu: c.urdu }))}
+          label={said(item.node.line).roman}
+          targets={replyTargets(item.node, fem)}
           model={null}
           name={name}
           hideExpected
           prompt="Reply out loud."
           onAttempt={(r) => {
             if (r.outcome === 'match' && r.assessment) {
-              const ch = good.find((c) => c.roman === r.assessment!.target.roman);
+              const ch = choiceForTarget(item.node, r.assessment.target.roman);
               if (ch) {
                 setHeardMatch(true);
                 setPicked(ch);
@@ -649,7 +671,7 @@ function ResponseChallenge() {
             {item.node.choices!.map((c, k) => (
               <button key={k} className="option" onClick={() => setPicked(c)}>
                 <span className="roman" lang="ur-Latn">
-                  {fillSlots(c.roman, name)}
+                  {said(c).roman}
                 </span>
               </button>
             ))}
@@ -661,7 +683,7 @@ function ResponseChallenge() {
           {heardMatch && <p className="small">We recognized your reply.</p>}
           <div className="r-title">{picked.quality === 'best' ? 'Great reply!' : picked.quality === 'ok' ? 'That works.' : "That doesn't fit here."}</div>
           <p className="small">{picked.feedback}</p>
-          <PhraseText roman={fillSlots(picked.roman, name)} urdu={fillSlots(picked.urdu, name)} en={fillSlots(picked.en, name)} size="sm" />
+          <PhraseText roman={said(picked).roman} urdu={said(picked).urdu} en={fillSlots(picked.en, name)} size="sm" />
           <button
             className="btn primary block"
             style={{ marginTop: 10 }}

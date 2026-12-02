@@ -1,4 +1,5 @@
-// "Start here": a zero-knowledge introduction to how Urdu is written in this app and how it sounds.
+// "Sounds & reading guide": a reference on how Urdu is written in this app and how it sounds.
+// Lessons teach everything here too; this page is for looking things up.
 import { PageHead } from '../components/common';
 import { IconPlay } from '../components/Icons';
 import { useAudioState, useStopAudioOnUnmount } from '../hooks';
@@ -22,12 +23,13 @@ const SOUNDS: { spell: string; like: string; roman: string; urdu: string; en: st
   { spell: 'r', like: 'a quick tap of the tongue', roman: 'raat', urdu: 'رات', en: 'night' },
 ];
 
+/** The first words the course teaches (lessons 1 and 2), spelled as the lessons spell them. */
 const FIRST_FIVE: { roman: string; urdu: string; en: string }[] = [
-  { roman: 'Suniye', urdu: 'سنیے', en: 'Excuse me (to get attention)' },
-  { roman: 'Shukriya', urdu: 'شکریہ', en: 'Thank you' },
-  { roman: 'Ji haan', urdu: 'جی ہاں', en: 'Yes (polite)' },
-  { roman: 'Nahi', urdu: 'نہیں', en: 'No' },
-  { roman: 'Aahista boliye', urdu: 'آہستہ بولیے۔', en: 'Please speak slowly' },
+  { roman: 'shukriya', urdu: 'شکریہ', en: 'thank you' },
+  { roman: 'haan', urdu: 'ہاں', en: 'yes' },
+  { roman: 'nahi', urdu: 'نہیں', en: 'no' },
+  { roman: 'Suniye', urdu: 'سنیے', en: 'excuse me (to get attention)' },
+  { roman: 'Khuda hafiz', urdu: 'خدا حافظ', en: 'goodbye' },
 ];
 
 function SayButton({ urdu, label }: { urdu: string; label: string }) {
@@ -39,16 +41,17 @@ function SayButton({ urdu, label }: { urdu: string; label: string }) {
 }
 
 export function StartPage() {
-  const { course } = useCourse();
+  const { course, idx } = useCourse();
+  const first = idx.lessons[0];
   useAudioState();
   useStopAudioOnUnmount();
   return (
     <>
-      <PageHead title="Start here" backTo="/learn" />
+      <PageHead title="Sounds & reading guide" backTo="/learn" />
       <section className="card hero">
-        <h2 style={{ marginTop: 0 }}>Never spoken Urdu? Perfect.</h2>
+        <h2 style={{ marginTop: 0 }}>How Urdu looks and sounds here</h2>
         <p style={{ margin: 0 }}>
-          You'll start speaking today. Every phrase comes three ways — and you can tap 🔊 to hear a Pakistani Urdu voice say it, slowly if you like.
+          Leni teaches all of this in the lessons, a little at a time. Come back here whenever you want to check a sound or a spelling. Tap 🔊 to hear any example.
         </p>
       </section>
 
@@ -117,7 +120,7 @@ export function StartPage() {
       <h2>3 · Three grammar facts that unlock everything</h2>
       <div className="card stack small">
         <p style={{ margin: 0 }}>
-          <strong>The verb goes last.</strong> "Mera naam Ali hai" = my name Ali <em>is</em>.
+          <strong>The verb goes last.</strong> "Main theek hoon" = I fine <em>am</em>.
         </p>
         <p style={{ margin: 0 }}>
           <strong>"Aap" is the polite "you".</strong> Use it with everyone until you're close friends — it's never rude.
@@ -128,7 +131,7 @@ export function StartPage() {
         </p>
       </div>
 
-      <h2>4 · Your first five phrases</h2>
+      <h2>4 · Your first five words</h2>
       <div className="card" style={{ padding: '4px 16px' }}>
         {FIRST_FIVE.map((p) => (
           <div key={p.roman} className="vocab-item">
@@ -155,9 +158,14 @@ export function StartPage() {
         <li>When a lesson has a role-play, do it: that's where you practise real conversation.</li>
       </ol>
 
-      <a className="btn primary block" style={{ marginTop: 16 }} href={href('/lesson/w1')}>
-        Start lesson 1: Thank you, yes &amp; no
+      <a className="btn primary block" style={{ marginTop: 16 }} href={href('/learn')}>
+        Back to the course
       </a>
+      {first && (
+        <p className="small muted center" style={{ marginTop: 8 }}>
+          Lesson 1 is “{first.title}”.
+        </p>
+      )}
     </>
   );
 }

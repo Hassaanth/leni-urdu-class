@@ -7,7 +7,7 @@ import { audio } from '../services/audio';
 import { isIOS, isStandalone } from '../services/speech';
 import { tutorConfigured } from '../services/tutor';
 import { store, useSettings } from '../state/store';
-import { ProfileQuestions } from './LearnPage';
+import { href } from '../router';
 import { SpeakingCapabilities } from './SpeakPage';
 
 function set<K extends keyof Settings>(key: K, value: Settings[K]) {
@@ -64,6 +64,7 @@ export function SettingsPage() {
   }, []);
 
   const scriptCount = [s.showRoman, s.showUrdu].filter(Boolean).length;
+  const paceChoice: 'auto' | 'gentle' | 'faster' = s.paceAuto !== false ? 'auto' : s.pace === 'relaxed' ? 'gentle' : 'faster';
 
   const exportData = () => {
     const blob = new Blob([store.exportJson()], { type: 'application/json' });
@@ -110,7 +111,7 @@ export function SettingsPage() {
           <Segmented
             label="Verb endings"
             value={s.learnerGender}
-            onChange={(v) => set('learnerGender', v)}
+            onChange={(v) => store.update((st) => ({ ...st, settings: { ...st.settings, learnerGender: v, genderAsked: true } }))}
             options={[
               { value: 'masculine', label: 'Masculine (-a)' },
               { value: 'feminine', label: 'Feminine (-i)' },
@@ -130,17 +131,50 @@ export function SettingsPage() {
 
       <Section id="style" title="How you learn">
         <div className="stack">
-          <ProfileQuestions
-            style={s.learnStyle}
-            setStyle={(v) => set('learnStyle', v)}
-            pace={s.pace}
-            setPace={(v) => set('pace', v)}
-            why={s.goal}
-            setWhy={(v) => set('goal', v)}
-          />
+          <div>
+            <strong>Lesson pace</strong>
+            <p className="small muted" style={{ margin: '2px 0 6px' }}>
+              Auto follows how your last lessons went: gentler after a tricky one, a little faster when they go well.
+            </p>
+            <Segmented
+              label="Lesson pace"
+              value={paceChoice}
+              onChange={(v) =>
+                store.update((st) => ({
+                  ...st,
+                  settings: v === 'auto' ? { ...st.settings, paceAuto: true } : { ...st.settings, paceAuto: false, pace: v === 'gentle' ? 'relaxed' : 'fast' },
+                }))
+              }
+              options={[
+                { value: 'auto', label: 'Auto (recommended)' },
+                { value: 'gentle', label: 'Gentle' },
+                { value: 'faster', label: 'Faster' },
+              ]}
+            />
+          </div>
+          <div>
+            <strong>Why are you learning Urdu?</strong>
+            <div style={{ marginTop: 6 }}>
+              <Segmented
+                label="Goal"
+                value={s.goal}
+                onChange={(v) => set('goal', v)}
+                options={[
+                  { value: 'family', label: 'Family' },
+                  { value: 'friends', label: 'Friends' },
+                  { value: 'travel', label: 'Travel' },
+                  { value: 'work', label: 'Work' },
+                  { value: 'curious', label: 'Curious' },
+                ]}
+              />
+            </div>
+          </div>
           <p className="small muted" style={{ margin: 0 }}>
-            Changes apply from your next lesson. The app also gives you extra practice in whichever skill — listening, reading, writing or speaking — you find hardest.
+            Changes apply from your next lesson. Lessons also give you extra practice in whichever skill — listening, reading, writing or speaking — you find hardest.
           </p>
+          <a className="link-btn" href={href('/start')}>
+            Sounds &amp; reading guide
+          </a>
         </div>
       </Section>
 
