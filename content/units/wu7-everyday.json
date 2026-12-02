@@ -1,0 +1,574 @@
+{
+  "id": "wu7",
+  "level": 2,
+  "host": "ayesha",
+  "title": "Everyday keywords",
+  "chapter": "Chapter 10 · Everyday keywords",
+  "story": "Ayesha fills in the everyday words you'll hear all day long — time, size, colours, directions and things at home.",
+  "description": "Today, now, morning · big, small, new, old · colours · car, road, left, right · room, door, chair, book.",
+  "lessons": [
+    {
+      "id": "w21",
+      "kind": "words",
+      "title": "Time words",
+      "objective": "Say when something happens.",
+      "phrases": [
+        {
+          "id": "v-aaj",
+          "emoji": "☀️",
+          "roman": "aaj",
+          "urdu": "آج",
+          "en": "today",
+          "kind": "word"
+        },
+        {
+          "id": "v-kal",
+          "emoji": "📅",
+          "roman": "kal",
+          "urdu": "کل",
+          "en": "yesterday / tomorrow",
+          "kind": "word",
+          "note": "Kal means BOTH! The rest of the sentence tells you which."
+        },
+        {
+          "id": "v-abhi",
+          "emoji": "⏱️",
+          "roman": "abhi",
+          "urdu": "ابھی",
+          "en": "right now",
+          "kind": "word"
+        },
+        {
+          "id": "v-subah",
+          "emoji": "🌅",
+          "roman": "subah",
+          "urdu": "صبح",
+          "en": "morning",
+          "kind": "word"
+        },
+        {
+          "id": "v-raat",
+          "emoji": "🌙",
+          "roman": "raat",
+          "urdu": "رات",
+          "en": "night",
+          "kind": "word"
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w21-1",
+          "context": [
+            {
+              "speaker": "Ayesha",
+              "roman": "Chai?",
+              "urdu": "چائے؟",
+              "en": "Tea?"
+            }
+          ],
+          "prompt": "You have just had a cup. Say \"Not right now, thanks.\"",
+          "options": [
+            {
+              "roman": "Aaj subah.",
+              "urdu": "آج صبح۔",
+              "en": "This morning."
+            },
+            {
+              "roman": "Ji, abhi!",
+              "urdu": "جی، ابھی!",
+              "en": "Yes, right now!"
+            },
+            {
+              "roman": "Abhi nahi, shukriya.",
+              "urdu": "ابھی نہیں، شکریہ۔",
+              "en": "Not right now, thanks."
+            }
+          ],
+          "answer": 2,
+          "explain": "abhi = right now. \"Abhi nahi\" = not right now, a soft no."
+        },
+        {
+          "type": "complete",
+          "id": "x-w21-2",
+          "context": [
+            {
+              "speaker": "Ayesha",
+              "roman": "Bazaar aaj ya kal?",
+              "urdu": "بازار آج یا کل؟",
+              "en": "The market: today or tomorrow?"
+            }
+          ],
+          "prompt": "You're busy today, but free tomorrow morning.",
+          "options": [
+            {
+              "roman": "Aaj raat!",
+              "urdu": "آج رات!",
+              "en": "Tonight!"
+            },
+            {
+              "roman": "Abhi!",
+              "urdu": "ابھی!",
+              "en": "Right now!"
+            },
+            {
+              "roman": "Kal subah!",
+              "urdu": "کل صبح!",
+              "en": "Tomorrow morning!"
+            }
+          ],
+          "answer": 2,
+          "explain": "kal = tomorrow (or yesterday), subah = morning: kal subah = tomorrow morning."
+        }
+      ]
+    },
+    {
+      "id": "w22",
+      "kind": "words",
+      "title": "Big & small",
+      "objective": "Describe things.",
+      "phrases": [
+        {
+          "id": "v-bara",
+          "emoji": "🐘",
+          "roman": "bara",
+          "urdu": "بڑا",
+          "en": "big",
+          "kind": "word",
+          "note": "The r is a quick flap with the tongue curled back."
+        },
+        {
+          "id": "v-chhota",
+          "emoji": "🐭",
+          "roman": "chhota",
+          "urdu": "چھوٹا",
+          "en": "small",
+          "kind": "word"
+        },
+        {
+          "id": "v-naya",
+          "emoji": "✨",
+          "roman": "naya",
+          "urdu": "نیا",
+          "en": "new",
+          "kind": "word"
+        },
+        {
+          "id": "v-purana",
+          "emoji": "🏚️",
+          "roman": "purana",
+          "urdu": "پرانا",
+          "en": "old (things)",
+          "kind": "word"
+        },
+        {
+          "id": "v-bura",
+          "emoji": "👎",
+          "roman": "bura",
+          "urdu": "برا",
+          "en": "bad",
+          "kind": "word"
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w22-1",
+          "context": [
+            {
+              "speaker": "Ayesha",
+              "roman": "Bara ya chhota?",
+              "urdu": "بڑا یا چھوٹا؟",
+              "en": "The big one or the small one?"
+            }
+          ],
+          "prompt": "Ayesha is buying you a bag at the market. You want the small one.",
+          "options": [
+            {
+              "roman": "Chhota, please.",
+              "urdu": "چھوٹا، پلیز۔",
+              "en": "The small one, please."
+            },
+            {
+              "roman": "Bara, please.",
+              "urdu": "بڑا، پلیز۔",
+              "en": "The big one, please."
+            },
+            {
+              "roman": "Purana, please.",
+              "urdu": "پرانا، پلیز۔",
+              "en": "The old one, please."
+            }
+          ],
+          "answer": 0,
+          "explain": "bara = big, chhota = small."
+        },
+        {
+          "type": "complete",
+          "id": "x-w22-2",
+          "context": [
+            {
+              "speaker": "Ayesha",
+              "roman": "Aap ka ghar naya hai?",
+              "urdu": "آپ کا گھر نیا ہے؟",
+              "en": "Is your house new?"
+            }
+          ],
+          "prompt": "Your house is old, but you love it.",
+          "options": [
+            {
+              "roman": "Ji, naya hai.",
+              "urdu": "جی، نیا ہے۔",
+              "en": "Yes, it's new."
+            },
+            {
+              "roman": "Nahi, purana hai, lekin bohat acha hai.",
+              "urdu": "نہیں، پرانا ہے، لیکن بہت اچھا ہے۔",
+              "en": "No, it's old, but it's really nice."
+            },
+            {
+              "roman": "Nahi, bura hai.",
+              "urdu": "نہیں، برا ہے۔",
+              "en": "No, it's bad."
+            }
+          ],
+          "answer": 1,
+          "explain": "naya = new, purana = old (for things), bura = bad."
+        }
+      ]
+    },
+    {
+      "id": "w23",
+      "kind": "words",
+      "title": "Colours",
+      "objective": "Name the colours around you.",
+      "phrases": [
+        {
+          "id": "v-laal",
+          "emoji": "🔴",
+          "roman": "laal",
+          "urdu": "لال",
+          "en": "red",
+          "kind": "word"
+        },
+        {
+          "id": "v-neela",
+          "emoji": "🔵",
+          "roman": "neela",
+          "urdu": "نیلا",
+          "en": "blue",
+          "kind": "word"
+        },
+        {
+          "id": "v-hara",
+          "emoji": "🟢",
+          "roman": "hara",
+          "urdu": "ہرا",
+          "en": "green",
+          "kind": "word",
+          "note": "Green is on Pakistan's flag."
+        },
+        {
+          "id": "v-peela",
+          "emoji": "🟡",
+          "roman": "peela",
+          "urdu": "پیلا",
+          "en": "yellow",
+          "kind": "word"
+        },
+        {
+          "id": "v-safed",
+          "emoji": "⚪",
+          "roman": "safed",
+          "urdu": "سفید",
+          "en": "white",
+          "kind": "word"
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w23-1",
+          "context": [
+            {
+              "speaker": "Ayesha",
+              "roman": "Laal ya neela?",
+              "urdu": "لال یا نیلا؟",
+              "en": "Red or blue?"
+            }
+          ],
+          "prompt": "Ayesha holds up two kurtas. You like the blue one.",
+          "options": [
+            {
+              "roman": "Neela, please.",
+              "urdu": "نیلا، پلیز۔",
+              "en": "The blue one, please."
+            },
+            {
+              "roman": "Laal, please.",
+              "urdu": "لال، پلیز۔",
+              "en": "The red one, please."
+            },
+            {
+              "roman": "Peela, please.",
+              "urdu": "پیلا، پلیز۔",
+              "en": "The yellow one, please."
+            }
+          ],
+          "answer": 0,
+          "explain": "laal = red, neela = blue, peela = yellow."
+        }
+      ]
+    },
+    {
+      "id": "w24",
+      "kind": "words",
+      "title": "Getting around",
+      "objective": "Words for finding your way.",
+      "phrases": [
+        {
+          "id": "v-gaari",
+          "emoji": "🚗",
+          "roman": "gaari",
+          "urdu": "گاڑی",
+          "en": "car",
+          "kind": "word"
+        },
+        {
+          "id": "v-sarak",
+          "emoji": "🛣️",
+          "roman": "sarak",
+          "urdu": "سڑک",
+          "en": "road",
+          "kind": "word"
+        },
+        {
+          "id": "v-seedha",
+          "emoji": "⬆️",
+          "roman": "seedha",
+          "urdu": "سیدھا",
+          "en": "straight (ahead)",
+          "kind": "word"
+        },
+        {
+          "id": "v-daayen",
+          "emoji": "➡️",
+          "roman": "daayen",
+          "urdu": "دائیں",
+          "en": "right",
+          "kind": "word"
+        },
+        {
+          "id": "v-baayen",
+          "emoji": "⬅️",
+          "roman": "baayen",
+          "urdu": "بائیں",
+          "en": "left",
+          "kind": "word",
+          "note": "Many people also just say the English \"left\" and \"right\"."
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w24-1",
+          "context": [
+            {
+              "speaker": "Ayesha",
+              "roman": "Daayen ya baayen?",
+              "urdu": "دائیں یا بائیں؟",
+              "en": "Right or left?"
+            }
+          ],
+          "prompt": "Ayesha is driving and you have the map. The turn is on the left.",
+          "options": [
+            {
+              "roman": "Daayen!",
+              "urdu": "دائیں!",
+              "en": "Right!"
+            },
+            {
+              "roman": "Seedha!",
+              "urdu": "سیدھا!",
+              "en": "Straight on!"
+            },
+            {
+              "roman": "Baayen!",
+              "urdu": "بائیں!",
+              "en": "Left!"
+            }
+          ],
+          "answer": 2,
+          "explain": "daayen = right, baayen = left, seedha = straight on."
+        },
+        {
+          "type": "complete",
+          "id": "x-w24-2",
+          "context": [
+            {
+              "speaker": "Ayesha",
+              "roman": "Gaari kahan hai?",
+              "urdu": "گاڑی کہاں ہے؟",
+              "en": "Where's the car?"
+            }
+          ],
+          "prompt": "You parked the red car just over there.",
+          "options": [
+            {
+              "roman": "Kal subah.",
+              "urdu": "کل صبح۔",
+              "en": "Tomorrow morning."
+            },
+            {
+              "roman": "Woh laal gaari.",
+              "urdu": "وہ لال گاڑی۔",
+              "en": "That red car."
+            },
+            {
+              "roman": "Koi baat nahi.",
+              "urdu": "کوئی بات نہیں۔",
+              "en": "No problem."
+            }
+          ],
+          "answer": 1,
+          "explain": "gaari = car. Laal (red) stays the same with every word."
+        }
+      ]
+    },
+    {
+      "id": "w25",
+      "kind": "words",
+      "title": "Around the house",
+      "objective": "Things you see at home.",
+      "phrases": [
+        {
+          "id": "v-kamra",
+          "emoji": "🛏️",
+          "roman": "kamra",
+          "urdu": "کمرہ",
+          "en": "room",
+          "kind": "word"
+        },
+        {
+          "id": "v-darwaza",
+          "emoji": "🚪",
+          "roman": "darwaza",
+          "urdu": "دروازہ",
+          "en": "door",
+          "kind": "word"
+        },
+        {
+          "id": "v-kursi",
+          "emoji": "🪑",
+          "roman": "kursi",
+          "urdu": "کرسی",
+          "en": "chair",
+          "kind": "word"
+        },
+        {
+          "id": "v-kitaab",
+          "emoji": "📖",
+          "roman": "kitaab",
+          "urdu": "کتاب",
+          "en": "book",
+          "kind": "word"
+        },
+        {
+          "id": "v-phone",
+          "emoji": "📱",
+          "roman": "phone",
+          "urdu": "فون",
+          "en": "phone",
+          "kind": "word",
+          "note": "Urdu uses lots of English words like phone, bus and TV — easy wins!"
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w25-1",
+          "context": [],
+          "prompt": "Ayesha picks up a book from the chair. It is yours.",
+          "options": [
+            {
+              "roman": "Nahi, woh kursi hai.",
+              "urdu": "نہیں، وہ کرسی ہے۔",
+              "en": "No, that's a chair."
+            },
+            {
+              "roman": "Ji, yeh meri kitaab hai. Shukriya!",
+              "urdu": "جی، یہ میری کتاب ہے۔ شکریہ!",
+              "en": "Yes, this is my book. Thanks!"
+            },
+            {
+              "roman": "Ji, yeh mera kamra hai.",
+              "urdu": "جی، یہ میرا کمرہ ہے۔",
+              "en": "Yes, this is my room."
+            }
+          ],
+          "answer": 1,
+          "explain": "Kitaab (book) is a feminine word, so \"my book\" is meri kitaab, like meri behen."
+        },
+        {
+          "type": "complete",
+          "id": "x-w25-2",
+          "context": [
+            {
+              "speaker": "Ayesha",
+              "roman": "Aap ka phone?",
+              "urdu": "آپ کا فون؟",
+              "en": "Your phone?"
+            }
+          ],
+          "prompt": "Ayesha finds a phone on the chair. It is yours.",
+          "options": [
+            {
+              "roman": "Ji, mera phone! Bohat shukriya.",
+              "urdu": "جی، میرا فون! بہت شکریہ۔",
+              "en": "Yes, my phone! Thank you so much."
+            },
+            {
+              "roman": "Nahi, meri kitaab.",
+              "urdu": "نہیں، میری کتاب۔",
+              "en": "No, my book."
+            },
+            {
+              "roman": "Woh darwaza hai.",
+              "urdu": "وہ دروازہ ہے۔",
+              "en": "That's the door."
+            }
+          ],
+          "answer": 0,
+          "explain": "phone is the same in Urdu. \"Mera phone\" = my phone."
+        }
+      ]
+    }
+  ],
+  "guide": [
+    {
+      "title": "Kal — yesterday AND tomorrow",
+      "body": "Kal means both yesterday and tomorrow. The verb shows which one: you'll see this in the sentence lessons.",
+      "examples": [
+        "v-kal",
+        "v-aaj"
+      ]
+    },
+    {
+      "title": "Describing words change a little",
+      "body": "Words ending in -a often change to -i for feminine things: bara → bari, naya → nayi. You'll pick this up by hearing it.",
+      "examples": [
+        "v-bara",
+        "v-naya"
+      ]
+    },
+    {
+      "title": "Directions",
+      "body": "seedha (straight), daayen (right), baayen (left). You'll use them with the question word kahan (where).",
+      "examples": [
+        "v-seedha",
+        "v-daayen",
+        "v-baayen"
+      ]
+    }
+  ]
+}

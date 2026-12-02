@@ -1,0 +1,450 @@
+{
+  "id": "wu4",
+  "level": 1,
+  "host": "rashid",
+  "title": "Numbers & money",
+  "chapter": "Chapter 4 · Chacha Rashid's shop",
+  "story": "Chacha Rashid's corner shop is the best place to learn numbers.",
+  "description": "Count from 1 to 10, then hundred, rupees, cheap and expensive.",
+  "lessons": [
+    {
+      "id": "w10",
+      "kind": "words",
+      "title": "Numbers 1–5",
+      "objective": "Count from one to five.",
+      "phrases": [
+        {
+          "id": "v-ek",
+          "emoji": "1️⃣",
+          "roman": "ek",
+          "urdu": "ایک",
+          "en": "one",
+          "kind": "word"
+        },
+        {
+          "id": "v-do",
+          "emoji": "2️⃣",
+          "roman": "do",
+          "urdu": "دو",
+          "en": "two",
+          "kind": "word"
+        },
+        {
+          "id": "v-teen",
+          "emoji": "3️⃣",
+          "roman": "teen",
+          "urdu": "تین",
+          "en": "three",
+          "kind": "word",
+          "note": "Soft t — your tongue touches the back of your top teeth."
+        },
+        {
+          "id": "v-chaar",
+          "emoji": "4️⃣",
+          "roman": "chaar",
+          "urdu": "چار",
+          "en": "four",
+          "kind": "word",
+          "note": "Long \"aa\", like \"father\"."
+        },
+        {
+          "id": "v-paanch",
+          "emoji": "5️⃣",
+          "roman": "paanch",
+          "urdu": "پانچ",
+          "en": "five",
+          "kind": "word"
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w10-1",
+          "context": [
+            {
+              "speaker": "Chacha Rashid",
+              "roman": "Ek?",
+              "urdu": "ایک؟",
+              "en": "One?"
+            }
+          ],
+          "prompt": "You want two mangoes. Chacha Rashid holds up one.",
+          "options": [
+            {
+              "roman": "Nahi, do.",
+              "urdu": "نہیں، دو۔",
+              "en": "No, two."
+            },
+            {
+              "roman": "Ji, ek.",
+              "urdu": "جی، ایک۔",
+              "en": "Yes, one."
+            },
+            {
+              "roman": "Nahi, paanch.",
+              "urdu": "نہیں، پانچ۔",
+              "en": "No, five."
+            }
+          ],
+          "answer": 0,
+          "explain": "ek = 1, do = 2, paanch = 5."
+        },
+        {
+          "type": "complete",
+          "id": "x-w10-2",
+          "context": [
+            {
+              "speaker": "Chacha Rashid",
+              "roman": "Chai?",
+              "urdu": "چائے؟",
+              "en": "Tea?"
+            }
+          ],
+          "prompt": "Chacha Rashid offers tea. You and Bilal both want some.",
+          "options": [
+            {
+              "roman": "Ji, teen chai.",
+              "urdu": "جی، تین چائے۔",
+              "en": "Yes, three teas."
+            },
+            {
+              "roman": "Nahi, shukriya.",
+              "urdu": "نہیں، شکریہ۔",
+              "en": "No, thank you."
+            },
+            {
+              "roman": "Ji, do chai.",
+              "urdu": "جی، دو چائے۔",
+              "en": "Yes, two teas."
+            }
+          ],
+          "answer": 2,
+          "explain": "Two people, two teas: \"do chai\". The number goes first, like English."
+        }
+      ]
+    },
+    {
+      "id": "w11",
+      "kind": "words",
+      "title": "Numbers 6–10",
+      "objective": "Count from six to ten.",
+      "phrases": [
+        {
+          "id": "v-chhe",
+          "emoji": "6️⃣",
+          "roman": "chhe",
+          "urdu": "چھ",
+          "en": "six",
+          "kind": "word",
+          "note": "ch + a puff of air."
+        },
+        {
+          "id": "v-saat",
+          "emoji": "7️⃣",
+          "roman": "saat",
+          "urdu": "سات",
+          "en": "seven",
+          "kind": "word"
+        },
+        {
+          "id": "v-aath",
+          "emoji": "8️⃣",
+          "roman": "aath",
+          "urdu": "آٹھ",
+          "en": "eight",
+          "kind": "word",
+          "note": "Ends in a t with the tongue curled back, plus a puff of air."
+        },
+        {
+          "id": "v-nau",
+          "emoji": "9️⃣",
+          "roman": "nau",
+          "urdu": "نو",
+          "en": "nine",
+          "kind": "word"
+        },
+        {
+          "id": "v-das",
+          "emoji": "🔟",
+          "roman": "das",
+          "urdu": "دس",
+          "en": "ten",
+          "kind": "word"
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w11-1",
+          "context": [],
+          "prompt": "At the roti shop next to Chacha Rashid's, you need six rotis for the family.",
+          "options": [
+            {
+              "roman": "Saat roti, please.",
+              "urdu": "سات روٹی، پلیز۔",
+              "en": "Seven rotis, please."
+            },
+            {
+              "roman": "Aath roti, please.",
+              "urdu": "آٹھ روٹی، پلیز۔",
+              "en": "Eight rotis, please."
+            },
+            {
+              "roman": "Chhe roti, please.",
+              "urdu": "چھ روٹی، پلیز۔",
+              "en": "Six rotis, please."
+            }
+          ],
+          "answer": 2,
+          "explain": "chhe = 6, saat = 7, aath = 8."
+        }
+      ]
+    },
+    {
+      "id": "w12",
+      "kind": "words",
+      "title": "Money",
+      "objective": "Talk about prices.",
+      "phrases": [
+        {
+          "id": "v-sau",
+          "emoji": "💯",
+          "roman": "sau",
+          "urdu": "سو",
+          "en": "hundred",
+          "kind": "word"
+        },
+        {
+          "id": "v-rupay",
+          "emoji": "💵",
+          "roman": "rupay",
+          "urdu": "روپے",
+          "en": "rupees",
+          "kind": "word",
+          "note": "The money of Pakistan."
+        },
+        {
+          "id": "v-sasta",
+          "emoji": "🪙",
+          "roman": "sasta",
+          "urdu": "سستا",
+          "en": "cheap",
+          "kind": "word"
+        },
+        {
+          "id": "v-mehenga",
+          "emoji": "💎",
+          "roman": "mehenga",
+          "urdu": "مہنگا",
+          "en": "expensive",
+          "kind": "word"
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w12-1",
+          "context": [
+            {
+              "speaker": "Chacha Rashid",
+              "roman": "Yeh paanch sau rupay ka hai.",
+              "urdu": "یہ پانچ سو روپے کا ہے۔",
+              "en": "This one's five hundred rupees."
+            }
+          ],
+          "prompt": "That's too much for you.",
+          "options": [
+            {
+              "roman": "Paanch sau? Mehenga hai!",
+              "urdu": "پانچ سو؟ مہنگا ہے!",
+              "en": "Five hundred? That's expensive!"
+            },
+            {
+              "roman": "Ji, sasta hai!",
+              "urdu": "جی، سستا ہے!",
+              "en": "Yes, it's cheap!"
+            },
+            {
+              "roman": "Koi baat nahi.",
+              "urdu": "کوئی بات نہیں۔",
+              "en": "No problem."
+            }
+          ],
+          "answer": 0,
+          "explain": "mehenga = expensive, sasta = cheap. Saying \"mehenga hai\" is how bargaining starts."
+        },
+        {
+          "type": "complete",
+          "id": "x-w12-2",
+          "context": [
+            {
+              "speaker": "Chacha Rashid",
+              "roman": "Das rupay. Sasta hai!",
+              "urdu": "دس روپے۔ سستا ہے!",
+              "en": "Ten rupees. It's cheap!"
+            }
+          ],
+          "prompt": "Ten rupees is fine. Agree and thank him.",
+          "options": [
+            {
+              "roman": "Nahi, mehenga hai!",
+              "urdu": "نہیں، مہنگا ہے!",
+              "en": "No, it's expensive!"
+            },
+            {
+              "roman": "Theek hai, shukriya!",
+              "urdu": "ٹھیک ہے، شکریہ!",
+              "en": "Okay, thank you!"
+            },
+            {
+              "roman": "Koi baat nahi.",
+              "urdu": "کوئی بات نہیں۔",
+              "en": "No problem."
+            }
+          ],
+          "answer": 1,
+          "explain": "\"Theek hai\" = okay, fine by me."
+        }
+      ]
+    },
+    {
+      "id": "w32",
+      "kind": "words",
+      "title": "Paying",
+      "objective": "Talk about money, the bill and how you will pay.",
+      "phrases": [
+        {
+          "id": "v-paise",
+          "emoji": "💸",
+          "roman": "paise",
+          "urdu": "پیسے",
+          "en": "money",
+          "kind": "word",
+          "note": "Paise means money in general. Rupay is the currency itself.",
+          "accept": [
+            "paisay",
+            "pesay",
+            "pese"
+          ]
+        },
+        {
+          "id": "v-bill",
+          "emoji": "🧾",
+          "roman": "bill",
+          "urdu": "بل",
+          "en": "bill",
+          "kind": "word"
+        },
+        {
+          "id": "v-cash",
+          "emoji": "👛",
+          "roman": "cash",
+          "urdu": "کیش",
+          "en": "cash",
+          "kind": "word"
+        },
+        {
+          "id": "v-card",
+          "emoji": "💳",
+          "roman": "card",
+          "urdu": "کارڈ",
+          "en": "card",
+          "kind": "word"
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w32-1",
+          "context": [
+            {
+              "speaker": "Chacha Rashid",
+              "roman": "Cash? Card?",
+              "urdu": "کیش؟ کارڈ؟",
+              "en": "Cash? Card?"
+            }
+          ],
+          "prompt": "You are paying at Chacha Rashid's shop. You only have your bank card with you.",
+          "options": [
+            {
+              "roman": "Card, shukriya.",
+              "urdu": "کارڈ، شکریہ۔",
+              "en": "Card, thank you."
+            },
+            {
+              "roman": "Cash, shukriya.",
+              "urdu": "کیش، شکریہ۔",
+              "en": "Cash, thank you."
+            },
+            {
+              "roman": "Nahi, mehenga.",
+              "urdu": "نہیں، مہنگا۔",
+              "en": "No, it's expensive."
+            }
+          ],
+          "answer": 0,
+          "explain": "Everyone uses the English words: cash and card."
+        },
+        {
+          "type": "complete",
+          "id": "x-w32-2",
+          "context": [
+            {
+              "speaker": "Chacha Rashid",
+              "roman": "Sorry, card nahi. Cash?",
+              "urdu": "سوری، کارڈ نہیں۔ کیش؟",
+              "en": "Sorry, no card. Cash?"
+            }
+          ],
+          "prompt": "Chacha Rashid's card machine isn't working. Luckily you have money in your pocket.",
+          "options": [
+            {
+              "roman": "Ji, card, please.",
+              "urdu": "جی، کارڈ، پلیز۔",
+              "en": "Yes, card, please."
+            },
+            {
+              "roman": "Nahi, paise nahi.",
+              "urdu": "نہیں، پیسے نہیں۔",
+              "en": "No, I have no money."
+            },
+            {
+              "roman": "Koi baat nahi. Cash.",
+              "urdu": "کوئی بات نہیں۔ کیش۔",
+              "en": "No problem. Cash."
+            }
+          ],
+          "answer": 2,
+          "explain": "\"Koi baat nahi\" = no problem. Then say how you will pay: cash."
+        }
+      ]
+    }
+  ],
+  "guide": [
+    {
+      "title": "Counting",
+      "body": "Numbers go before things, like English: do chai = two teas.",
+      "examples": [
+        "v-ek",
+        "v-do",
+        "v-paanch"
+      ]
+    },
+    {
+      "title": "Hundreds",
+      "body": "Put a number before sau: paanch sau = five hundred. Prices end with rupay.",
+      "examples": [
+        "v-sau",
+        "v-rupay"
+      ]
+    },
+    {
+      "title": "Cheap or expensive?",
+      "body": "In a bazaar you'll hear mehenga (expensive) a lot — usually from the customer!",
+      "examples": [
+        "v-sasta",
+        "v-mehenga"
+      ]
+    }
+  ]
+}

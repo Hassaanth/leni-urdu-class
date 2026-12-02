@@ -1,0 +1,418 @@
+{
+  "id": "wu11",
+  "level": 2,
+  "host": "dada",
+  "title": "Body and health",
+  "chapter": "Chapter 12 · Dada ji is not well",
+  "story": "Dada ji is not feeling well. Sit with him, learn the words for what hurts, and make sure he rests.",
+  "description": "Head, eye, ear, hand, foot — pain, fever, cough, a cold — and doctor, medicine, hospital and rest.",
+  "lessons": [
+    {
+      "id": "w42",
+      "kind": "words",
+      "title": "Body",
+      "objective": "Name the parts of the body.",
+      "phrases": [
+        {
+          "id": "v-sir",
+          "emoji": "💆",
+          "roman": "sir",
+          "urdu": "سر",
+          "en": "head",
+          "kind": "word",
+          "note": "Sir means head. It sounds like the English word sir, but it is a different word.",
+          "accept": [
+            "sar"
+          ]
+        },
+        {
+          "id": "v-aankh",
+          "emoji": "👁️",
+          "roman": "aankh",
+          "urdu": "آنکھ",
+          "en": "eye",
+          "kind": "word",
+          "accept": [
+            "ankh"
+          ]
+        },
+        {
+          "id": "v-kaan",
+          "emoji": "🦻",
+          "roman": "kaan",
+          "urdu": "کان",
+          "en": "ear",
+          "kind": "word",
+          "accept": [
+            "kan"
+          ]
+        },
+        {
+          "id": "v-haath",
+          "emoji": "👐",
+          "roman": "haath",
+          "urdu": "ہاتھ",
+          "en": "hand",
+          "kind": "word",
+          "note": "The th in haath is t with a puff of air, not the English th.",
+          "accept": [
+            "hath"
+          ]
+        },
+        {
+          "id": "v-pair",
+          "emoji": "🦶",
+          "roman": "pair",
+          "urdu": "پیر",
+          "en": "foot",
+          "kind": "word",
+          "note": "Pair means foot. In Urdu script it is spelled the same as peer (Monday).",
+          "accept": [
+            "per"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w42-1",
+          "context": [
+            {
+              "speaker": "Dada ji",
+              "roman": "Yeh kya hai?",
+              "urdu": "یہ کیا ہے؟",
+              "en": "What's this?"
+            }
+          ],
+          "prompt": "Dada ji is testing your new words. He points at his ear.",
+          "options": [
+            {
+              "roman": "Yeh aankh hai.",
+              "urdu": "یہ آنکھ ہے۔",
+              "en": "It's an eye."
+            },
+            {
+              "roman": "Yeh kaan hai.",
+              "urdu": "یہ کان ہے۔",
+              "en": "It's an ear."
+            },
+            {
+              "roman": "Yeh haath hai.",
+              "urdu": "یہ ہاتھ ہے۔",
+              "en": "It's a hand."
+            }
+          ],
+          "answer": 1,
+          "explain": "\"Kaan\" = ear. Aankh is eye."
+        },
+        {
+          "type": "complete",
+          "id": "x-w42-2",
+          "context": [
+            {
+              "speaker": "Dada ji",
+              "roman": "Aap ka haath chhota hai, mera haath bara hai!",
+              "urdu": "آپ کا ہاتھ چھوٹا ہے، میرا ہاتھ بڑا ہے!",
+              "en": "Your hand is small, my hand is big!"
+            }
+          ],
+          "prompt": "Dada ji holds his hand up against yours and laughs.",
+          "options": [
+            {
+              "roman": "Ji, aap ka haath bohat bara hai!",
+              "urdu": "جی، آپ کا ہاتھ بہت بڑا ہے!",
+              "en": "Yes, your hand is very big!"
+            },
+            {
+              "roman": "Nahi, mera sir bara hai.",
+              "urdu": "نہیں، میرا سر بڑا ہے۔",
+              "en": "No, my head is big."
+            },
+            {
+              "roman": "Ji, mera pair chhota hai.",
+              "urdu": "جی، میرا پیر چھوٹا ہے۔",
+              "en": "Yes, my foot is small."
+            }
+          ],
+          "answer": 0,
+          "explain": "\"Haath\" = hand. \"Aap ka haath\" = your hand."
+        }
+      ]
+    },
+    {
+      "id": "w43",
+      "kind": "words",
+      "title": "Feeling ill",
+      "objective": "Say what's wrong when you are ill.",
+      "phrases": [
+        {
+          "id": "v-dard",
+          "emoji": "🤕",
+          "roman": "dard",
+          "urdu": "درد",
+          "en": "pain",
+          "kind": "word",
+          "note": "Put the place first: sir dard = a headache."
+        },
+        {
+          "id": "v-bukhaar",
+          "emoji": "🌡️",
+          "roman": "bukhaar",
+          "urdu": "بخار",
+          "en": "fever",
+          "kind": "word",
+          "accept": [
+            "bukhar"
+          ]
+        },
+        {
+          "id": "v-khaansi",
+          "emoji": "😷",
+          "roman": "khaansi",
+          "urdu": "کھانسی",
+          "en": "cough",
+          "kind": "word",
+          "accept": [
+            "khansi"
+          ]
+        },
+        {
+          "id": "v-zukaam",
+          "emoji": "🤧",
+          "roman": "zukaam",
+          "urdu": "زکام",
+          "en": "a cold",
+          "kind": "word",
+          "note": "Zukaam is the cold you catch. Cold weather is sardi.",
+          "accept": [
+            "zukam"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w43-1",
+          "context": [
+            {
+              "speaker": "Dada ji",
+              "roman": "Aaj main theek nahi hoon.",
+              "urdu": "آج میں ٹھیک نہیں ہوں۔",
+              "en": "I'm not well today."
+            }
+          ],
+          "prompt": "Dada ji's forehead is very hot. Ask him the right question.",
+          "options": [
+            {
+              "roman": "Kya khaansi hai?",
+              "urdu": "کیا کھانسی ہے؟",
+              "en": "Do you have a cough?"
+            },
+            {
+              "roman": "Kya bukhaar hai?",
+              "urdu": "کیا بخار ہے؟",
+              "en": "Do you have a fever?"
+            },
+            {
+              "roman": "Main bhi khush hoon!",
+              "urdu": "میں بھی خوش ہوں!",
+              "en": "I'm happy too!"
+            }
+          ],
+          "answer": 1,
+          "explain": "\"Bukhaar\" = fever. \"Kya ... hai?\" turns it into a question."
+        },
+        {
+          "type": "complete",
+          "id": "x-w43-2",
+          "context": [
+            {
+              "speaker": "Dada ji",
+              "roman": "Bukhaar nahi, sirf zukaam hai.",
+              "urdu": "بخار نہیں، صرف زکام ہے۔",
+              "en": "Not a fever, just a cold."
+            }
+          ],
+          "prompt": "Dada ji has a cold. Offer him something warm to drink.",
+          "options": [
+            {
+              "roman": "Thanda paani?",
+              "urdu": "ٹھنڈا پانی؟",
+              "en": "Cold water?"
+            },
+            {
+              "roman": "Zyada mirch?",
+              "urdu": "زیادہ مرچ؟",
+              "en": "More chilli?"
+            },
+            {
+              "roman": "Garam chai?",
+              "urdu": "گرم چائے؟",
+              "en": "Hot tea?"
+            }
+          ],
+          "answer": 2,
+          "explain": "\"Garam chai\" = hot tea: the Pakistani answer to every zukaam."
+        }
+      ]
+    },
+    {
+      "id": "w44",
+      "kind": "words",
+      "title": "At the doctor",
+      "objective": "Talk about the doctor, medicine and rest.",
+      "phrases": [
+        {
+          "id": "v-doctor",
+          "emoji": "👨‍⚕️",
+          "roman": "doctor",
+          "urdu": "ڈاکٹر",
+          "en": "doctor",
+          "kind": "word",
+          "accept": [
+            "daktar"
+          ]
+        },
+        {
+          "id": "v-dawai",
+          "emoji": "💊",
+          "roman": "dawai",
+          "urdu": "دوائی",
+          "en": "medicine",
+          "kind": "word",
+          "note": "You will also hear dawa. Both mean medicine.",
+          "accept": [
+            "dawaai",
+            "dawa"
+          ]
+        },
+        {
+          "id": "v-hospital",
+          "emoji": "🏥",
+          "roman": "hospital",
+          "urdu": "ہسپتال",
+          "en": "hospital",
+          "kind": "word",
+          "accept": [
+            "haspatal",
+            "aspatal"
+          ]
+        },
+        {
+          "id": "v-aaraam",
+          "emoji": "🛋️",
+          "roman": "aaraam",
+          "urdu": "آرام",
+          "en": "rest",
+          "kind": "word",
+          "accept": [
+            "aram",
+            "araam"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w44-1",
+          "context": [
+            {
+              "speaker": "Dada ji",
+              "roman": "Mujhe dawai chahiye.",
+              "urdu": "مجھے دوائی چاہیے۔",
+              "en": "I need my medicine."
+            }
+          ],
+          "prompt": "You find a box of pills on Dada ji's table and hold it up.",
+          "options": [
+            {
+              "roman": "Hospital kahan hai?",
+              "urdu": "ہسپتال کہاں ہے؟",
+              "en": "Where is the hospital?"
+            },
+            {
+              "roman": "Yeh doctor hai?",
+              "urdu": "یہ ڈاکٹر ہے؟",
+              "en": "Is this the doctor?"
+            },
+            {
+              "roman": "Yeh dawai hai?",
+              "urdu": "یہ دوائی ہے؟",
+              "en": "Is this the medicine?"
+            }
+          ],
+          "answer": 2,
+          "explain": "\"Dawai\" = medicine. \"Yeh dawai hai?\" = is this the medicine?"
+        },
+        {
+          "type": "complete",
+          "id": "x-w44-2",
+          "context": [
+            {
+              "speaker": "Dada ji",
+              "roman": "Main theek hoon! Bazaar?",
+              "urdu": "میں ٹھیک ہوں! بازار؟",
+              "en": "I'm fine! The market?"
+            }
+          ],
+          "prompt": "Dada ji is still unwell but wants to go to the market. The doctor said he must rest.",
+          "options": [
+            {
+              "roman": "Ji, bazaar! Abhi.",
+              "urdu": "جی، بازار! ابھی۔",
+              "en": "Yes, the market! Right now."
+            },
+            {
+              "roman": "Nahi, Dada ji! Aaj sirf aaraam.",
+              "urdu": "نہیں، دادا جی! آج صرف آرام۔",
+              "en": "No, Dada ji! Only rest today."
+            },
+            {
+              "roman": "Doctor kahan hai?",
+              "urdu": "ڈاکٹر کہاں ہے؟",
+              "en": "Where is the doctor?"
+            }
+          ],
+          "answer": 1,
+          "explain": "\"Aaraam\" = rest. \"Aaj sirf aaraam\" = only rest today."
+        }
+      ]
+    }
+  ],
+  "guide": [
+    {
+      "title": "Saying what's wrong",
+      "body": "Mujhe bukhaar hai = I have a fever (literally \"to me, fever is\"). It works the same with khaansi (cough) and zukaam (a cold).",
+      "examples": [
+        "v-bukhaar",
+        "v-khaansi",
+        "v-zukaam"
+      ]
+    },
+    {
+      "title": "Words that look like others",
+      "body": "Sir (head) sounds like the English \"sir\". Pair (foot) is spelled the same as peer (Monday). The sentence tells you which one is meant.",
+      "examples": [
+        "v-sir",
+        "v-pair"
+      ]
+    },
+    {
+      "title": "Pain",
+      "body": "Dard is pain. Put the place first: sir dard = a headache.",
+      "examples": [
+        "v-dard",
+        "v-sir"
+      ]
+    },
+    {
+      "title": "At the doctor",
+      "body": "Doctor and hospital are the English words. Dawai is medicine, and aaraam is rest: what every Pakistani elder prescribes.",
+      "examples": [
+        "v-doctor",
+        "v-dawai",
+        "v-aaraam"
+      ]
+    }
+  ]
+}

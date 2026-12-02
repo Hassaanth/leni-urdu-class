@@ -1,0 +1,417 @@
+{
+  "id": "wu10",
+  "level": 2,
+  "host": "bilal",
+  "title": "At home",
+  "chapter": "Chapter 11 · Round the house",
+  "story": "Bilal shows you round the house: the kitchen, the washroom, the fan in your room. Then the power goes, and you learn what everyone says when it does.",
+  "description": "Kitchen, washroom, inside, outside, fan, window, key, lock, cupboard — and the power, electricity, AC, TV and charger.",
+  "lessons": [
+    {
+      "id": "w39",
+      "kind": "words",
+      "title": "Rooms",
+      "objective": "Find your way round the house.",
+      "phrases": [
+        {
+          "id": "v-kitchen",
+          "emoji": "🍳",
+          "roman": "kitchen",
+          "urdu": "کچن",
+          "en": "kitchen",
+          "kind": "word"
+        },
+        {
+          "id": "v-washroom",
+          "emoji": "🚻",
+          "roman": "washroom",
+          "urdu": "واش روم",
+          "en": "washroom",
+          "kind": "word",
+          "note": "Pakistanis say the English word \"washroom\".",
+          "accept": [
+            "wash room"
+          ]
+        },
+        {
+          "id": "v-andar",
+          "emoji": "📥",
+          "roman": "andar",
+          "urdu": "اندر",
+          "en": "inside",
+          "kind": "word",
+          "accept": [
+            "ander"
+          ]
+        },
+        {
+          "id": "v-bahar",
+          "emoji": "📤",
+          "roman": "bahar",
+          "urdu": "باہر",
+          "en": "outside",
+          "kind": "word",
+          "accept": [
+            "baahar",
+            "bahir"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w39-1",
+          "context": [
+            {
+              "speaker": "Bilal",
+              "roman": "Ammi kahan hain?",
+              "urdu": "امی کہاں ہیں؟",
+              "en": "Where's Mum?"
+            }
+          ],
+          "prompt": "Bilal is out in the garden, looking for his mum. You just saw Khala go into the house.",
+          "options": [
+            {
+              "roman": "Khala bahar hain.",
+              "urdu": "خالہ باہر ہیں۔",
+              "en": "Khala is outside."
+            },
+            {
+              "roman": "Washroom kahan hai?",
+              "urdu": "واش روم کہاں ہے؟",
+              "en": "Where is the washroom?"
+            },
+            {
+              "roman": "Khala andar hain.",
+              "urdu": "خالہ اندر ہیں۔",
+              "en": "Khala is inside."
+            }
+          ],
+          "answer": 2,
+          "explain": "\"Andar\" = inside, \"bahar\" = outside. \"Hain\" is the polite \"is\" for an elder."
+        },
+        {
+          "type": "complete",
+          "id": "x-w39-2",
+          "context": [
+            {
+              "speaker": "Bilal",
+              "roman": "Kuch chahiye?",
+              "urdu": "کچھ چاہیے؟",
+              "en": "Do you need anything?"
+            }
+          ],
+          "prompt": "You've just arrived at Bilal's house and really need the toilet.",
+          "options": [
+            {
+              "roman": "Ji, washroom kahan hai?",
+              "urdu": "جی، واش روم کہاں ہے؟",
+              "en": "Yes, where is the washroom?"
+            },
+            {
+              "roman": "Ji, kitchen bara hai.",
+              "urdu": "جی، کچن بڑا ہے۔",
+              "en": "Yes, the kitchen is big."
+            },
+            {
+              "roman": "Nahi, Khala andar hain.",
+              "urdu": "نہیں، خالہ اندر ہیں۔",
+              "en": "No, Khala is inside."
+            }
+          ],
+          "answer": 0,
+          "explain": "\"Washroom kahan hai?\" = where is the washroom? It is the polite word to use."
+        }
+      ]
+    },
+    {
+      "id": "w40",
+      "kind": "words",
+      "title": "Things at home",
+      "objective": "Name the things in your room.",
+      "phrases": [
+        {
+          "id": "v-pankha",
+          "emoji": "🌀",
+          "roman": "pankha",
+          "urdu": "پنکھا",
+          "en": "fan",
+          "kind": "word"
+        },
+        {
+          "id": "v-khirki",
+          "emoji": "🪟",
+          "roman": "khirki",
+          "urdu": "کھڑکی",
+          "en": "window",
+          "kind": "word",
+          "accept": [
+            "khidki"
+          ]
+        },
+        {
+          "id": "v-chaabi",
+          "emoji": "🔑",
+          "roman": "chaabi",
+          "urdu": "چابی",
+          "en": "key",
+          "kind": "word",
+          "accept": [
+            "chabi"
+          ]
+        },
+        {
+          "id": "v-taala",
+          "emoji": "🔒",
+          "roman": "taala",
+          "urdu": "تالا",
+          "en": "lock",
+          "kind": "word",
+          "accept": [
+            "tala"
+          ]
+        },
+        {
+          "id": "v-almaari",
+          "emoji": "🗄️",
+          "roman": "almaari",
+          "urdu": "الماری",
+          "en": "cupboard",
+          "kind": "word",
+          "accept": [
+            "almari"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w40-1",
+          "context": [
+            {
+              "speaker": "Bilal",
+              "roman": "Kya chahiye?",
+              "urdu": "کیا چاہیے؟",
+              "en": "What do you need?"
+            }
+          ],
+          "prompt": "You want to open the cupboard in your room, but it's locked.",
+          "options": [
+            {
+              "roman": "Mujhe pankha chahiye.",
+              "urdu": "مجھے پنکھا چاہیے۔",
+              "en": "I need the fan."
+            },
+            {
+              "roman": "Mujhe chaabi chahiye.",
+              "urdu": "مجھے چابی چاہیے۔",
+              "en": "I need the key."
+            },
+            {
+              "roman": "Mujhe khirki chahiye.",
+              "urdu": "مجھے کھڑکی چاہیے۔",
+              "en": "I need the window."
+            }
+          ],
+          "answer": 1,
+          "explain": "\"Chaabi\" = key. The lock it opens is a taala."
+        },
+        {
+          "type": "complete",
+          "id": "x-w40-2",
+          "context": [
+            {
+              "speaker": "Bilal",
+              "roman": "Pankha ya khirki?",
+              "urdu": "پنکھا یا کھڑکی؟",
+              "en": "The fan or the window?"
+            }
+          ],
+          "prompt": "Your room is stuffy. Bilal asks if you want the fan on or the window open. It's dusty outside.",
+          "options": [
+            {
+              "roman": "Pankha, please!",
+              "urdu": "پنکھا، پلیز!",
+              "en": "The fan, please!"
+            },
+            {
+              "roman": "Khirki, please.",
+              "urdu": "کھڑکی، پلیز۔",
+              "en": "The window, please."
+            },
+            {
+              "roman": "Taala, please.",
+              "urdu": "تالا، پلیز۔",
+              "en": "The lock, please."
+            }
+          ],
+          "answer": 0,
+          "explain": "\"Pankha\" = fan. Almost every Pakistani room has a ceiling pankha."
+        }
+      ]
+    },
+    {
+      "id": "w41",
+      "kind": "words",
+      "title": "Light's gone!",
+      "objective": "Talk about a power cut and the things that stop.",
+      "phrases": [
+        {
+          "id": "v-light",
+          "emoji": "💡",
+          "roman": "light",
+          "urdu": "لائٹ",
+          "en": "the power / a light",
+          "kind": "word",
+          "note": "\"Light\" is what people say when the power goes: light nahi hai = the power is off."
+        },
+        {
+          "id": "v-bijli",
+          "emoji": "⚡",
+          "roman": "bijli",
+          "urdu": "بجلی",
+          "en": "electricity",
+          "kind": "word",
+          "note": "Bijli is the proper word for electricity. In everyday talk people usually say light."
+        },
+        {
+          "id": "v-ac",
+          "emoji": "❄️",
+          "roman": "AC",
+          "urdu": "اے سی",
+          "en": "air conditioner",
+          "kind": "word",
+          "accept": [
+            "A.C.",
+            "ay see"
+          ]
+        },
+        {
+          "id": "v-tv",
+          "emoji": "📺",
+          "roman": "TV",
+          "urdu": "ٹی وی",
+          "en": "TV",
+          "kind": "word",
+          "accept": [
+            "T.V.",
+            "tee vee"
+          ]
+        },
+        {
+          "id": "v-charger",
+          "emoji": "🔌",
+          "roman": "charger",
+          "urdu": "چارجر",
+          "en": "charger",
+          "kind": "word",
+          "accept": [
+            "charjer"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w41-1",
+          "context": [
+            {
+              "speaker": "Bilal",
+              "roman": "Phone theek hai?",
+              "urdu": "فون ٹھیک ہے؟",
+              "en": "Is your phone okay?"
+            }
+          ],
+          "prompt": "Your phone died during the power cut. Now the lights are back on.",
+          "options": [
+            {
+              "roman": "Ji, TV theek hai.",
+              "urdu": "جی، ٹی وی ٹھیک ہے۔",
+              "en": "Yes, the TV is fine."
+            },
+            {
+              "roman": "Nahi. Charger kahan hai?",
+              "urdu": "نہیں۔ چارجر کہاں ہے؟",
+              "en": "No. Where's the charger?"
+            },
+            {
+              "roman": "Ji, AC bohat thanda hai.",
+              "urdu": "جی، اے سی بہت ٹھنڈا ہے۔",
+              "en": "Yes, the AC is very cold."
+            }
+          ],
+          "answer": 1,
+          "explain": "\"Charger kahan hai?\" = where is the charger? Charger is said just like English."
+        },
+        {
+          "type": "complete",
+          "id": "x-w41-2",
+          "context": [
+            {
+              "speaker": "Bilal",
+              "roman": "Light nahi hai!",
+              "urdu": "لائٹ نہیں ہے!",
+              "en": "The power's gone!"
+            }
+          ],
+          "prompt": "Later that evening the power cuts out again. The AC and the fan both stop.",
+          "options": [
+            {
+              "roman": "Mujhe TV pasand hai.",
+              "urdu": "مجھے ٹی وی پسند ہے۔",
+              "en": "I like the TV."
+            },
+            {
+              "roman": "Phone theek hai.",
+              "urdu": "فون ٹھیک ہے۔",
+              "en": "The phone is fine."
+            },
+            {
+              "roman": "AC nahi, pankha bhi nahi!",
+              "urdu": "اے سی نہیں، پنکھا بھی نہیں!",
+              "en": "No AC, and no fan either!"
+            }
+          ],
+          "answer": 2,
+          "explain": "\"Light nahi hai\" = the power is off. \"Bhi nahi\" = not ... either."
+        }
+      ]
+    }
+  ],
+  "guide": [
+    {
+      "title": "English words at home",
+      "body": "Kitchen, washroom, AC, TV and charger are said just like English. That is how everyone says them.",
+      "examples": [
+        "v-kitchen",
+        "v-washroom",
+        "v-charger"
+      ]
+    },
+    {
+      "title": "When the power goes",
+      "body": "Power cuts happen a lot in Pakistan. People say \"light nahi hai\" = the power is off. Bijli is the proper word for electricity.",
+      "examples": [
+        "v-light",
+        "v-bijli"
+      ]
+    },
+    {
+      "title": "Inside and outside",
+      "body": "Andar (inside) and bahar (outside) come after the person or thing: Khala andar hain = Khala is inside.",
+      "examples": [
+        "v-andar",
+        "v-bahar"
+      ]
+    },
+    {
+      "title": "Key and lock",
+      "body": "Chaabi (key) and taala (lock) go together. The almaari (cupboard) in your room usually has both.",
+      "examples": [
+        "v-chaabi",
+        "v-taala",
+        "v-almaari"
+      ]
+    }
+  ]
+}

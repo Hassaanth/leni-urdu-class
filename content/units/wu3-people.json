@@ -1,0 +1,501 @@
+{
+  "id": "wu3",
+  "level": 1,
+  "host": "zara",
+  "title": "People",
+  "chapter": "Chapter 3 · Meet the family",
+  "story": "Little Zara introduces everyone in the house — learn who's who.",
+  "description": "Mum, dad, brother, sister, friend, child — and my, your, name and home.",
+  "lessons": [
+    {
+      "id": "w7",
+      "kind": "words",
+      "title": "Family",
+      "objective": "Name the people in a family.",
+      "phrases": [
+        {
+          "id": "v-ammi",
+          "emoji": "👩",
+          "roman": "ammi",
+          "urdu": "امی",
+          "en": "mum",
+          "kind": "word"
+        },
+        {
+          "id": "v-abbu",
+          "emoji": "👨",
+          "roman": "abbu",
+          "urdu": "ابو",
+          "en": "dad",
+          "kind": "word"
+        },
+        {
+          "id": "v-bhai",
+          "emoji": "👦",
+          "roman": "bhai",
+          "urdu": "بھائی",
+          "en": "brother",
+          "kind": "word",
+          "note": "People also call any man \"bhai\" to be friendly — like \"mate\"."
+        },
+        {
+          "id": "v-behen",
+          "emoji": "👧",
+          "roman": "behen",
+          "urdu": "بہن",
+          "en": "sister",
+          "kind": "word"
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w7-1",
+          "context": [
+            {
+              "speaker": "Zara",
+              "roman": "Ammi?",
+              "urdu": "امی؟",
+              "en": "Is it your mum?"
+            }
+          ],
+          "prompt": "Your phone rings and Zara asks if it's your mum. It's your dad.",
+          "options": [
+            {
+              "roman": "Ji, ammi.",
+              "urdu": "جی، امی۔",
+              "en": "Yes, it's my mum."
+            },
+            {
+              "roman": "Nahi, abbu.",
+              "urdu": "نہیں، ابو۔",
+              "en": "No, it's my dad."
+            },
+            {
+              "roman": "Shukriya, Zara!",
+              "urdu": "شکریہ، زارا!",
+              "en": "Thank you, Zara!"
+            }
+          ],
+          "answer": 1,
+          "explain": "ammi = mum, abbu = dad. A short \"Nahi, abbu\" is exactly how people answer."
+        }
+      ]
+    },
+    {
+      "id": "w8",
+      "kind": "words",
+      "title": "People",
+      "objective": "Name people around you.",
+      "phrases": [
+        {
+          "id": "v-dost",
+          "emoji": "🤝",
+          "roman": "dost",
+          "urdu": "دوست",
+          "en": "friend",
+          "kind": "word"
+        },
+        {
+          "id": "v-bachcha",
+          "emoji": "👶",
+          "roman": "bachcha",
+          "urdu": "بچہ",
+          "en": "child",
+          "kind": "word"
+        },
+        {
+          "id": "v-aadmi",
+          "emoji": "🧔",
+          "roman": "aadmi",
+          "urdu": "آدمی",
+          "en": "man",
+          "kind": "word"
+        },
+        {
+          "id": "v-aurat",
+          "emoji": "👩‍🦱",
+          "roman": "aurat",
+          "urdu": "عورت",
+          "en": "woman",
+          "kind": "word"
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w8-1",
+          "context": [],
+          "prompt": "A man is at the door and Zara looks at you, unsure. Tell her: \"He's a friend.\"",
+          "options": [
+            {
+              "roman": "Woh dost hai.",
+              "urdu": "وہ دوست ہے۔",
+              "en": "He's a friend."
+            },
+            {
+              "roman": "Woh aurat hai.",
+              "urdu": "وہ عورت ہے۔",
+              "en": "That's a woman."
+            },
+            {
+              "roman": "Woh bachcha hai.",
+              "urdu": "وہ بچہ ہے۔",
+              "en": "That's a child."
+            }
+          ],
+          "answer": 0,
+          "explain": "dost = friend, aurat = woman, bachcha = child. Woh means \"he\" or \"she\" as well as \"that\"."
+        }
+      ]
+    },
+    {
+      "id": "w27",
+      "kind": "words",
+      "title": "What to call people",
+      "objective": "Polite ways to speak to the people you meet.",
+      "phrases": [
+        {
+          "id": "v-uncle",
+          "emoji": "👨‍🦳",
+          "roman": "uncle",
+          "urdu": "انکل",
+          "en": "uncle (any older man)",
+          "kind": "word",
+          "note": "Pakistanis call any man about their parents' age \"uncle\", even a shopkeeper. Respectful and friendly.",
+          "accept": [
+            "ankal",
+            "uncle ji"
+          ]
+        },
+        {
+          "id": "v-aunty",
+          "emoji": "👩‍🦳",
+          "roman": "aunty",
+          "urdu": "آنٹی",
+          "en": "aunty (any older woman)",
+          "kind": "word",
+          "note": "Any woman about your parents' age is \"aunty\", even someone you have just met.",
+          "accept": [
+            "aunti",
+            "anti",
+            "auntie",
+            "aunty ji"
+          ]
+        },
+        {
+          "id": "v-baji",
+          "emoji": "🧕",
+          "roman": "baji",
+          "urdu": "باجی",
+          "en": "older sister (also polite to a woman)",
+          "kind": "word",
+          "note": "What you call your older sister. People also say it politely to a young woman, like \"sister\".",
+          "accept": [
+            "baaji"
+          ]
+        },
+        {
+          "id": "v-beta",
+          "emoji": "🧒",
+          "roman": "beta",
+          "urdu": "بیٹا",
+          "en": "dear / child (what elders call you)",
+          "kind": "word",
+          "note": "Literally \"son\", but elders call any young person beta, girls too. You will hear it a lot; you don't say it to elders.",
+          "accept": [
+            "bayta",
+            "baita"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w27-1",
+          "context": [],
+          "prompt": "A woman about your mum's age is standing by the gate. Get her attention politely.",
+          "options": [
+            {
+              "roman": "Beta, suniye!",
+              "urdu": "بیٹا، سنیے!",
+              "en": "Excuse me, dear!"
+            },
+            {
+              "roman": "Bhai, suniye!",
+              "urdu": "بھائی، سنیے!",
+              "en": "Excuse me, brother!"
+            },
+            {
+              "roman": "Aunty, suniye!",
+              "urdu": "آنٹی، سنیے!",
+              "en": "Excuse me, aunty!"
+            }
+          ],
+          "answer": 2,
+          "explain": "Call any woman your parents' age \"aunty\", even a stranger. \"Beta\" is what elders call you, and \"bhai\" is for a man."
+        },
+        {
+          "type": "complete",
+          "id": "x-w27-2",
+          "context": [],
+          "prompt": "An older man at the fruit stall hands you your change.",
+          "options": [
+            {
+              "roman": "Shukriya, beta!",
+              "urdu": "شکریہ، بیٹا!",
+              "en": "Thank you, dear!"
+            },
+            {
+              "roman": "Shukriya, uncle!",
+              "urdu": "شکریہ، انکل!",
+              "en": "Thank you, uncle!"
+            },
+            {
+              "roman": "Shukriya, baji!",
+              "urdu": "شکریہ، باجی!",
+              "en": "Thank you, sister!"
+            }
+          ],
+          "answer": 1,
+          "explain": "\"Uncle\" is the friendly, respectful word for any older man. \"Beta\" is how HE would talk to YOU."
+        }
+      ]
+    },
+    {
+      "id": "w31",
+      "kind": "words",
+      "title": "Grandparents",
+      "objective": "Name your grandparents on both sides.",
+      "phrases": [
+        {
+          "id": "v-dada",
+          "emoji": "👨👴",
+          "roman": "dada",
+          "urdu": "دادا",
+          "en": "grandfather (dad's father)",
+          "kind": "word",
+          "note": "Dada and dadi are your dad's parents.",
+          "accept": [
+            "daada",
+            "dada ji"
+          ]
+        },
+        {
+          "id": "v-dadi",
+          "emoji": "👨👵",
+          "roman": "dadi",
+          "urdu": "دادی",
+          "en": "grandmother (dad's mother)",
+          "kind": "word",
+          "accept": [
+            "daadi",
+            "dadi ji"
+          ]
+        },
+        {
+          "id": "v-nana",
+          "emoji": "👩👴",
+          "roman": "nana",
+          "urdu": "نانا",
+          "en": "grandfather (mum's father)",
+          "kind": "word",
+          "note": "Nana and nani are your mum's parents.",
+          "accept": [
+            "naana",
+            "nana ji"
+          ]
+        },
+        {
+          "id": "v-nani",
+          "emoji": "👩👵",
+          "roman": "nani",
+          "urdu": "نانی",
+          "en": "grandmother (mum's mother)",
+          "kind": "word",
+          "accept": [
+            "naani",
+            "nani ji"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w31-1",
+          "context": [
+            {
+              "speaker": "Zara",
+              "roman": "Yeh nana?",
+              "urdu": "یہ نانا؟",
+              "en": "Is this your nana?"
+            }
+          ],
+          "prompt": "You show Zara a photo of your dad's father on your phone.",
+          "options": [
+            {
+              "roman": "Ji, yeh nana.",
+              "urdu": "جی، یہ نانا۔",
+              "en": "Yes, this is my nana."
+            },
+            {
+              "roman": "Nahi, yeh dadi.",
+              "urdu": "نہیں، یہ دادی۔",
+              "en": "No, this is my dadi."
+            },
+            {
+              "roman": "Nahi, yeh dada.",
+              "urdu": "نہیں، یہ دادا۔",
+              "en": "No, this is my dada."
+            }
+          ],
+          "answer": 2,
+          "explain": "Your dad's father is your dada. Your mum's father is your nana."
+        },
+        {
+          "type": "complete",
+          "id": "x-w31-2",
+          "context": [
+            {
+              "speaker": "Zara",
+              "roman": "Yeh Dada ji!",
+              "urdu": "یہ دادا جی!",
+              "en": "This is Dada ji!"
+            }
+          ],
+          "prompt": "Zara points at Dada ji in an old family photo. Next to him is an old lady: Zara's dad's mother. Ask if it's her.",
+          "options": [
+            {
+              "roman": "Yeh nani?",
+              "urdu": "یہ نانی؟",
+              "en": "Is this your nani?"
+            },
+            {
+              "roman": "Yeh dadi?",
+              "urdu": "یہ دادی؟",
+              "en": "Is this your dadi?"
+            },
+            {
+              "roman": "Yeh aunty?",
+              "urdu": "یہ آنٹی؟",
+              "en": "Is this an aunty?"
+            }
+          ],
+          "answer": 1,
+          "explain": "Your dad's mother is your dadi. Nani is your mum's mother."
+        }
+      ]
+    },
+    {
+      "id": "w9",
+      "kind": "words",
+      "title": "Mine & yours",
+      "objective": "Say whose something is.",
+      "phrases": [
+        {
+          "id": "v-mera",
+          "emoji": "☝️",
+          "roman": "mera",
+          "urdu": "میرا",
+          "en": "my",
+          "kind": "word"
+        },
+        {
+          "id": "v-aapka",
+          "emoji": "🫴",
+          "roman": "aap ka",
+          "urdu": "آپ کا",
+          "en": "your",
+          "kind": "word",
+          "note": "Two words in Urdu (\"you's\"), one in English."
+        },
+        {
+          "id": "v-naam",
+          "emoji": "🏷️",
+          "roman": "naam",
+          "urdu": "نام",
+          "en": "name",
+          "kind": "word"
+        },
+        {
+          "id": "v-ghar",
+          "emoji": "🏠",
+          "roman": "ghar",
+          "urdu": "گھر",
+          "en": "home / house",
+          "kind": "word",
+          "note": "The gh is g + breath."
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w9-1",
+          "context": [
+            {
+              "speaker": "Zara",
+              "roman": "Yeh aap ka ghar hai?",
+              "urdu": "یہ آپ کا گھر ہے؟",
+              "en": "Is this your house?"
+            }
+          ],
+          "prompt": "Zara is looking at a photo of your home on your phone.",
+          "options": [
+            {
+              "roman": "Ji, yeh aap ka ghar hai.",
+              "urdu": "جی، یہ آپ کا گھر ہے۔",
+              "en": "Yes, this is your house."
+            },
+            {
+              "roman": "Ji, yeh mera ghar hai.",
+              "urdu": "جی، یہ میرا گھر ہے۔",
+              "en": "Yes, this is my house."
+            },
+            {
+              "roman": "Nahi, shukriya.",
+              "urdu": "نہیں، شکریہ۔",
+              "en": "No, thank you."
+            }
+          ],
+          "answer": 1,
+          "explain": "\"Mera ghar\" = my house. \"Aap ka ghar\" would mean YOUR house."
+        }
+      ]
+    }
+  ],
+  "guide": [
+    {
+      "title": "Family words",
+      "body": "Ammi and abbu are what most Pakistanis call their mum and dad. Bhai (brother) is also a friendly way to address any man.",
+      "examples": [
+        "v-ammi",
+        "v-abbu",
+        "v-bhai"
+      ]
+    },
+    {
+      "title": "\"My\" and \"your\"",
+      "body": "Mera = my, aap ka = your. They go BEFORE the word, just like English: mera ghar = my home.",
+      "examples": [
+        "v-mera",
+        "v-aapka"
+      ]
+    },
+    {
+      "title": "Don't worry about the script",
+      "body": "Notice that Urdu script is written right-to-left. You don't need to read it yet — the Roman Urdu is enough to start speaking.",
+      "examples": [
+        "v-naam"
+      ]
+    },
+    {
+      "title": "Uncle, aunty, baji",
+      "body": "Pakistanis rarely use first names with older people. Say uncle or aunty to anyone your parents' age, and baji to an older sister. Elders will call you beta.",
+      "examples": [
+        "v-uncle",
+        "v-aunty",
+        "v-beta"
+      ]
+    }
+  ]
+}

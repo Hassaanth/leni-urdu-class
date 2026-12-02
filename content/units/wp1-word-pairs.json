@@ -1,0 +1,421 @@
+{
+  "id": "wp1",
+  "level": 2,
+  "host": "ayesha",
+  "title": "Word pairs",
+  "chapter": "Chapter 7 · Putting words together",
+  "story": "Ayesha shows you that two words you know already make a phrase.",
+  "description": "Join words you know: hot tea, my home, two teas, very good.",
+  "lessons": [
+    {
+      "id": "p1",
+      "kind": "words",
+      "title": "Hot tea, cold water",
+      "objective": "Put a describing word before a food word.",
+      "phrases": [
+        {
+          "id": "v-garamchai",
+          "emoji": "🔥🍵",
+          "roman": "garam chai",
+          "urdu": "گرم چائے",
+          "en": "hot tea",
+          "kind": "phrase",
+          "note": "Describing word first, then the thing — just like English."
+        },
+        {
+          "id": "v-thandapaani",
+          "emoji": "🧊💧",
+          "roman": "thanda paani",
+          "urdu": "ٹھنڈا پانی",
+          "en": "cold water",
+          "kind": "phrase"
+        },
+        {
+          "id": "v-meethaaam",
+          "emoji": "🍬🥭",
+          "roman": "meetha aam",
+          "urdu": "میٹھا آم",
+          "en": "sweet mango",
+          "kind": "phrase"
+        },
+        {
+          "id": "v-mazedaarkhaana",
+          "emoji": "😋🍛",
+          "roman": "mazedaar khaana",
+          "urdu": "مزیدار کھانا",
+          "en": "tasty food",
+          "kind": "phrase"
+        }
+      ],
+      "tips": [
+        "You already know every word in this lesson. Now we put two together: describing word first, thing second — exactly like English."
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-p1-1",
+          "context": [
+            {
+              "speaker": "Ayesha",
+              "roman": "Garam chai?",
+              "urdu": "گرم چائے؟",
+              "en": "Hot tea?"
+            }
+          ],
+          "prompt": "It's a very hot afternoon. You'd like something cold.",
+          "options": [
+            {
+              "roman": "Nahi, shukriya. Thanda paani, please.",
+              "urdu": "نہیں، شکریہ۔ ٹھنڈا پانی، پلیز۔",
+              "en": "No, thanks. Cold water, please."
+            },
+            {
+              "roman": "Ji, garam chai, please.",
+              "urdu": "جی، گرم چائے، پلیز۔",
+              "en": "Yes, hot tea, please."
+            },
+            {
+              "roman": "Ji, garam paani.",
+              "urdu": "جی، گرم پانی۔",
+              "en": "Yes, hot water."
+            }
+          ],
+          "answer": 0,
+          "explain": "thanda paani = cold water, garam chai = hot tea. The describing word comes first, like English."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "kind": "words",
+      "title": "My home, your name",
+      "objective": "Say whose something is.",
+      "phrases": [
+        {
+          "id": "v-meraghar",
+          "emoji": "☝️🏠",
+          "roman": "mera ghar",
+          "urdu": "میرا گھر",
+          "en": "my home",
+          "kind": "phrase"
+        },
+        {
+          "id": "v-meradost",
+          "emoji": "☝️🤝",
+          "roman": "mera dost",
+          "urdu": "میرا دوست",
+          "en": "my friend",
+          "kind": "phrase"
+        },
+        {
+          "id": "v-aapkanaam",
+          "emoji": "🫴🏷️",
+          "roman": "aap ka naam",
+          "urdu": "آپ کا نام",
+          "en": "your name",
+          "kind": "phrase"
+        },
+        {
+          "id": "v-meribehen",
+          "emoji": "☝️👧",
+          "roman": "meri behen",
+          "urdu": "میری بہن",
+          "en": "my sister",
+          "kind": "phrase",
+          "note": "Meri (not mera), because behen (sister) is a feminine word. Many Urdu words are masculine or feminine — you'll pick it up by hearing them."
+        }
+      ],
+      "tips": [
+        "\"My\" goes first, just like English. For feminine words like behen (sister), mera becomes meri."
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-p2-1",
+          "context": [
+            {
+              "speaker": "Ayesha",
+              "roman": "Yeh aap ka dost hai?",
+              "urdu": "یہ آپ کا دوست ہے؟",
+              "en": "Is this your friend?"
+            }
+          ],
+          "prompt": "Ayesha points at a young man in your photo. He is your brother.",
+          "options": [
+            {
+              "roman": "Ji, yeh mera dost hai.",
+              "urdu": "جی، یہ میرا دوست ہے۔",
+              "en": "Yes, this is my friend."
+            },
+            {
+              "roman": "Nahi, yeh mera ghar hai.",
+              "urdu": "نہیں، یہ میرا گھر ہے۔",
+              "en": "No, this is my house."
+            },
+            {
+              "roman": "Nahi, yeh mera bhai hai.",
+              "urdu": "نہیں، یہ میرا بھائی ہے۔",
+              "en": "No, this is my brother."
+            }
+          ],
+          "answer": 2,
+          "explain": "\"Mera bhai\" = my brother. Mera goes first, just like \"my\"."
+        },
+        {
+          "type": "complete",
+          "id": "x-p2-2",
+          "context": [],
+          "prompt": "Now Ayesha points at a girl in the photo. Tell her it is your sister.",
+          "options": [
+            {
+              "roman": "Yeh mera dost hai.",
+              "urdu": "یہ میرا دوست ہے۔",
+              "en": "This is my friend."
+            },
+            {
+              "roman": "Yeh meri behen hai.",
+              "urdu": "یہ میری بہن ہے۔",
+              "en": "This is my sister."
+            },
+            {
+              "roman": "Yeh meri behen nahi hai.",
+              "urdu": "یہ میری بہن نہیں ہے۔",
+              "en": "This is not my sister."
+            }
+          ],
+          "answer": 1,
+          "explain": "\"Meri behen\" = my sister. Behen is a feminine word, so mera becomes meri."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "kind": "words",
+      "title": "Two teas, ten rupees",
+      "objective": "Put a number before a thing.",
+      "phrases": [
+        {
+          "id": "v-dochai",
+          "emoji": "2️⃣🍵",
+          "roman": "do chai",
+          "urdu": "دو چائے",
+          "en": "two teas",
+          "kind": "phrase"
+        },
+        {
+          "id": "v-ekroti",
+          "emoji": "1️⃣🫓",
+          "roman": "ek roti",
+          "urdu": "ایک روٹی",
+          "en": "one roti",
+          "kind": "phrase"
+        },
+        {
+          "id": "v-teenaam",
+          "emoji": "3️⃣🥭",
+          "roman": "teen aam",
+          "urdu": "تین آم",
+          "en": "three mangoes",
+          "kind": "phrase"
+        },
+        {
+          "id": "v-dasrupay",
+          "emoji": "🔟💵",
+          "roman": "das rupay",
+          "urdu": "دس روپے",
+          "en": "ten rupees",
+          "kind": "phrase"
+        },
+        {
+          "id": "v-paanchsau",
+          "emoji": "5️⃣💯",
+          "roman": "paanch sau",
+          "urdu": "پانچ سو",
+          "en": "five hundred",
+          "kind": "phrase"
+        }
+      ],
+      "tips": [
+        "Numbers go before the thing, like English. And Urdu doesn't always add an \"s\" for plurals: do chai = two teas."
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-p3-1",
+          "context": [
+            {
+              "speaker": "Ayesha",
+              "roman": "Do chai?",
+              "urdu": "دو چائے؟",
+              "en": "Two teas?"
+            }
+          ],
+          "prompt": "Ayesha is ordering tea for you, her and Bilal.",
+          "options": [
+            {
+              "roman": "Ji, do chai.",
+              "urdu": "جی، دو چائے۔",
+              "en": "Yes, two teas."
+            },
+            {
+              "roman": "Nahi, teen chai.",
+              "urdu": "نہیں، تین چائے۔",
+              "en": "No, three teas."
+            },
+            {
+              "roman": "Nahi, das rupay.",
+              "urdu": "نہیں، دس روپے۔",
+              "en": "No, ten rupees."
+            }
+          ],
+          "answer": 1,
+          "explain": "Three people, three teas: \"teen chai\". Urdu often keeps the word the same: do chai, teen chai."
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "kind": "words",
+      "title": "Very good, thank you very much",
+      "objective": "Little phrases you'll say all day.",
+      "phrases": [
+        {
+          "id": "v-bohat",
+          "emoji": "💪",
+          "roman": "bohat",
+          "urdu": "بہت",
+          "en": "very / a lot",
+          "kind": "word",
+          "note": "A new word! Put it in front to make something stronger."
+        },
+        {
+          "id": "v-bohatacha",
+          "emoji": "💪👍",
+          "roman": "bohat acha",
+          "urdu": "بہت اچھا",
+          "en": "very good",
+          "kind": "phrase"
+        },
+        {
+          "id": "v-bohatshukriya",
+          "emoji": "🙏🙏",
+          "roman": "bohat shukriya",
+          "urdu": "بہت شکریہ",
+          "en": "thank you very much",
+          "kind": "phrase"
+        },
+        {
+          "id": "v-jihaan",
+          "emoji": "🙂✅",
+          "roman": "ji haan",
+          "urdu": "جی ہاں",
+          "en": "yes (politely)",
+          "kind": "phrase"
+        },
+        {
+          "id": "v-jinahi",
+          "emoji": "🙂❌",
+          "roman": "ji nahi",
+          "urdu": "جی نہیں",
+          "en": "no (politely)",
+          "kind": "phrase"
+        }
+      ],
+      "tips": [
+        "One new word — bohat (very) — and four little phrases built from words you know."
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-p4-1",
+          "context": [
+            {
+              "speaker": "Ayesha",
+              "roman": "Chai?",
+              "urdu": "چائے؟",
+              "en": "Tea?"
+            }
+          ],
+          "prompt": "You've already had three cups. Say no, very politely.",
+          "options": [
+            {
+              "roman": "Ji nahi, bohat shukriya.",
+              "urdu": "جی نہیں، بہت شکریہ۔",
+              "en": "No, thank you very much."
+            },
+            {
+              "roman": "Ji haan, bohat shukriya.",
+              "urdu": "جی ہاں، بہت شکریہ۔",
+              "en": "Yes, thank you very much."
+            },
+            {
+              "roman": "Bohat acha!",
+              "urdu": "بہت اچھا!",
+              "en": "Great!"
+            }
+          ],
+          "answer": 0,
+          "explain": "\"Ji nahi\" is the polite no, and \"bohat shukriya\" thanks her warmly."
+        },
+        {
+          "type": "complete",
+          "id": "x-p4-2",
+          "context": [
+            {
+              "speaker": "Ayesha",
+              "roman": "Khaana mazedaar hai?",
+              "urdu": "کھانا مزیدار ہے؟",
+              "en": "Is the food tasty?"
+            }
+          ],
+          "prompt": "Tell Ayesha the food is really tasty.",
+          "options": [
+            {
+              "roman": "Ji nahi, bohat shukriya.",
+              "urdu": "جی نہیں، بہت شکریہ۔",
+              "en": "No, thank you very much."
+            },
+            {
+              "roman": "Bohat mehenga hai.",
+              "urdu": "بہت مہنگا ہے۔",
+              "en": "It's very expensive."
+            },
+            {
+              "roman": "Ji haan, bohat mazedaar hai!",
+              "urdu": "جی ہاں، بہت مزیدار ہے!",
+              "en": "Yes, it's really tasty!"
+            }
+          ],
+          "answer": 2,
+          "explain": "\"Bohat\" = very. Put it in front: bohat mazedaar = really tasty."
+        }
+      ]
+    }
+  ],
+  "guide": [
+    {
+      "title": "Describing word + thing",
+      "body": "Like English, the describing word comes first: garam chai (hot tea), thanda paani (cold water).",
+      "examples": [
+        "v-garamchai",
+        "v-thandapaani"
+      ]
+    },
+    {
+      "title": "mera / meri",
+      "body": "My is mera for masculine words and meri for feminine words. Don't try to memorise lists — you'll get a feel for it.",
+      "examples": [
+        "v-meraghar",
+        "v-meribehen"
+      ]
+    },
+    {
+      "title": "Being extra polite",
+      "body": "Put ji in front of haan or nahi to be polite. Put bohat in front of shukriya to say \"thank you very much\".",
+      "examples": [
+        "v-jihaan",
+        "v-bohatshukriya"
+      ]
+    }
+  ]
+}
