@@ -2,7 +2,7 @@
   "id": "u3",
   "level": 4,
   "title": "Family, Food & Shopping",
-  "description": "Talk about your family, eat and drink, and shop in the bazaar.",
+  "description": "Talk about your family and yourself, eat and drink, and shop in the bazaar.",
   "lessons": [
     {
       "id": "l3-family",
@@ -10,7 +10,8 @@
       "objective": "Name family members and talk about brothers and sisters.",
       "tips": [
         "Urdu has separate words for relatives on your mother's and father's side: dada/dadi (father's parents), nana/nani (mother's parents).",
-        "\"Mere do bhai hain\" literally means \"my two brothers are\" — that's how Urdu says \"I have two brothers\"."
+        "\"Mere do bhai hain\" literally means \"my two brothers are\" — that's how Urdu says \"I have two brothers\".",
+        "More than one: bhai stays bhai, behen becomes behnein, larka becomes larke, larki becomes larkiyan."
       ],
       "phrases": [
         {
@@ -63,6 +64,10 @@
           "en": "son (also: dear, to a young person)",
           "roman": "beta",
           "urdu": "بیٹا",
+          "accept": [
+            "bayta",
+            "baita"
+          ],
           "kind": "word"
         },
         {
@@ -78,7 +83,8 @@
           "roman": "dada",
           "urdu": "دادا",
           "accept": [
-            "daada"
+            "daada",
+            "dada ji"
           ],
           "kind": "word"
         },
@@ -88,7 +94,8 @@
           "roman": "nani",
           "urdu": "نانی",
           "accept": [
-            "naani"
+            "naani",
+            "nani ji"
           ],
           "kind": "word"
         },
@@ -136,6 +143,19 @@
           ],
           "note": "\"Behen bhai\" together means siblings.",
           "kind": "sentence"
+        },
+        {
+          "id": "p-paanch-log",
+          "en": "There are five people in my home.",
+          "roman": "Mere ghar mein paanch log hain.",
+          "urdu": "میرے گھر میں پانچ لوگ ہیں۔",
+          "accept": [
+            "mere ghar mein panch log hain",
+            "mere ghar main paanch log hain",
+            "mere ghar mein paanch log hein"
+          ],
+          "note": "Log = people. Swap in your own number: \"chaar log\", \"chhe log\".",
+          "kind": "sentence"
         }
       ],
       "exercises": [
@@ -171,7 +191,6 @@
           "questionId": "q-siblings"
         }
       ],
-      "roleplayId": "c-relatives",
       "dialogue": {
         "title": "Khala asks about the family",
         "partner": {
@@ -213,6 +232,320 @@
       }
     },
     {
+      "id": "l3-about-you",
+      "title": "About you",
+      "objective": "Answer the questions every new person asks: what you do, when you came, how long you are staying and how you like Pakistan.",
+      "tips": [
+        "Work and habits use -ta / -ti: a man says \"Main kaam karta hoon\", a woman says \"Main kaam karti hoon\". With aap it is \"karte hain\" (to a woman: \"karti hain\").",
+        "\"Ke liye\" = for. It comes after the thing: \"do hafte ke liye\" = for two weeks.",
+        "\"Kaisa laga?\" asks how you found something. Answer with \"... laga\": \"Bohat acha laga!\" = I liked it a lot."
+      ],
+      "phrases": [
+        {
+          "id": "p-kya-karte",
+          "en": "What do you do?",
+          "roman": "Aap kya karte hain?",
+          "urdu": "آپ کیا کرتے ہیں؟",
+          "accept": [
+            "aap kia karte hain",
+            "ap kya karte hain",
+            "aap kya kartay hain",
+            "aap kya kaam karte hain"
+          ],
+          "genderVariants": {
+            "masculine": {
+              "roman": "Aap kya karte hain?",
+              "urdu": "آپ کیا کرتے ہیں؟"
+            },
+            "feminine": {
+              "roman": "Aap kya karti hain?",
+              "urdu": "آپ کیا کرتی ہیں؟"
+            },
+            "explain": "Asking a man: \"karte\". Asking a woman: \"karti\".",
+            "by": "listener"
+          },
+          "note": "This asks about your work or studies, not what you are doing right now.",
+          "kind": "sentence"
+        },
+        {
+          "id": "p-student",
+          "en": "I'm a student.",
+          "roman": "Main student hoon.",
+          "urdu": "میں اسٹوڈنٹ ہوں۔",
+          "accept": [
+            "mein student hoon",
+            "main student hun",
+            "main student hu",
+            "main ek student hoon"
+          ],
+          "kind": "sentence"
+        },
+        {
+          "id": "p-kaam-karta",
+          "en": "I work.",
+          "roman": "Main kaam karta hoon.",
+          "urdu": "میں کام کرتا ہوں۔",
+          "accept": [
+            "main kam karta hoon",
+            "mein kaam karta hoon",
+            "main kaam karta hun"
+          ],
+          "genderVariants": {
+            "masculine": {
+              "roman": "Main kaam karta hoon.",
+              "urdu": "میں کام کرتا ہوں۔"
+            },
+            "feminine": {
+              "roman": "Main kaam karti hoon.",
+              "urdu": "میں کام کرتی ہوں۔"
+            },
+            "explain": "\"Karta\" for men, \"karti\" for women.",
+            "by": "speaker"
+          },
+          "kind": "sentence"
+        },
+        {
+          "id": "p-kab-aaye",
+          "en": "When did you arrive?",
+          "roman": "Aap kab aaye?",
+          "urdu": "آپ کب آئے؟",
+          "accept": [
+            "aap kab aye",
+            "ap kab aaye",
+            "aap kab aaye hain",
+            "aap kab aaye the"
+          ],
+          "genderVariants": {
+            "masculine": {
+              "roman": "Aap kab aaye?",
+              "urdu": "آپ کب آئے؟"
+            },
+            "feminine": {
+              "roman": "Aap kab aayin?",
+              "urdu": "آپ کب آئیں؟"
+            },
+            "explain": "Asking a man: \"aaye\". Asking a woman: \"aayin\".",
+            "by": "listener"
+          },
+          "kind": "sentence"
+        },
+        {
+          "id": "p-kal-aaya",
+          "en": "I came yesterday.",
+          "roman": "Main kal aaya.",
+          "urdu": "میں کل آیا۔",
+          "accept": [
+            "main kal aya",
+            "mein kal aaya",
+            "main kal aaya tha",
+            "main kal aaya hoon"
+          ],
+          "genderVariants": {
+            "masculine": {
+              "roman": "Main kal aaya.",
+              "urdu": "میں کل آیا۔"
+            },
+            "feminine": {
+              "roman": "Main kal aayi.",
+              "urdu": "میں کل آئی۔"
+            },
+            "explain": "\"Aaya\" for men, \"aayi\" for women.",
+            "by": "speaker"
+          },
+          "kind": "sentence"
+        },
+        {
+          "id": "p-kitne-din",
+          "en": "For how many days?",
+          "roman": "Kitne din ke liye?",
+          "urdu": "کتنے دن کے لیے؟",
+          "accept": [
+            "kitne din k liye",
+            "kitne dino ke liye",
+            "kitne din ke lye",
+            "kitnay din ke liye"
+          ],
+          "kind": "phrase"
+        },
+        {
+          "id": "p-do-hafte",
+          "en": "For two weeks.",
+          "roman": "Do hafte ke liye.",
+          "urdu": "دو ہفتے کے لیے۔",
+          "accept": [
+            "do haftay ke liye",
+            "do hafton ke liye",
+            "do hafte k liye",
+            "do hafte ke lye"
+          ],
+          "note": "Hafta (week) becomes hafte after a number above one: ek hafta, do hafte.",
+          "kind": "phrase"
+        },
+        {
+          "id": "p-kaisa-laga",
+          "en": "How did you like Pakistan?",
+          "roman": "Pakistan kaisa laga?",
+          "urdu": "پاکستان کیسا لگا؟",
+          "accept": [
+            "pakistan kesa laga",
+            "pakistan kaisa lagaa",
+            "aap ko pakistan kaisa laga"
+          ],
+          "kind": "sentence"
+        },
+        {
+          "id": "p-acha-laga",
+          "en": "I liked it a lot!",
+          "roman": "Bohat acha laga!",
+          "urdu": "بہت اچھا لگا!",
+          "accept": [
+            "bahut acha laga",
+            "bohat achha laga",
+            "bohot acha laga",
+            "bohat achcha laga",
+            "mujhe bohat acha laga"
+          ],
+          "kind": "sentence"
+        }
+      ],
+      "dialogue": {
+        "title": "Dada ji wants to know about you",
+        "partner": {
+          "name": "Dada ji",
+          "character": "dada"
+        },
+        "lines": [
+          {
+            "who": "them",
+            "roman": "Beta, aap kya karte hain?",
+            "urdu": "بیٹا، آپ کیا کرتے ہیں؟",
+            "en": "Dear, what do you do?",
+            "f": {
+              "roman": "Beta, aap kya karti hain?",
+              "urdu": "بیٹا، آپ کیا کرتی ہیں؟"
+            }
+          },
+          {
+            "who": "you",
+            "roman": "Main student hoon.",
+            "urdu": "میں اسٹوڈنٹ ہوں۔",
+            "en": "I'm a student."
+          },
+          {
+            "who": "them",
+            "roman": "Bohat acha! Aap Pakistan kab aaye?",
+            "urdu": "بہت اچھا! آپ پاکستان کب آئے؟",
+            "en": "Very good! When did you come to Pakistan?",
+            "f": {
+              "roman": "Bohat acha! Aap Pakistan kab aayin?",
+              "urdu": "بہت اچھا! آپ پاکستان کب آئیں؟"
+            }
+          },
+          {
+            "who": "you",
+            "roman": "Main kal aaya.",
+            "urdu": "میں کل آیا۔",
+            "en": "I came yesterday.",
+            "f": {
+              "roman": "Main kal aayi.",
+              "urdu": "میں کل آئی۔"
+            }
+          },
+          {
+            "who": "them",
+            "roman": "Kitne din ke liye?",
+            "urdu": "کتنے دن کے لیے؟",
+            "en": "For how many days?"
+          },
+          {
+            "who": "you",
+            "roman": "Do hafte ke liye.",
+            "urdu": "دو ہفتے کے لیے۔",
+            "en": "For two weeks."
+          },
+          {
+            "who": "them",
+            "roman": "Pakistan kaisa laga?",
+            "urdu": "پاکستان کیسا لگا؟",
+            "en": "How did you like Pakistan?"
+          },
+          {
+            "who": "you",
+            "roman": "Bohat acha laga!",
+            "urdu": "بہت اچھا لگا!",
+            "en": "I liked it a lot!"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-about-complete-1",
+          "context": [
+            {
+              "speaker": "Dada ji",
+              "roman": "Aap kab aaye?",
+              "urdu": "آپ کب آئے؟",
+              "en": "When did you arrive?",
+              "f": {
+                "roman": "Aap kab aayin?",
+                "urdu": "آپ کب آئیں؟"
+              }
+            }
+          ],
+          "prompt": "Dada ji asks about your trip. Answer his question.",
+          "options": [
+            {
+              "roman": "Do hafte ke liye.",
+              "urdu": "دو ہفتے کے لیے۔",
+              "en": "For two weeks."
+            },
+            {
+              "roman": "Main kal aaya.",
+              "urdu": "میں کل آیا۔",
+              "en": "I came yesterday.",
+              "f": {
+                "roman": "Main kal aayi.",
+                "urdu": "میں کل آئی۔"
+              }
+            },
+            {
+              "roman": "Bohat acha laga!",
+              "urdu": "بہت اچھا لگا!",
+              "en": "I liked it a lot!"
+            }
+          ],
+          "answer": 1,
+          "explain": "Kab = when, so answer with a time: \"Main kal aaya\" (a woman says \"aayi\"). \"Do hafte ke liye\" answers \"Kitne din ke liye?\""
+        },
+        {
+          "type": "fill",
+          "id": "x-about-fill-1",
+          "roman": "Do hafte ke ___.",
+          "urdu": "دو ہفتے کے ___۔",
+          "en": "For two weeks.",
+          "options": [
+            "liye",
+            "laga",
+            "din"
+          ],
+          "answer": 0,
+          "explain": "\"Ke liye\" = for: do hafte ke liye = for two weeks."
+        },
+        {
+          "type": "order",
+          "id": "x-about-order-1",
+          "en": "How did you like Pakistan?",
+          "roman": "Pakistan kaisa laga",
+          "urdu": "پاکستان کیسا لگا؟",
+          "distractors": [
+            "kab"
+          ],
+          "explain": "The thing comes first, then \"kaisa laga\": Pakistan kaisa laga?"
+        }
+      ]
+    },
+    {
       "id": "l3-food",
       "title": "Food & Drink",
       "objective": "Say what you like, when you're hungry or thirsty, and accept or decline more food.",
@@ -248,9 +581,10 @@
           "roman": "chai",
           "urdu": "چائے",
           "accept": [
+            "chay",
+            "chae",
             "chaye",
-            "chaai",
-            "chae"
+            "chaai"
           ],
           "kind": "word"
         },
@@ -289,7 +623,9 @@
           "urdu": "مجھے چائے پسند ہے۔",
           "accept": [
             "mujhe chaye pasand hai",
-            "mujhe chai pasand he"
+            "mujhe chai pasand he",
+            "mujhe chay pasand hai",
+            "mujhe chae pasand hai"
           ],
           "literal": "to me tea is liked",
           "kind": "sentence"
@@ -351,6 +687,23 @@
             "thora aur dein"
           ],
           "kind": "phrase"
+        },
+        {
+          "id": "p-ek-chai",
+          "en": "One tea, please.",
+          "roman": "Ek chai de dein.",
+          "urdu": "ایک چائے دے دیں۔",
+          "accept": [
+            "aik chai de dein",
+            "ek chai de den",
+            "ek chai dedein",
+            "ek chai de dijiye",
+            "ek chai dein",
+            "ek chay de dein",
+            "ek chae de dein"
+          ],
+          "note": "\"De dein\" is the polite \"please give\". Swap in anything: \"Ek paani de dein.\"",
+          "kind": "sentence"
         }
       ],
       "exercises": [
@@ -550,9 +903,10 @@
           "roman": "rupay",
           "urdu": "روپے",
           "accept": [
+            "rupee",
+            "rupees",
             "rupaye",
-            "rupe",
-            "rupees"
+            "rupe"
           ],
           "kind": "word"
         },
@@ -596,6 +950,18 @@
             "kia aap card lete hain"
           ],
           "kind": "sentence"
+        },
+        {
+          "id": "p-kurta",
+          "en": "kurta (long shirt)",
+          "roman": "kurta",
+          "urdu": "کُرتا",
+          "accept": [
+            "kurtha",
+            "kurtaa"
+          ],
+          "note": "The long shirt worn by men and women. \"Mujhe ek kurta chahiye\" = I need a kurta.",
+          "kind": "word"
         }
       ],
       "exercises": [
@@ -724,6 +1090,16 @@
       "examples": [
         "p-bas-shukriya",
         "p-mazay-ka"
+      ]
+    },
+    {
+      "title": "Questions about you",
+      "body": "New people ask the same things: \"Aap kya karte hain?\" (what do you do?), \"Aap kab aaye?\" (when did you arrive?), \"Pakistan kaisa laga?\" (how did you like Pakistan?). \"Ke liye\" = for: do hafte ke liye.",
+      "examples": [
+        "p-kya-karte",
+        "p-kab-aaye",
+        "p-do-hafte",
+        "p-kaisa-laga"
       ]
     }
   ]

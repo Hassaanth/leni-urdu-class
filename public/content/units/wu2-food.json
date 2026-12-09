@@ -18,6 +18,9 @@
           "emoji": "💧",
           "roman": "paani",
           "urdu": "پانی",
+          "accept": [
+            "pani"
+          ],
           "en": "water",
           "kind": "word"
         },
@@ -28,7 +31,13 @@
           "urdu": "چائے",
           "en": "tea",
           "kind": "word",
-          "note": "In Pakistan chai usually means milky, sweet tea."
+          "note": "In Pakistan chai usually means milky, sweet tea.",
+          "accept": [
+            "chay",
+            "chae",
+            "chaye",
+            "chaai"
+          ]
         },
         {
           "id": "v-doodh",
@@ -128,7 +137,10 @@
           "urdu": "کھانا",
           "en": "food",
           "kind": "word",
-          "note": "The kh here is k + a puff of air — different from the throat sound in Khuda."
+          "note": "The kh here is k + a puff of air — different from the throat sound in Khuda.",
+          "accept": [
+            "khana"
+          ]
         },
         {
           "id": "v-roti",
@@ -143,6 +155,10 @@
           "emoji": "🍚",
           "roman": "chawal",
           "urdu": "چاول",
+          "accept": [
+            "chaawal",
+            "chawel"
+          ],
           "en": "rice",
           "kind": "word"
         },
@@ -461,7 +477,7 @@
     },
     {
       "title": "Two kinds of \"kh\"",
-      "body": "Khaana (food) uses k + a puff of air. Khuda (God, in Khuda hafiz) uses a scrape in the throat. Listen to both and hear the difference.",
+      "body": "Khaana (food) uses k + a puff of air. Khuda (in Khuda hafiz, goodbye) uses a scrape in the throat. Listen to both and hear the difference.",
       "examples": [
         "v-khaana",
         "v-khudahafiz"

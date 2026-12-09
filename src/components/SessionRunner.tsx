@@ -12,6 +12,7 @@ import { dateKey } from '../lib/dates';
 import { exerciseAudio, exerciseTarget, isGraded, isStretch, reteach, skillOf, SPEAKING, type Exercise, type Gender } from '../lib/exercises';
 import type { Skill } from '../lib/progress';
 import { introducePhrases, recordAnswer, recordSlip, XP } from '../lib/progress';
+import { recordTestAnswer, recordTestSlip } from '../lib/testing';
 import {
   barValue,
   clearSession,
@@ -121,6 +122,28 @@ function itemFor(ex: Exercise, firstTry: boolean, o: { gender: Gender; name: str
     play = undefined;
   }
   return { id: ex.id, kind: ex.kind, roman: t?.roman ?? '', en: t?.en ?? '', firstTry, ...(play ? { play } : {}) };
+}
+
+/** The plain text of a small React node (the feedback sheet's answer line). */
+function nodeText(n: ReactNode): string {
+  if (n === null || n === undefined || typeof n === 'boolean') return '';
+  if (typeof n === 'string' || typeof n === 'number') return String(n);
+  if (Array.isArray(n)) return n.map(nodeText).join('');
+  if (typeof n === 'object' && 'props' in n) return nodeText((n as { props: { children?: ReactNode } }).props.children);
+  return '';
+}
+
+/** Same words, ignoring case, spacing and punctuation. */
+const sameText = (a: string, b: string) => {
+  const k = (x: string) => x.toLowerCase().replace(/[^\p{L}\p{N}{}]+/gu, ' ').trim();
+  return k(a) === k(b);
+};
+
+/** "Compare with: X" says nothing new when X is already the "Answer:" line. */
+function hintFor(fb: Feedback): string | undefined {
+  if (!fb.hint || !fb.correctAnswer) return fb.hint;
+  const m = /^Compare with: (.*)$/.exec(fb.hint);
+  return m && sameText(m[1], nodeText(fb.correctAnswer)) ? undefined : fb.hint;
 }
 
 const scored = (q: QueueItem) => !q.retry && !q.ex.id.endsWith(':reteach') && (isGraded(q.ex) || q.ex.kind === 'flashcard');
@@ -260,7 +283,13 @@ export function SessionRunner({ title, exercises, review, test, host, lessonKind
         });
       }
       phraseIds.forEach((id) => st.practiced.add(id));
-      store.update((s) => recordAnswer(s, { phraseIds, correct, firstTry, review, skill: skillOf(item.ex) }, dateKey()));
+      // A test never teaches or schedules: it grades only cards that already exist and leaves the
+      // skill stats alone, so an untaught word never turns up in reviews because of a test.
+      store.update((s) =>
+        test
+          ? recordTestAnswer(s, { phraseIds, correct, firstTry, review }, dateKey())
+          : recordAnswer(s, { phraseIds, correct, firstTry, review, skill: skillOf(item.ex) }, dateKey()),
+      );
 
       // A mistake is a teaching moment: the word again now, the question again soon, in another form.
       let queued = false;
@@ -325,10 +354,10 @@ export function SessionRunner({ title, exercises, review, test, host, lessonKind
         st.practiced.add(id);
       });
       fresh.forEach((id) => seen.add(id));
-      if (fresh.length) store.update((s) => recordSlip(s, fresh, dateKey()));
+      if (fresh.length) store.update((s) => (test ? recordTestSlip : recordSlip)(s, fresh, dateKey()));
       if (canPlaySound()) sfx.wrong();
     },
-    [item, result],
+    [item, result, test],
   );
 
   const showNote = !test && ex?.kind === 'intro' && !!ex.phrase.note && !ex.id.includes(':reteach');
@@ -347,8 +376,9 @@ export function SessionRunner({ title, exercises, review, test, host, lessonKind
       },
       finished: () => setAttempted(true),
       slip,
+      test: !!test,
     }),
-    [answer, slip, result, host, showNote],
+    [answer, slip, result, host, showNote, test],
   );
 
   const next = () => {
@@ -489,7 +519,7 @@ export function SessionRunner({ title, exercises, review, test, host, lessonKind
                 {mistakeLine({ word: target?.roman, en: target?.en, chosen: fb.chosen, repeated: (item.again ?? 0) >= 1, seed: seed + pos })}
               </p>
             </div>
-            {fb.hint && <div className="small">{fb.hint}</div>}
+            {hintFor(fb) && <div className="small">{hintFor(fb)}</div>}
             {fb.explain && <div className="small sx-explain">{fb.explain}</div>}
             {result.queued && <div className="small muted">I'll bring it back in a moment.</div>}
           </>

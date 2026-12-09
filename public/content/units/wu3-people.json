@@ -18,6 +18,10 @@
           "emoji": "👩",
           "roman": "ammi",
           "urdu": "امی",
+          "accept": [
+            "ammee",
+            "ami"
+          ],
           "en": "mum",
           "kind": "word"
         },
@@ -26,6 +30,10 @@
           "emoji": "👨",
           "roman": "abbu",
           "urdu": "ابو",
+          "accept": [
+            "abu",
+            "abboo"
+          ],
           "en": "dad",
           "kind": "word"
         },
@@ -34,6 +42,9 @@
           "emoji": "👦",
           "roman": "bhai",
           "urdu": "بھائی",
+          "accept": [
+            "bhaai"
+          ],
           "en": "brother",
           "kind": "word",
           "note": "People also call any man \"bhai\" to be friendly — like \"mate\"."
@@ -43,6 +54,11 @@
           "emoji": "👧",
           "roman": "behen",
           "urdu": "بہن",
+          "accept": [
+            "bahan",
+            "behn",
+            "bahen"
+          ],
           "en": "sister",
           "kind": "word"
         }
@@ -200,7 +216,7 @@
           "emoji": "🧒",
           "roman": "beta",
           "urdu": "بیٹا",
-          "en": "dear / child (what elders call you)",
+          "en": "dear (to someone younger)",
           "kind": "word",
           "note": "Literally \"son\", but elders call any young person beta, girls too. You will hear it a lot; you don't say it to elders.",
           "accept": [

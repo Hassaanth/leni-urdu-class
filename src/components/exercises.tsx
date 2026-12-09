@@ -50,6 +50,8 @@ export interface ExApi {
   noteInBubble?: boolean;
   /** Tap the pairs: the phrases of a wrong pair, remembered for review (never fails the exercise). */
   slip?(phraseIds: string[]): void;
+  /** A placement or unit test: no hints (no "Show text" while audio can play, no "try once more"). */
+  test?: boolean;
 }
 
 /** The learner's verb endings and whether lines should use their feminine form. */
@@ -318,7 +320,7 @@ export function ListenEx({ ex, api }: { ex: Of<'listen'>; api: ExApi }) {
         <SpeakerBubble item={item} character={api.host} autoPlay big label="Play the word">
           {showWord && <PhraseText roman={f.roman} urdu={f.urdu} show={{ en: false, roman: true }} />}
         </SpeakerBubble>
-        {!showWord && (
+        {!showWord && !api.test && (
           <button className="pl-link" onClick={() => setReveal(true)}>
             Can't listen now? Show the word
           </button>
@@ -356,7 +358,7 @@ export function ListenEx({ ex, api }: { ex: Of<'listen'>; api: ExApi }) {
               <PhraseText roman={f.roman} urdu={f.urdu} show={{ en: false }} />
             </div>
           )}
-          {!reveal && !api.locked && (
+          {!reveal && !api.locked && !api.test && (
             <button className="btn small ghost" style={{ marginTop: 8 }} onClick={() => setReveal(true)}>
               <IconEye /> Show text
             </button>
@@ -569,7 +571,8 @@ export function TranslateEx({ ex, api }: { ex: Of<'translate'>; api: ExApi }) {
   }, []);
   const check = () => {
     const r = checkTyped(text, ex.accepted);
-    if (r.status === 'close' && !hintUsed.current) {
+    // A test gives no second chance: a near miss is marked wrong at once.
+    if (r.status === 'close' && !hintUsed.current && !api.test) {
       hintUsed.current = true;
       setHint(r.hint ?? 'Almost — check your answer.');
       return;

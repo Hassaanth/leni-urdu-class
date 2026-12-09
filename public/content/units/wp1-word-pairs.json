@@ -5,7 +5,7 @@
   "title": "Word pairs",
   "chapter": "Chapter 7 · Putting words together",
   "story": "Ayesha shows you that two words you know already make a phrase.",
-  "description": "Join words you know: hot tea, my home, two teas, very good.",
+  "description": "Join words you know: hot tea, cold lassi, my home, two teas, very good.",
   "lessons": [
     {
       "id": "p1",
@@ -20,7 +20,11 @@
           "urdu": "گرم چائے",
           "en": "hot tea",
           "kind": "phrase",
-          "note": "Describing word first, then the thing — just like English."
+          "note": "Describing word first, then the thing — just like English.",
+          "accept": [
+            "garam chay",
+            "garam chae"
+          ]
         },
         {
           "id": "v-thandapaani",
@@ -200,7 +204,11 @@
           "roman": "do chai",
           "urdu": "دو چائے",
           "en": "two teas",
-          "kind": "phrase"
+          "kind": "phrase",
+          "accept": [
+            "do chay",
+            "do chae"
+          ]
         },
         {
           "id": "v-ekroti",
@@ -293,6 +301,12 @@
           "emoji": "💪👍",
           "roman": "bohat acha",
           "urdu": "بہت اچھا",
+          "accept": [
+            "bahut acha",
+            "bohat achha",
+            "bohot acha",
+            "bohat achcha"
+          ],
           "en": "very good",
           "kind": "phrase"
         },
@@ -301,6 +315,12 @@
           "emoji": "🙏🙏",
           "roman": "bohat shukriya",
           "urdu": "بہت شکریہ",
+          "accept": [
+            "bahut shukriya",
+            "bohot shukriya",
+            "bohat shukria",
+            "bht shukriya"
+          ],
           "en": "thank you very much",
           "kind": "phrase"
         },
@@ -309,8 +329,15 @@
           "emoji": "🙂✅",
           "roman": "ji haan",
           "urdu": "جی ہاں",
-          "en": "yes (politely)",
-          "kind": "phrase"
+          "en": "yes (polite, in full)",
+          "kind": "phrase",
+          "accept": [
+            "ji han",
+            "jee haan",
+            "ji ha",
+            "ji",
+            "haan ji"
+          ]
         },
         {
           "id": "v-jinahi",
@@ -390,6 +417,127 @@
           "explain": "\"Bohat\" = very. Put it in front: bohat mazedaar = really tasty."
         }
       ]
+    },
+    {
+      "id": "p5",
+      "kind": "words",
+      "title": "Cold lassi, sweet tea",
+      "objective": "Make the describing word match a feminine word.",
+      "tips": [
+        "Chai and lassi are feminine words, so thanda becomes thandi, meetha becomes meethi, acha becomes achi. Garam and mazedaar never change."
+      ],
+      "phrases": [
+        {
+          "id": "v-thandilassi",
+          "emoji": "🧊🥤",
+          "roman": "thandi lassi",
+          "urdu": "ٹھنڈی لسی",
+          "en": "cold lassi",
+          "kind": "phrase",
+          "note": "Thandi (not thanda), because lassi is a feminine word."
+        },
+        {
+          "id": "v-meethichai",
+          "emoji": "🍬🍵",
+          "roman": "meethi chai",
+          "urdu": "میٹھی چائے",
+          "en": "sweet tea",
+          "kind": "phrase",
+          "note": "Meethi (not meetha), because chai is a feminine word.",
+          "accept": [
+            "meethi chay",
+            "meethi chae"
+          ]
+        },
+        {
+          "id": "v-achakhaana",
+          "emoji": "👍🍛",
+          "roman": "acha khaana",
+          "urdu": "اچھا کھانا",
+          "en": "good food",
+          "kind": "phrase",
+          "note": "Khaana is a masculine word, so acha stays acha."
+        },
+        {
+          "id": "v-achichai",
+          "emoji": "👍🍵",
+          "roman": "achi chai",
+          "urdu": "اچھی چائے",
+          "en": "good tea",
+          "kind": "phrase",
+          "note": "Achi (not acha), because chai is a feminine word.",
+          "accept": [
+            "achi chay",
+            "achi chae"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-p5-1",
+          "context": [
+            {
+              "speaker": "Ayesha",
+              "roman": "Thandi lassi?",
+              "urdu": "ٹھنڈی لسی؟",
+              "en": "Cold lassi?"
+            }
+          ],
+          "prompt": "It is a hot afternoon. Ayesha has made lassi and you would love a glass.",
+          "options": [
+            {
+              "roman": "Ji nahi, bohat shukriya.",
+              "urdu": "جی نہیں، بہت شکریہ۔",
+              "en": "No, thank you very much."
+            },
+            {
+              "roman": "Ji haan, thandi lassi! Shukriya.",
+              "urdu": "جی ہاں، ٹھنڈی لسی! شکریہ۔",
+              "en": "Yes, cold lassi! Thank you."
+            },
+            {
+              "roman": "Ji haan, garam chai.",
+              "urdu": "جی ہاں، گرم چائے۔",
+              "en": "Yes, hot tea."
+            }
+          ],
+          "answer": 1,
+          "explain": "Lassi is a feminine word, so cold is thandi: thandi lassi. With paani it stays thanda: thanda paani."
+        },
+        {
+          "type": "complete",
+          "id": "x-p5-2",
+          "context": [
+            {
+              "speaker": "Ayesha",
+              "roman": "Chai theek hai?",
+              "urdu": "چائے ٹھیک ہے؟",
+              "en": "Is the tea all right?"
+            }
+          ],
+          "prompt": "Ayesha made your tea just the way you like it. Tell her it is good.",
+          "options": [
+            {
+              "roman": "Ji haan, bohat achi chai!",
+              "urdu": "جی ہاں، بہت اچھی چائے!",
+              "en": "Yes, very good tea!"
+            },
+            {
+              "roman": "Ji nahi, thandi chai.",
+              "urdu": "جی نہیں، ٹھنڈی چائے۔",
+              "en": "No, cold tea."
+            },
+            {
+              "roman": "Bohat acha khaana!",
+              "urdu": "بہت اچھا کھانا!",
+              "en": "Very good food!"
+            }
+          ],
+          "answer": 0,
+          "explain": "Chai is a feminine word, so good is achi: achi chai. Khaana is masculine: acha khaana."
+        }
+      ]
     }
   ],
   "guide": [
@@ -415,6 +563,15 @@
       "examples": [
         "v-jihaan",
         "v-bohatshukriya"
+      ]
+    },
+    {
+      "title": "thanda / thandi",
+      "body": "Describing words that end in -a change to -i before a feminine word: thanda paani, but thandi lassi; acha khaana, but achi chai. Words like garam and mazedaar never change.",
+      "examples": [
+        "v-thandilassi",
+        "v-achichai",
+        "v-achakhaana"
       ]
     }
   ]

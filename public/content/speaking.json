@@ -45,8 +45,8 @@
           "en": "I'm fine."
         },
         {
-          "roman": "Main theek hoon, shukriya. Aap sunayein?",
-          "urdu": "میں ٹھیک ہوں، شکریہ۔ آپ سنائیں؟",
+          "roman": "Main theek hoon, shukriya. Aur aap?",
+          "urdu": "میں ٹھیک ہوں، شکریہ۔ اور آپ؟",
           "en": "I'm fine, thanks. And you?"
         },
         {
@@ -201,9 +201,9 @@
           "en": "I like tea."
         },
         {
-          "roman": "Mujhe cricket pasand hai.",
-          "urdu": "مجھے کرکٹ پسند ہے۔",
-          "en": "I like cricket."
+          "roman": "Mujhe biryani pasand hai.",
+          "urdu": "مجھے بریانی پسند ہے۔",
+          "en": "I like biryani."
         }
       ],
       "hints": [
@@ -305,9 +305,9 @@
           "en": "I worked."
         },
         {
-          "roman": "Kuch khaas nahi.",
-          "urdu": "کچھ خاص نہیں۔",
-          "en": "Nothing special."
+          "roman": "Kuch nahi kiya.",
+          "urdu": "کچھ نہیں کیا۔",
+          "en": "I didn't do anything."
         }
       ],
       "hints": [
@@ -330,14 +330,14 @@
           "en": "No plans yet."
         },
         {
-          "roman": "Main doston se milunga.",
-          "urdu": "میں دوستوں سے ملوں گا۔",
-          "en": "I'll meet friends."
+          "roman": "Main bazaar jaunga.",
+          "urdu": "میں بازار جاؤں گا۔",
+          "en": "I'll go to the market."
         },
         {
-          "roman": "Main doston se milungi.",
-          "urdu": "میں دوستوں سے ملوں گی۔",
-          "en": "I'll meet friends."
+          "roman": "Main bazaar jaungi.",
+          "urdu": "میں بازار جاؤں گی۔",
+          "en": "I'll go to the market."
         },
         {
           "roman": "Chalo, chai peete hain.",
@@ -347,36 +347,36 @@
       ],
       "hints": [
         "koi plan nahi = no plan",
-        "milunga / milungi = will meet"
+        "jaunga / jaungi = will go"
       ]
     },
     {
       "id": "q-opinion",
       "level": 5,
       "question": {
-        "roman": "Aap ko Urdu seekhna kaisa lag raha hai?",
-        "urdu": "آپ کو اردو سیکھنا کیسا لگ رہا ہے؟",
-        "en": "How are you finding learning Urdu?"
+        "roman": "Aap ko Urdu kaisi lagi?",
+        "urdu": "آپ کو اردو کیسی لگی؟",
+        "en": "How do you like Urdu?"
       },
       "answers": [
         {
-          "roman": "Mujhe bohat acha lag raha hai.",
-          "urdu": "مجھے بہت اچھا لگ رہا ہے۔",
-          "en": "I'm really enjoying it."
+          "roman": "Bohat achi lagi!",
+          "urdu": "بہت اچھی لگی!",
+          "en": "I like it a lot!"
         },
         {
-          "roman": "Mushkil hai, lekin mazaa aa raha hai.",
-          "urdu": "مشکل ہے، لیکن مزہ آ رہا ہے۔",
-          "en": "It's hard, but fun."
+          "roman": "Mushkil hai, lekin mujhe pasand hai.",
+          "urdu": "مشکل ہے، لیکن مجھے پسند ہے۔",
+          "en": "It's hard, but I like it."
         },
         {
-          "roman": "Mere khayal mein Urdu bohat khoobsurat hai.",
-          "urdu": "میرے خیال میں اردو بہت خوبصورت ہے۔",
-          "en": "In my opinion Urdu is very beautiful."
+          "roman": "Mere khayal mein Urdu mushkil nahi hai.",
+          "urdu": "میرے خیال میں اردو مشکل نہیں ہے۔",
+          "en": "In my opinion Urdu isn't hard."
         }
       ],
       "hints": [
-        "acha lagna = to like / feel good",
+        "achi lagi = I liked it (it felt good)",
         "mushkil = difficult",
         "lekin = but"
       ]
@@ -497,9 +497,9 @@
         },
         {
           "speaker": "Omar",
-          "roman": "Koi baat nahi. Phir aaiye ga!",
-          "urdu": "کوئی بات نہیں۔ پھر آئیے گا!",
-          "en": "No problem. Come again!"
+          "roman": "Koi baat nahi. Phir zaroor aaiye!",
+          "urdu": "کوئی بات نہیں۔ پھر ضرور آئیے!",
+          "en": "No problem. Do come again!"
         },
         {
           "speaker": "Hina",
@@ -536,9 +536,9 @@
           "en": "I get up early in the morning."
         },
         {
-          "roman": "Pehle main chai peeta hoon.",
-          "urdu": "پہلے میں چائے پیتا ہوں۔",
-          "en": "First I drink tea."
+          "roman": "Main naashta karta hoon.",
+          "urdu": "میں ناشتہ کرتا ہوں۔",
+          "en": "I have breakfast."
         },
         {
           "roman": "Phir main kaam par jaata hoon.",
@@ -557,14 +557,14 @@
         }
       ],
       "question": {
-        "prompt": "What does the speaker do first in the morning?",
+        "prompt": "What does the speaker do after getting up?",
         "options": [
-          "Drinks tea",
+          "Has breakfast",
           "Goes to work",
           "Goes to sleep"
         ],
         "answer": 0,
-        "explain": "\"Pehle main chai peeta hoon\" = first I drink tea."
+        "explain": "\"Main naashta karta hoon\" = I have breakfast (word for word: I do breakfast)."
       }
     },
     {
@@ -588,9 +588,9 @@
           "en": "My grandmother also lives nearby."
         },
         {
-          "roman": "Har itwaar hum sab saath khaana khaate hain.",
-          "urdu": "ہر اتوار ہم سب ساتھ کھانا کھاتے ہیں۔",
-          "en": "Every Sunday we all eat together."
+          "roman": "Itwaar ko hum sab nani ke ghar milte hain.",
+          "urdu": "اتوار کو ہم سب نانی کے گھر ملتے ہیں۔",
+          "en": "On Sundays we all meet at my grandmother's house."
         }
       ],
       "question": {
@@ -615,24 +615,24 @@
           "en": "I'm learning Urdu."
         },
         {
-          "roman": "Meri nani sirf Urdu bolti hain.",
-          "urdu": "میری نانی صرف اردو بولتی ہیں۔",
-          "en": "My grandmother only speaks Urdu."
+          "roman": "Meri nani ko sirf Urdu aati hai.",
+          "urdu": "میری نانی کو صرف اردو آتی ہے۔",
+          "en": "My grandmother only knows Urdu."
         },
         {
-          "roman": "Pehle mujhe kuch samajh nahi aata tha.",
-          "urdu": "پہلے مجھے کچھ سمجھ نہیں آتا تھا۔",
-          "en": "At first I didn't understand anything."
+          "roman": "Mujhe Urdu nahi aati thi.",
+          "urdu": "مجھے اردو نہیں آتی تھی۔",
+          "en": "I didn't know any Urdu."
         },
         {
-          "roman": "Ab main unse thori thori baat kar sakta hoon.",
-          "urdu": "اب میں ان سے تھوڑی تھوڑی بات کر سکتا ہوں۔",
-          "en": "Now I can talk with her a little."
+          "roman": "Ab main nani se thori thori baat kar sakta hoon.",
+          "urdu": "اب میں نانی سے تھوڑی تھوڑی بات کر سکتا ہوں۔",
+          "en": "Now I can talk with my grandmother a little."
         },
         {
-          "roman": "Woh bohat khush hoti hain.",
-          "urdu": "وہ بہت خوش ہوتی ہیں۔",
-          "en": "She gets very happy."
+          "roman": "Woh bohat khush hain.",
+          "urdu": "وہ بہت خوش ہیں۔",
+          "en": "She is very happy."
         }
       ],
       "question": {
@@ -643,7 +643,7 @@
           "To travel"
         ],
         "answer": 0,
-        "explain": "His nani only speaks Urdu, and now he can talk with her a little."
+        "explain": "His nani only knows Urdu, and now he can talk with her a little."
       }
     },
     {
@@ -658,13 +658,13 @@
         },
         {
           "roman": "Mujhe ek kurta pasand aaya.",
-          "urdu": "مجھے ایک کرتا پسند آیا۔",
+          "urdu": "مجھے ایک کُرتا پسند آیا۔",
           "en": "I liked a kurta."
         },
         {
-          "roman": "Dukaandar ne kaha, teen hazaar rupay.",
-          "urdu": "دکاندار نے کہا، تین ہزار روپے۔",
-          "en": "The shopkeeper said, three thousand rupees."
+          "roman": "Uncle ne kaha, teen hazaar rupay.",
+          "urdu": "انکل نے کہا، تین ہزار روپے۔",
+          "en": "The uncle at the shop said, three thousand rupees."
         },
         {
           "roman": "Maine kaha, yeh bohat mehenga hai!",
@@ -672,9 +672,9 @@
           "en": "I said, that's very expensive!"
         },
         {
-          "roman": "Aakhir mein maine do hazaar mein khareed liya.",
-          "urdu": "آخر میں میں نے دو ہزار میں خرید لیا۔",
-          "en": "In the end I bought it for two thousand."
+          "roman": "Aakhir mein qeemat do hazaar ho gayi.",
+          "urdu": "آخر میں قیمت دو ہزار ہو گئی۔",
+          "en": "In the end the price came down to two thousand."
         }
       ],
       "question": {
@@ -685,7 +685,7 @@
           "Five hundred rupees"
         ],
         "answer": 0,
-        "explain": "\"Do hazaar mein khareed liya\" = bought it for two thousand."
+        "explain": "\"Qeemat do hazaar ho gayi\" = the price became two thousand."
       }
     },
     {
@@ -699,9 +699,9 @@
           "en": "Mr Ahmed, this is Bilal speaking."
         },
         {
-          "roman": "Aaj ki meeting ke baare mein call kar raha tha.",
-          "urdu": "آج کی میٹنگ کے بارے میں کال کر رہا تھا۔",
-          "en": "I was calling about today's meeting."
+          "roman": "Main aaj ki meeting ke liye call kar raha hoon.",
+          "urdu": "میں آج کی میٹنگ کے لیے کال کر رہا ہوں۔",
+          "en": "I'm calling about today's meeting."
         },
         {
           "roman": "Mujhe thori der ho jayegi, traffic bohat hai.",
@@ -709,9 +709,9 @@
           "en": "I'll be a little late, there's a lot of traffic."
         },
         {
-          "roman": "Main taqreeban teen baje pohanch jaunga.",
-          "urdu": "میں تقریباً تین بجے پہنچ جاؤں گا۔",
-          "en": "I'll get there at about three o'clock."
+          "roman": "Main teen baje pohanch jaunga.",
+          "urdu": "میں تین بجے پہنچ جاؤں گا۔",
+          "en": "I'll get there at three o'clock."
         },
         {
           "roman": "Maazrat chahta hoon. Khuda hafiz.",
@@ -736,9 +736,9 @@
       "level": 6,
       "lines": [
         {
-          "roman": "Pichle hafte hum Murree gaye.",
-          "urdu": "پچھلے ہفتے ہم مری گئے۔",
-          "en": "Last week we went to Murree."
+          "roman": "Ek dafa hum Murree gaye.",
+          "urdu": "ایک دفعہ ہم مری گئے۔",
+          "en": "Once we went to Murree."
         },
         {
           "roman": "Pehle sab kuch theek tha, lekin achanak gaari kharab ho gayi.",
@@ -746,30 +746,30 @@
           "en": "At first everything was fine, but suddenly the car broke down."
         },
         {
-          "roman": "Uske baad tez barish shuru ho gayi, is liye hum ek dhaabe par ruk gaye.",
-          "urdu": "اس کے بعد تیز بارش شروع ہو گئی، اس لیے ہم ایک ڈھابے پر رک گئے۔",
-          "en": "After that heavy rain started, so we stopped at a roadside café."
+          "roman": "Uske baad barish ho gayi, is liye hum ek hotel gaye.",
+          "urdu": "اس کے بعد بارش ہو گئی، اس لیے ہم ایک ہوٹل گئے۔",
+          "en": "After that it rained, so we went to a roadside hotel."
         },
         {
-          "roman": "Mazay ki baat yeh hai ke wahan ki chai zindagi ki sab se achi chai thi!",
-          "urdu": "مزے کی بات یہ ہے کہ وہاں کی چائے زندگی کی سب سے اچھی چائے تھی!",
-          "en": "The funny thing is, the tea there was the best tea of my life!"
+          "roman": "Mazay ki baat yeh hai ke wahan ki chai sab se achi chai thi!",
+          "urdu": "مزے کی بات یہ ہے کہ وہاں کی چائے سب سے اچھی چائے تھی!",
+          "en": "The funny thing is, the tea there was the best tea of all!"
         },
         {
-          "roman": "Aakhir mein hum raat ko pohanche. Der aayad durust aayad!",
-          "urdu": "آخر میں ہم رات کو پہنچے۔ دیر آید درست آید!",
-          "en": "In the end we arrived at night. Better late than never!"
+          "roman": "Aakhir mein hum raat ko Murree pohanch gaye. Der aayad durust aayad!",
+          "urdu": "آخر میں ہم رات کو مری پہنچ گئے۔ دیر آید درست آید!",
+          "en": "In the end we got to Murree at night. Better late than never!"
         }
       ],
       "question": {
-        "prompt": "Why did they stop at the roadside café?",
+        "prompt": "Why did they go to the roadside hotel?",
         "options": [
-          "Because heavy rain started",
+          "Because it rained",
           "Because they were lost",
           "Because they wanted to eat"
         ],
         "answer": 0,
-        "explain": "\"Tez barish shuru ho gayi, is liye...\" = heavy rain started, so..."
+        "explain": "\"Barish ho gayi, is liye...\" = it rained, so..."
       }
     }
   ],

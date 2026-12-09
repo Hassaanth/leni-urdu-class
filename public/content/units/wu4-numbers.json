@@ -18,6 +18,10 @@
           "emoji": "1️⃣",
           "roman": "ek",
           "urdu": "ایک",
+          "accept": [
+            "aik",
+            "ik"
+          ],
           "en": "one",
           "kind": "word"
         },
@@ -34,6 +38,9 @@
           "emoji": "3️⃣",
           "roman": "teen",
           "urdu": "تین",
+          "accept": [
+            "tin"
+          ],
           "en": "three",
           "kind": "word",
           "note": "Soft t — your tongue touches the back of your top teeth."
@@ -43,6 +50,9 @@
           "emoji": "4️⃣",
           "roman": "chaar",
           "urdu": "چار",
+          "accept": [
+            "char"
+          ],
           "en": "four",
           "kind": "word",
           "note": "Long \"aa\", like \"father\"."
@@ -52,6 +62,9 @@
           "emoji": "5️⃣",
           "roman": "paanch",
           "urdu": "پانچ",
+          "accept": [
+            "panch"
+          ],
           "en": "five",
           "kind": "word"
         }
@@ -134,6 +147,12 @@
           "emoji": "6️⃣",
           "roman": "chhe",
           "urdu": "چھ",
+          "accept": [
+            "che",
+            "chay",
+            "chhay",
+            "chey"
+          ],
           "en": "six",
           "kind": "word",
           "note": "ch + a puff of air."
@@ -143,6 +162,9 @@
           "emoji": "7️⃣",
           "roman": "saat",
           "urdu": "سات",
+          "accept": [
+            "sat"
+          ],
           "en": "seven",
           "kind": "word"
         },
@@ -153,13 +175,21 @@
           "urdu": "آٹھ",
           "en": "eight",
           "kind": "word",
-          "note": "Ends in a t with the tongue curled back, plus a puff of air."
+          "note": "Ends in a t with the tongue curled back, plus a puff of air.",
+          "accept": [
+            "aat",
+            "ath"
+          ]
         },
         {
           "id": "v-nau",
           "emoji": "9️⃣",
           "roman": "nau",
           "urdu": "نو",
+          "accept": [
+            "nao",
+            "no"
+          ],
           "en": "nine",
           "kind": "word"
         },
@@ -169,7 +199,10 @@
           "roman": "das",
           "urdu": "دس",
           "en": "ten",
-          "kind": "word"
+          "kind": "word",
+          "accept": [
+            "dus"
+          ]
         }
       ],
       "exercises": [
@@ -211,6 +244,9 @@
           "emoji": "💯",
           "roman": "sau",
           "urdu": "سو",
+          "accept": [
+            "so"
+          ],
           "en": "hundred",
           "kind": "word"
         },
@@ -221,13 +257,22 @@
           "urdu": "روپے",
           "en": "rupees",
           "kind": "word",
-          "note": "The money of Pakistan."
+          "note": "The money of Pakistan.",
+          "accept": [
+            "rupee",
+            "rupees",
+            "rupaye",
+            "rupe"
+          ]
         },
         {
           "id": "v-sasta",
           "emoji": "🪙",
           "roman": "sasta",
           "urdu": "سستا",
+          "accept": [
+            "susta"
+          ],
           "en": "cheap",
           "kind": "word"
         },

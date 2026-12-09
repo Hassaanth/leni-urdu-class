@@ -23,6 +23,31 @@ async function expectResults(page: import('@playwright/test').Page, countLabel =
   await expect(page.locator('.rs-day.tomorrow')).toHaveCount(1);
 }
 
+/**
+ * Plays a lesson to its end, answering every step correctly. A situation or sentence lesson is
+ * taught in parts: after each part but the last, its "Part k of n done" screen must show, and
+ * "Continue to part k+1" carries on. Returns every exercise kind met and the parts seen.
+ */
+async function playWholeLesson(page: import('@playwright/test').Page, maxSteps: number): Promise<{ kinds: Set<string>; parts: number }> {
+  const kinds = new Set<string>();
+  let parts = 1;
+  for (let i = 0; i < maxSteps; i++) {
+    const k = await answerCurrentExercise(page);
+    if (k) {
+      kinds.add(k);
+      continue;
+    }
+    const next = page.getByRole('button', { name: /^Continue to part \d+$/ });
+    if (!(await next.count())) break;
+    await expect(page.getByRole('heading', { name: new RegExp(`^Part ${parts} of \\d+ done$`) })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Lesson complete!' })).toHaveCount(0);
+    await next.click();
+    parts++;
+    await page.locator('.session-body').first().waitFor();
+  }
+  return { kinds, parts };
+}
+
 test.describe('core flows', () => {
   test('first run: one welcome card, one tap to the first word, then every main area opens without console errors', async ({ page }) => {
     const errors: string[] = [];
@@ -67,12 +92,8 @@ test.describe('core flows', () => {
     await seedSettings(page, { learnerName: 'Sara', learnerGender: 'feminine', recognitionConsent: 'granted' });
     await page.goto('/#/lesson/l1-intro');
     await page.getByRole('button', { name: 'Start lesson' }).click();
-    const kinds = new Set<string>();
-    for (let i = 0; i < 80; i++) {
-      const k = await answerCurrentExercise(page);
-      if (!k) break;
-      kinds.add(k);
-    }
+    const { kinds, parts } = await playWholeLesson(page, 120);
+    expect(parts).toBeGreaterThan(1); // taught in short parts
     await expectResults(page, 'Spoken');
     for (const k of ['intro', 'mcq', 'listen', 'match', 'order', 'translate', 'complete', 'fill', 'repeat', 'spokenQA', 'readAloud']) expect(kinds).toContain(k);
     await expect(page.locator('.rs-tile.acc b')).toHaveText('100%'); // all first-try correct (counts up)
@@ -118,7 +139,8 @@ test.describe('core flows', () => {
       kinds.add(k);
     }
     await expectResults(page);
-    for (const k of ['intro', 'mcq', 'listen', 'match', 'complete', 'say']) expect(kinds).toContain(k);
+    // the short first lesson: meet, work out, hear, pair and say (its exchanges come in later lessons)
+    for (const k of ['intro', 'mcq', 'listen', 'match', 'say']) expect(kinds).toContain(k);
     await expect(page.locator('.rs-tile.count b')).toHaveText(String(w1.phrases.length));
     // asked once, after the very first lesson
     await expect(page.getByRole('group', { name: 'Daily goal' })).toBeVisible();
@@ -205,12 +227,7 @@ test.describe('core flows', () => {
     await page.goto('/#/lesson/b1');
     await expect(page.getByText("The pattern you'll master")).toBeVisible();
     await page.getByRole('button', { name: 'Start lesson' }).click();
-    const kinds = new Set<string>();
-    for (let i = 0; i < 90; i++) {
-      const k = await answerCurrentExercise(page);
-      if (!k) break;
-      kinds.add(k);
-    }
+    const { kinds } = await playWholeLesson(page, 120);
     await expect(page.getByRole('heading', { name: 'Lesson complete!' })).toBeVisible();
     for (const k of ['dialogue', 'intro', 'pattern', 'order', 'say']) expect(kinds).toContain(k);
     const cards = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('bolo-urdu:v1')!).cards));
@@ -442,7 +459,7 @@ test.describe('tests', () => {
     for (let i = 0; i < 12; i++) if (!(await answerCurrentExercise(page))) break;
     await expect(page.getByRole('heading', { name: 'Level 1 passed!' })).toBeVisible();
     await page.getByRole('button', { name: 'Stop here' }).click();
-    await expect(page.getByRole('heading', { name: /Your level: 1/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /^You placed at Level 1: / })).toBeVisible();
     await expect(page.getByText('How you did in each skill')).toBeVisible();
     await page.getByRole('button', { name: /Skip Level 1 and start/ }).click();
     await expect(page).toHaveURL(/#\/lesson\/p1/);
@@ -453,7 +470,12 @@ test.describe('tests', () => {
   });
 
   test('unit test: wrong answers show up as things to practise', async ({ page }) => {
-    await seedSettings(page);
+    // The test only asks about what has been taught: every lesson of the unit done, every word met.
+    const wu1 = courseUnits().find((u) => u.id === 'wu1')!;
+    const done = { completedOn: '2026-01-01', bestAccuracy: 1, times: 1 };
+    const lessons = Object.fromEntries(wu1.lessons.map((l) => [l.id, done]));
+    const cards = Object.fromEntries(wu1.lessons.flatMap((l) => l.phrases).map((p) => [p.id, metCard(p.id, '2026-01-01')]));
+    await seedState(page, { lessons, cards });
     await page.goto('/#/test/unit/wu1');
     await page.getByRole('button', { name: 'Start the test' }).click();
     await expect(page.getByText('Test · question 1 of 10')).toBeVisible();

@@ -93,7 +93,7 @@
   ],
   "حافظ": [
     "hafiz",
-    "protector"
+    "(part of Khuda hafiz = goodbye)"
   ],
   "کی": [
     "ki",
@@ -113,7 +113,7 @@
   ],
   "خدا": [
     "Khuda",
-    "God"
+    "(part of Khuda hafiz = goodbye)"
   ],
   "بات": [
     "baat",
@@ -360,8 +360,8 @@
     "please"
   ],
   "کرتا": [
-    "karta",
-    "do (habit, masculine)"
+    "karta / kurta",
+    "do (habit, masculine) · kurta (long shirt)"
   ],
   "پہنچ": [
     "pohanch",
@@ -385,7 +385,7 @@
   ],
   "کھانا": [
     "khaana",
-    "food / to eat"
+    "food · to eat"
   ],
   "تھوڑا": [
     "thora",
@@ -424,8 +424,8 @@
     "every day"
   ],
   "پی": [
-    "pee",
-    "drink"
+    "pee / pi",
+    "drink · drank (a feminine thing)"
   ],
   "آؤں": [
     "aaun",
@@ -508,7 +508,7 @@
     "was (feminine)"
   ],
   "جا": [
-    "jaa",
+    "ja / jaa",
     "go"
   ],
   "دیں": [
@@ -797,7 +797,7 @@
   ],
   "ہفتے": [
     "hafte",
-    "week"
+    "week · weeks · Saturday (before ko)"
   ],
   "ہاہا": [
     "haha",
@@ -972,8 +972,8 @@
     "mouth"
   ],
   "اتنی": [
-    "itni",
-    "so much (feminine)"
+    "itni / utni",
+    "this much · that much (feminine)"
   ],
   "طرف": [
     "taraf",
@@ -1256,8 +1256,8 @@
     "live / stay (plural / respectful)"
   ],
   "آئیں": [
-    "aayen",
-    "come (will, plural)"
+    "aayen / aayin",
+    "come (will, plural) · came (to a woman, polite)"
   ],
   "ذرا": [
     "zara",
@@ -1624,8 +1624,8 @@
     "watch (habit, plural)"
   ],
   "تمہیں": [
-    "tumhe",
-    "you (informal, object)"
+    "tumhein / tumhe",
+    "you / to you (informal)"
   ],
   "لوں": [
     "loon",
@@ -1704,7 +1704,7 @@
     "heard"
   ],
   "تھے": [
-    "thay",
+    "the / thay",
     "were (plural / respectful)"
   ],
   "سنو": [
@@ -2396,8 +2396,8 @@
     "hand"
   ],
   "پیر": [
-    "pair",
-    "foot (also: peer, Monday)"
+    "pair / peer",
+    "foot · Monday"
   ],
   "بخار": [
     "bukhaar",
@@ -2466,5 +2466,109 @@
   "پمپ": [
     "pump",
     "pump (petrol pump = petrol station)"
+  ],
+  "بارہ": [
+    "barah",
+    "twelve"
+  ],
+  "گیارہ": [
+    "gyarah",
+    "eleven"
+  ],
+  "بیس": [
+    "bees",
+    "twenty"
+  ],
+  "پچیس": [
+    "pachees",
+    "twenty-five"
+  ],
+  "تیس": [
+    "tees",
+    "thirty"
+  ],
+  "چالیس": [
+    "chalees",
+    "forty"
+  ],
+  "پچاس": [
+    "pachaas",
+    "fifty"
+  ],
+  "ڈیڑھ": [
+    "dedh",
+    "one and a half"
+  ],
+  "ساڑھے": [
+    "saadhe",
+    "and a half (from three up)"
+  ],
+  "سوا": [
+    "sawa",
+    "and a quarter"
+  ],
+  "پونے": [
+    "paune",
+    "a quarter less"
+  ],
+  "رکیے": [
+    "rukiye",
+    "please wait / please stop"
+  ],
+  "ٹھنڈی": [
+    "thandi",
+    "cold (feminine)"
+  ],
+  "میٹھی": [
+    "meethi",
+    "sweet (feminine)"
+  ],
+  "پینا": [
+    "peena",
+    "to drink"
+  ],
+  "تمہارا": [
+    "tumhara",
+    "your (informal)"
+  ],
+  "اسٹوڈنٹ": [
+    "student",
+    "student"
+  ],
+  "منگل": [
+    "mangal",
+    "Tuesday"
+  ],
+  "بدھ": [
+    "budh",
+    "Wednesday"
+  ],
+  "جمعرات": [
+    "jumeraat",
+    "Thursday"
+  ],
+  "جمعہ": [
+    "jumma",
+    "Friday"
+  ],
+  "دے": [
+    "de",
+    "give"
+  ],
+  "طارق": [
+    "Tariq",
+    "Tariq (a name)"
+  ],
+  "بری": [
+    "buri",
+    "bad (feminine)"
+  ],
+  "چیز": [
+    "cheez",
+    "thing"
+  ],
+  "کرنا": [
+    "karna",
+    "to do"
   ]
 }

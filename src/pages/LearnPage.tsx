@@ -3,8 +3,9 @@ import { CardLink, ProgressBar } from '../components/common';
 import { IconChart, IconFlame, IconLogo, IconSettings } from '../components/Icons';
 import { useToday } from '../hooks';
 import type { CourseIndexes } from '../content/loader';
+import { lessonSittings } from '../lib/exercises';
 import { goalProgress, practiceStreak, speakingStreak, type ProgressState, type Settings } from '../lib/progress';
-import { dueQueue } from '../lib/srs';
+import { dueCount, heroAction, pendingUnitReview, REVIEW_MAX_ITEMS } from '../lib/review';
 import { href, navigate } from '../router';
 import { useCourse } from '../state/course';
 import { store, useProgress } from '../state/store';
@@ -13,7 +14,8 @@ import { peekSession } from '../lib/resume';
 import { TEACHER } from '../lib/teacher';
 import { AUTOSTART_KEY, starsFor } from './LessonPage';
 import { useCharacter } from '../state/course';
-import type { Lesson, Unit } from '../types';
+import type { ConversationScenario, Course, Lesson, Unit } from '../types';
+import '../learn.css';
 
 export function nextLesson(s: ProgressState, idx: CourseIndexes) {
   return idx.lessons.find((l) => !s.lessons[l.id]) ?? null;
@@ -33,6 +35,27 @@ export const UNIT_REVIEW_AFTER = 2;
 export function unitReviewOffered(unit: Unit, s: Pick<ProgressState, 'lessons'>): boolean {
   if (!unit.lessons.length || !unit.lessons.every((l) => l.kind === 'words')) return false;
   return unit.lessons.filter((l) => s.lessons[l.id]).length >= UNIT_REVIEW_AFTER;
+}
+
+/** The part of a lesson the learner is on, when it is taught in parts and they have started it. */
+export function lessonPartOf(s: Pick<ProgressState, 'lessonParts'>, lessonId: string): { part: number; of: number } | null {
+  const at = s.lessonParts?.[lessonId];
+  return at && at.of > 1 && at.done >= 1 && at.done < at.of ? { part: at.done + 1, of: at.of } : null;
+}
+
+/**
+ * The conversation that closes a level: the role-play of the level's last lesson in course order
+ * (null when that lesson has none).
+ */
+export function levelConversation(course: Course, level: number): ConversationScenario | null {
+  const lessons = course.units.filter((u) => u.level === level).flatMap((u) => u.lessons);
+  const id = lessons.length ? lessons[lessons.length - 1].roleplayId : undefined;
+  return (id && course.conversations.find((c) => c.id === id)) || null;
+}
+
+/** The lesson a saved session key belongs to ('lesson:w1', or 'lesson:l1-intro:p2' for a part). */
+export function lessonIdOfSession(key: string): string | undefined {
+  return key.startsWith('lesson:') ? key.slice('lesson:'.length).replace(/:p\d+$/, '') : undefined;
 }
 
 /** First run: one card. One tap and the first word plays. */
@@ -104,7 +127,12 @@ export function LearnPage() {
   const streak = practiceStreak(s, today);
   const speakStreak = speakingStreak(s, today);
   const next = nextLesson(s, idx);
-  const due = dueQueue(Object.values(s.cards), today).length;
+  // Items due today (a word taught under several ids counts once), and what Learn offers first.
+  const due = dueCount(s, idx, today);
+  const reviewNow = Math.min(due, REVIEW_MAX_ITEMS);
+  const hero = heroAction(s, course, idx, today);
+  const reviewUnit = pendingUnitReview(s, course, idx);
+  const nextPart = next ? lessonPartOf(s, next.id) : null;
   const theme = dailyChallengeTheme(course, s, idx, today);
   const challengeIds = (theme?.phraseIds ?? []).filter((id) => idx.phraseById.has(id));
   const challengeDone = (s.dailyChallenge[today] ?? []).filter((id) => challengeIds.includes(id)).length;
@@ -113,7 +141,7 @@ export function LearnPage() {
   const goalTalk = course.conversations.find((c) => c.id === GOAL_PICKS[s.settings.goal]?.talk);
   // A lesson left part-way: offer to carry on from the same step.
   const paused = peekSession();
-  const pausedLesson = paused?.key.startsWith('lesson:') ? idx.lessonById.get(paused.key.slice('lesson:'.length)) : undefined;
+  const pausedLesson = paused ? idx.lessonById.get(lessonIdOfSession(paused.key) ?? '') : undefined;
 
   return (
     <>
@@ -157,7 +185,44 @@ export function LearnPage() {
             <div style={{ margin: '8px 0 14px' }}>
               <ProgressBar value={goal.minutes / goal.goal} label="Daily goal progress" />
             </div>
-            {next ? (
+            {hero.kind === 'review' ? (
+              <>
+                <div className="small muted">First, before the next lesson</div>
+                <div style={{ fontSize: '1.25rem', fontWeight: 800, margin: '2px 0 0' }}>Words from earlier lessons</div>
+                <div className="lp-hero-meta">
+                  <span>
+                    {plural(hero.count, 'word')} · about 2 minutes
+                  </span>
+                  {hero.due > hero.count && <span className="ln-more">({hero.due - hero.count} more waiting)</span>}
+                </div>
+                <div style={{ height: 12 }} />
+                <a className="btn accent block" href={href('/practice/review')}>
+                  Today's review
+                </a>
+                {next && (
+                  <a className="ln-skip" href={href(`/lesson/${next.id}`)}>
+                    Skip to the next lesson
+                  </a>
+                )}
+              </>
+            ) : hero.kind === 'unitReview' ? (
+              <>
+                <div className="small muted">You finished every lesson of this unit</div>
+                <div style={{ fontSize: '1.25rem', fontWeight: 800, margin: '2px 0 0' }}>{hero.unit.title}</div>
+                <div className="lp-hero-meta">
+                  <span>All its words, mixed · about 3 minutes</span>
+                </div>
+                <div style={{ height: 12 }} />
+                <a className="btn accent block" href={href(`/practice/unit-${hero.unit.id}`)}>
+                  Unit review: {hero.unit.title}
+                </a>
+                {next && (
+                  <a className="ln-skip" href={href(`/lesson/${next.id}`)}>
+                    Skip to the next lesson
+                  </a>
+                )}
+              </>
+            ) : next ? (
               <>
                 <div className="small muted">Next lesson · {idx.unitByLesson.get(next.id)?.title}</div>
                 <div style={{ fontSize: '1.25rem', fontWeight: 800, margin: '2px 0 0' }}>{next.title}</div>
@@ -173,9 +238,16 @@ export function LearnPage() {
                     </span>
                   </div>
                 )}
+                {nextPart && (
+                  <div className="lp-hero-meta">
+                    <span>
+                      part {nextPart.part} of {nextPart.of}
+                    </span>
+                  </div>
+                )}
                 <div style={{ height: 12 }} />
                 <a className="btn accent block" href={href(`/lesson/${next.id}`)}>
-                  {doneLessons === 0 ? 'Start your first lesson' : 'Continue learning'}
+                  {doneLessons === 0 && !nextPart ? 'Start your first lesson' : 'Continue learning'}
                 </a>
               </>
             ) : (
@@ -224,7 +296,14 @@ export function LearnPage() {
               sub="A real conversation you'll actually use"
             />
           )}
-          {due > 0 && <CardLink to="/practice/review" icon="🔁" title={`${due} phrase${due === 1 ? '' : 's'} due for review`} sub="Spaced review keeps words fresh" />}
+          {due > 0 && (
+            <CardLink
+              to="/practice/review"
+              icon="🔁"
+              title={`Today's review: ${plural(reviewNow, 'word')}`}
+              sub={due > reviewNow ? <span className="ln-more">({due - reviewNow} more waiting)</span> : 'A short review keeps words fresh'}
+            />
+          )}
 
           <h2 id="course">{course.story?.title ?? 'Course'}</h2>
           {course.story && (
@@ -252,13 +331,15 @@ export function LearnPage() {
                       {u.lessons.map((l) => {
                         const done = !!s.lessons[l.id];
                         const current = next?.id === l.id;
+                        const at = lessonPartOf(s, l.id);
+                        const parts = !l.kind ? lessonSittings(l) : 1;
                         const words = l.kind === 'words';
                         const emoji = lessonEmoji(l);
                         return (
                           <li key={l.id}>
                             <a className="lesson-item" href={href(`/lesson/${l.id}`)}>
-                              <span className={`lesson-dot ${done ? 'done' : current ? 'current' : ''}`} aria-hidden>
-                                {done ? '✓' : idx.lessons.indexOf(l) + 1}
+                              <span className={`lesson-dot ${done ? 'done' : current ? 'current' : ''}${!done && at ? ' ln-part' : ''}`} aria-hidden>
+                                {done ? '✓' : at ? `${at.part}/${at.of}` : idx.lessons.indexOf(l) + 1}
                               </span>
                               <span className="grow">
                                 <strong>{l.title}</strong>
@@ -279,10 +360,11 @@ export function LearnPage() {
                                     `${l.phrases.length} phrases`
                                   )}
                                   {done && words ? ` · ${plural(l.phrases.length, 'word')}` : ''}
-                                  {current ? ' · up next' : ''}
+                                  {at ? ` · part ${at.part} of ${at.of}` : !done && parts > 1 ? ` · ${parts} short parts` : ''}
+                                  {current && reviewUnit?.id !== u.id ? ' · up next' : ''}
                                 </div>
                               </span>
-                              <span className="sr-only">{done ? 'Completed' : current ? 'Next lesson' : 'Not started'}</span>
+                              <span className="sr-only">{done ? 'Completed' : at ? 'Started' : current ? 'Next lesson' : 'Not started'}</span>
                             </a>
                           </li>
                         );
@@ -295,7 +377,10 @@ export function LearnPage() {
                             </span>
                             <span className="grow">
                               <strong>Review: {u.title}</strong>
-                              <div className="small muted">Mixed practice with this unit's words</div>
+                              <div className="small muted">
+                                Mixed practice with this unit's words
+                                {reviewUnit?.id === u.id ? ' · up next' : s.unitReviews?.[u.id] ? ' · done' : ''}
+                              </div>
                             </span>
                           </a>
                         </li>
@@ -303,6 +388,7 @@ export function LearnPage() {
                     </ul>
                   </div>
                 ))}
+                <LevelTalk level={lvl.id} />
               </section>
             );
           })}
@@ -314,6 +400,33 @@ export function LearnPage() {
         </>
       )}
     </>
+  );
+}
+
+/** The card that closes a level: its conversation, open once the level's last lesson is done. */
+function LevelTalk({ level }: { level: number }) {
+  const { course, idx } = useCourse();
+  const talk = levelConversation(course, level);
+  const open = useProgress((s) => (talk ? conversationUnlocked(talk, s, idx, course) : false));
+  if (!talk) return null;
+  const title = `Level ${level} conversation: ${talk.title}`;
+  if (!open) {
+    return (
+      <div className="ln-level-talk locked">
+        <span className="ln-talk-icon" aria-hidden>
+          {talk.emoji}
+        </span>
+        <span className="grow">
+          <strong>{title}</strong>
+          <div className="small">Finish this level to unlock</div>
+        </span>
+      </div>
+    );
+  }
+  return (
+    <div className="ln-level-talk">
+      <CardLink to={`/talk/${talk.id}`} icon={talk.emoji} accent title={title} sub="Use this level's words in a real conversation" />
+    </div>
   );
 }
 

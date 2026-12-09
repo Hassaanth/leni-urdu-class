@@ -222,3 +222,56 @@ describe('assessSpeech (speech-recognition result handling)', () => {
     }
   });
 });
+
+describe('typed answers: what Leni promises is accepted', () => {
+  it('keeps chai (tea) and chhe (six) apart in every spelling', () => {
+    for (const tea of ['chai', 'chae', 'chaye'])
+      for (const six of ['chhe', 'che', 'chey', 'chhay']) {
+        expect(romanKey(tea), `${tea} / ${six}`).not.toBe(romanKey(six));
+        expect(checkTyped(tea, ['Chhe']).status, `${tea} for chhe`).not.toBe('correct');
+        expect(checkTyped(six, ['Chai']).status, `${six} for chai`).not.toBe('correct');
+      }
+    expect(checkTyped('chai', ['chhe']).status).not.toBe('correct');
+    expect(checkTyped('chhe', ['chai']).status).not.toBe('correct');
+    for (const tea of ['chai', 'chae', 'chaye']) expect(checkTyped(tea, ['Chai']).status).toBe('correct');
+    for (const six of ['chhe', 'che', 'chey', 'chhay']) expect(checkTyped(six, ['Chhe']).status).toBe('correct');
+  });
+
+  it.each([
+    ['hon', 'hoon'],
+    ['hun', 'hoon'],
+    ['hu', 'hoon'],
+    ['chaiye', 'chahiye'],
+    ['chahye', 'chahiye'],
+    ['chahie', 'chahiye'],
+    ['huwa', 'hua'],
+    ['pher', 'phir'],
+    ['ham', 'hum'],
+  ])('folds %s into %s', (typed, target) => {
+    expect(romanKey(typed)).toBe(romanKey(target));
+    expect(checkTyped(typed, [target]).status).toBe('correct');
+  });
+
+  it('accepts everyday spellings inside sentences', () => {
+    expect(checkTyped('main theek hon', ['Main theek hoon.']).status).toBe('correct');
+    expect(checkTyped('mujhe chai chaiye', ['Mujhe chai chahiye.']).status).toBe('correct');
+    expect(checkTyped('ham pher milenge', ['Hum phir milenge.']).status).toBe('correct');
+  });
+
+  it('accepts an answer typed without spaces', () => {
+    expect(checkTyped('khudahafiz', ['Khuda hafiz']).status).toBe('correct');
+    expect(checkTyped('Khudahafiz!', ['Khuda hafiz.']).status).toBe('correct');
+    expect(checkTyped('bohatshukriya', ['Bohat shukriya']).status).toBe('correct');
+    // but not a different answer squashed together
+    expect(checkTyped('khudahafizji', ['Khuda hafiz']).status).not.toBe('correct');
+    expect(checkTyped('shukriyabohat', ['Bohat shukriya']).status).not.toBe('correct');
+  });
+
+  it('gives short words no typo forgiveness when the result is another course word', () => {
+    expect(checkTyped('kam', ['Kaam']).status).not.toBe('correct');
+    expect(checkTyped('kaam', ['Kam']).status).not.toBe('correct');
+    expect(checkTyped('dada', ['Dadi']).status).not.toBe('correct');
+    expect(checkTyped('dadi', ['Dada']).status).not.toBe('correct');
+    expect(checkTyped('nana', ['Nani']).status).not.toBe('correct');
+  });
+});

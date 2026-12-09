@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CardLink, PageHead, PhraseText } from '../components/common';
+import { CardLink, PageHead, PhraseText, useRecordedVoice } from '../components/common';
 import { GenderBox, QaModePicker, ReadAloudEx, SpokenQAEx, type ExApi } from '../components/exercises';
 import { SpeakPanel } from '../components/SpeakPanel';
 import { useAudioState, useName, usePracticeTimer, useStopAudioOnUnmount, useToday } from '../hooks';
@@ -21,6 +21,7 @@ export function SpeakingCapabilities({ detailed }: { detailed?: boolean }) {
   const caps = useMemo(() => recognitionCapabilities(), []);
   const canRecord = useMemo(() => recorderSupported(), []);
   const { voice, ttsSupported } = useAudioState();
+  const recorded = useRecordedVoice();
   const settings = useSettings();
   const [perm, setPerm] = useState<string>('unknown');
   useEffect(() => {
@@ -39,7 +40,7 @@ export function SpeakingCapabilities({ detailed }: { detailed?: boolean }) {
       caps.supported && settings.recognitionConsent !== 'declined',
     ],
     ['Record & compare (local)', canRecord ? 'Available' : 'Not available', canRecord],
-    ['Urdu model voice', voice ? `${voice.name}` : ttsSupported ? 'No Urdu voice installed' : 'Not supported', !!voice],
+    ['Urdu model voice', recorded ? 'Recorded (built in)' : voice ? `${voice.name}` : ttsSupported ? 'No Urdu voice installed' : 'Not supported', recorded || !!voice],
   ];
   if (detailed) rows.push(['Microphone permission', perm === 'granted' ? 'Allowed' : perm === 'denied' ? 'Blocked' : perm === 'prompt' ? 'Will ask when you start' : 'Unknown until first use', perm !== 'denied']);
   return (
@@ -55,7 +56,7 @@ export function SpeakingCapabilities({ detailed }: { detailed?: boolean }) {
       </ul>
       {!caps.supported && <p className="small muted" style={{ margin: '6px 0 0' }}>{caps.reason}</p>}
       {!detailed && (
-        <a className="small" href={href('/settings#speaking')}>
+        <a className="link-btn small" href={href('/settings#speaking')}>
           Microphone & privacy settings
         </a>
       )}

@@ -3,15 +3,18 @@ import { CardLink, PageHead } from '../components/common';
 import { SessionRunner, type SessionSummary } from '../components/SessionRunner';
 import { useName, useToday } from '../hooks';
 import { dateKey } from '../lib/dates';
-import { buildMatchExercises, buildOrderExercises, buildReviewExercises, buildUnitReview, rng, shuffle } from '../lib/exercises';
-import { dueQueue, recentMistakes, weakest } from '../lib/srs';
-import type { Phrase, Unit } from '../types';
+import { buildMatchExercises, buildOrderExercises, buildReviewExercises, planReview, planUnitReview, rng, shuffle } from '../lib/exercises';
+import { completeUnitReview } from '../lib/progress';
+import { dueCount, duePhrases, REVIEW_MAX_ITEMS } from '../lib/review';
+import { recentMistakes, weakest } from '../lib/srs';
+import type { Unit } from '../types';
+import { nextLesson } from './LearnPage';
 import { href, navigate } from '../router';
 import { useCourse } from '../state/course';
 import { store, useProgress, useSettings } from '../state/store';
 
 const MODES: Record<string, { title: string; icon: string; sub: string }> = {
-  review: { title: 'Mixed review', icon: '🔁', sub: 'Due and difficult phrases, all exercise types' },
+  review: { title: "Today's review", icon: '🔁', sub: 'The words that are due, a short step each' },
   flashcards: { title: 'Flashcards', icon: '🃏', sub: 'Flip, recall, rate yourself' },
   listening: { title: 'Listening drill', icon: '👂', sub: 'Hear Urdu, pick the meaning' },
   recall: { title: 'Write from memory', icon: '⌨️', sub: 'English → Roman Urdu' },
@@ -27,10 +30,12 @@ const MISTAKES_MAX = 12;
 function usePracticePool() {
   const { idx } = useCourse();
   const cards = useProgress((s) => s.cards);
+  const lessons = useProgress((s) => s.lessons);
   const today = useToday();
   return useMemo(() => {
     const all = Object.values(cards);
-    const due = dueQueue(all, today).map((c) => c.id);
+    // One id per item: a word taught under several ids is due (and counted) once.
+    const due = duePhrases({ cards, lessons }, idx, today).map((p) => p.id);
     const weak = weakest(all, 20).map((c) => c.id);
     const learned = all.map((c) => c.id);
     const fallback = idx.lessons.slice(0, 2).flatMap((l) => l.phrases.map((p) => p.id));
@@ -41,8 +46,8 @@ function usePracticePool() {
       .sort((a, b) => recentMistakes(b) - recentMistakes(a) || b.incorrect - a.incorrect)
       .slice(0, MISTAKES_MAX)
       .map((c) => c.id);
-    return { ids: order.filter((id) => idx.phraseById.has(id)), dueCount: due.length, learnedCount: learned.length, mistakes };
-  }, [cards, today, idx]);
+    return { ids: order.filter((id) => idx.phraseById.has(id)), dueCount: dueCount({ cards, lessons }, idx, today), learnedCount: learned.length, mistakes };
+  }, [cards, lessons, today, idx]);
 }
 
 export function PracticePage() {
@@ -54,7 +59,10 @@ export function PracticePage() {
         <div className="banner info">You haven't started a lesson yet, so practice uses phrases from the first lessons. Phrases you learn are added automatically.</div>
       )}
       <div className="card soft" style={{ marginBottom: 12 }}>
-        <strong>{pool.dueCount ? `${pool.dueCount} phrase${pool.dueCount === 1 ? '' : 's'} due for review` : 'Nothing due right now'}</strong>
+        <strong>
+          {pool.dueCount ? `Today's review: ${Math.min(pool.dueCount, REVIEW_MAX_ITEMS)} word${pool.dueCount === 1 ? '' : 's'}` : 'Nothing due right now'}
+          {pool.dueCount > REVIEW_MAX_ITEMS && <span className="ln-more"> ({pool.dueCount - REVIEW_MAX_ITEMS} more waiting)</span>}
+        </strong>
         <p className="small muted" style={{ margin: 0 }}>
           Review spacing grows each time you remember a phrase, and shrinks when you miss it. Microphone or recognition problems never count as mistakes.
         </p>
@@ -65,7 +73,7 @@ export function PracticePage() {
       {Object.entries(MODES)
         .filter(([k]) => k !== 'mistakes')
         .map(([k, m]) => (
-          <CardLink key={k} to={`/practice/${k}`} icon={m.icon} title={m.title} sub={m.sub} right={k === 'review' && pool.dueCount ? <span className="chip amber">{pool.dueCount}</span> : undefined} />
+          <CardLink key={k} to={`/practice/${k}`} icon={m.icon} title={m.title} sub={m.sub} right={k === 'review' && pool.dueCount ? <span className="chip amber">{Math.min(pool.dueCount, REVIEW_MAX_ITEMS)}</span> : undefined} />
         ))}
       <h2>Test yourself</h2>
       <CardLink to="/test/placement" icon="📝" title="Placement test" sub="Find your level and see what to work on" />
@@ -104,19 +112,8 @@ export function PracticeSessionPage({ mode }: { mode: string }) {
     const phrases = pool.ids.map((id) => idx.phraseById.get(id)!).filter(Boolean);
     const opts = { gender: settings.learnerGender, name, seed };
     if (unitMode) {
-      if (!unit) return [];
-      const st = store.getState();
-      const lessonIds = unit.lessons.filter((l) => st.lessons[l.id]).map((l) => l.id);
       // Asked first: this unit's words that are due, then the ones missed lately.
-      const words = new Set(unit.lessons.filter((l) => lessonIds.includes(l.id)).flatMap((l) => l.phrases.map((p) => p.id)));
-      const cards = Object.values(st.cards).filter((c) => words.has(c.id));
-      const due = dueQueue(cards, dateKey()).map((c) => c.id);
-      const missed = cards
-        .filter((c) => c.recent.includes('x'))
-        .sort((a, b) => recentMistakes(b) - recentMistakes(a))
-        .map((c) => c.id);
-      const warmup = [...new Set([...due, ...missed])].map((id) => idx.phraseById.get(id)).filter((p): p is Phrase => !!p);
-      return buildUnitReview(unit, { ...opts, lessonIds, warmup });
+      return unit ? planUnitReview(unit, store.getState(), idx, { name, seed, today: dateKey() }) : [];
     }
     switch (mode) {
       case 'match':
@@ -133,8 +130,11 @@ export function PracticeSessionPage({ mode }: { mode: string }) {
       case 'listening':
       case 'recall':
         return buildReviewExercises(phrases.slice(0, 10), idx, { ...opts, mode });
-      default:
-        return buildReviewExercises(phrases.slice(0, 12), idx, { ...opts, mode: 'mixed' });
+      default: {
+        // Today's review: the items that are due, each one once, in one short session.
+        const review = planReview(store.getState(), idx, { name, seed, today: dateKey() });
+        return review.length ? review : buildReviewExercises(phrases.slice(0, 12), idx, { ...opts, mode: 'mixed' });
+      }
     }
     // Freeze the session once built.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -149,6 +149,13 @@ export function PracticeSessionPage({ mode }: { mode: string }) {
     );
   }
   if (summary) {
+    // After a review the course goes on: the next lesson is the main button.
+    const nxt = unitMode || mode === 'review' ? nextLesson(store.getState(), idx) : null;
+    const another = () => {
+      setXpStart(store.getState().xp);
+      setSummary(null);
+      setSeed(Date.now());
+    };
     return (
       <>
         <div className="celebrate">
@@ -176,21 +183,30 @@ export function PracticeSessionPage({ mode }: { mode: string }) {
             ? `${summary.missedPhraseIds.length} phrase${summary.missedPhraseIds.length === 1 ? '' : 's'} will come back sooner because you missed them.`
             : 'Everything recalled — those phrases will come back after a longer gap.'}
         </p>
-        <div className="row" style={{ marginTop: 16 }}>
-          <a className="btn" href={href(backTo)}>
-            {unitMode ? 'Back to course' : 'Practice menu'}
-          </a>
-          <button
-            className="btn primary grow"
-            onClick={() => {
-              setXpStart(store.getState().xp);
-              setSummary(null);
-              setSeed(Date.now());
-            }}
-          >
-            Another round
-          </button>
-        </div>
+        {nxt ? (
+          <div className="ln-after-review">
+            <a className="btn primary block" href={href(`/lesson/${nxt.id}`)}>
+              Next lesson: {nxt.title}
+            </a>
+            <div className="row">
+              <a className="btn" href={href(backTo)}>
+                {unitMode ? 'Back to course' : 'Practice menu'}
+              </a>
+              <button className="btn grow" onClick={another}>
+                Another round
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="row" style={{ marginTop: 16 }}>
+            <a className="btn" href={href(backTo)}>
+              {unitMode ? 'Back to course' : 'Practice menu'}
+            </a>
+            <button className="btn primary grow" onClick={another}>
+              Another round
+            </button>
+          </div>
+        )}
       </>
     );
   }
@@ -214,7 +230,11 @@ export function PracticeSessionPage({ mode }: { mode: string }) {
       lessonKind="review"
       host={unit?.host}
       onExit={() => navigate(backTo)}
-      onFinish={setSummary}
+      onFinish={(sum) => {
+        // A finished unit review is remembered: Learn stops offering it before the next lesson.
+        if (unit) store.update((s) => completeUnitReview(s, unit.id, dateKey()));
+        setSummary(sum);
+      }}
     />
   );
 }

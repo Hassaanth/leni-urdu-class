@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildIndexes, loadCourse } from '../src/content/loader';
 import { choiceForTarget, getNode, reply, startConversation } from '../src/lib/conversation';
-import { buildLessonExercises, buildReviewExercises, isGraded } from '../src/lib/exercises';
+import { buildLessonExercises, buildReviewExercises, isGraded, lessonSittings } from '../src/lib/exercises';
+import { sameItemKey } from '../src/lib/review';
 import {
   accuracyWord,
   completeLesson,
@@ -269,32 +270,48 @@ describe('Building Blocks engine', async () => {
 
   it('teaches every word before the pattern, and the pattern before building sentences', () => {
     for (const l of idx.lessons.filter((x) => x.kind === 'build')) {
-      const ex = buildPatternLesson(l, idx, { gender: 'feminine', name: 'Sara', seed: 4 });
-      const kinds = ex.map((e) => e.kind);
-      const lastIntro = kinds.lastIndexOf('intro');
-      const pattern = kinds.indexOf('pattern');
-      const firstBuild = kinds.findIndex((k, i) => i > pattern && (k === 'order' || k === 'say'));
-      expect(lastIntro, l.id).toBeLessThan(pattern);
-      expect(pattern, l.id).toBeLessThan(firstBuild);
+      // A lesson with more than five new words is taught in two parts; each part has this shape.
+      const parts = lessonSittings(l, { name: 'Sara' });
+      const practised = new Set<string>();
+      let last: ReturnType<typeof buildPatternLesson> = [];
+      for (let part = 1; part <= parts; part++) {
+        const ex = buildPatternLesson(l, idx, { gender: 'feminine', name: 'Sara', seed: 4, part, parts });
+        const kinds = ex.map((e) => e.kind);
+        const lastIntro = kinds.lastIndexOf('intro');
+        const pattern = kinds.indexOf('pattern');
+        const firstBuild = kinds.findIndex((k, i) => i > pattern && (k === 'order' || k === 'say'));
+        expect(lastIntro, `${l.id} part ${part}`).toBeLessThan(pattern);
+        expect(pattern, `${l.id} part ${part}`).toBeLessThan(firstBuild);
+        // Here nothing is known yet (no word lesson done): two parts hold up to ten new words.
+        if (l.phrases.length <= 10 && (parts === 2 || l.phrases.length <= 5)) {
+          expect(kinds.filter((k) => k === 'intro').length, `${l.id} part ${part}`).toBeLessThanOrEqual(5);
+          expect(ex.length, `${l.id} part ${part}`).toBeLessThanOrEqual(22);
+        }
+        for (const e of ex) if (e.kind === 'order' || e.kind === 'say' || e.kind === 'tapMeaning' || e.kind === 'listen') for (const id of e.phraseIds) practised.add(id);
+        last = ex;
+      }
       // the first four sentences are always built, six in all at a steady pace (fewer when the lesson has fewer)
-      const practised = new Set(ex.flatMap((e) => ('phraseIds' in e ? e.phraseIds : [])));
       for (const b of l.builds!.slice(0, 4)) expect(practised.has(b.id), `${l.id}:${b.id}`).toBe(true);
       expect(l.builds!.filter((b) => practised.has(b.id)).length, l.id).toBeGreaterThanOrEqual(Math.min(6, l.builds!.length));
-      // and some are recalled again later in the lesson
-      expect(ex.some((e) => e.id.includes(':final:')), l.id).toBe(true);
+      // and the lesson ends with one sentence from memory
+      expect(last[last.length - 1].id.includes(':final:'), l.id).toBe(true);
     }
   });
 
   it('warms up with earlier sentences and uses tiles before free recall', () => {
     const b2 = idx.lessonById.get('b2')!;
     const prev = idx.lessonById.get('b1')!.builds!.slice(0, 3);
-    const ex = buildPatternLesson(b2, idx, { gender: 'masculine', name: 'Ali', seed: 1, previousBuilds: prev });
-    // two warm-up sentences (one at a gentle pace), then today's conversation
+    // The learner already knows this lesson's words from the word lessons (the usual case).
+    const known = new Set(idx.lessons.filter((x) => x.kind === 'words').flatMap((x) => x.phrases).map(sameItemKey));
+    const ex = buildPatternLesson(b2, idx, { gender: 'masculine', name: 'Ali', seed: 1, previousBuilds: prev, known });
+    // two warm-up sentences (one at a gentle pace, or when four or more words are new), then today's conversation
     expect(ex.slice(0, 2).map((e) => e.kind)).toEqual(['say', 'say']);
     expect(ex.slice(0, 2).every((e) => e.id.includes(':warm:'))).toBe(true);
     expect(ex[2].id.includes(':warm:')).toBe(false);
-    const gentle = buildPatternLesson(b2, idx, { gender: 'masculine', name: 'Ali', seed: 1, previousBuilds: prev, pace: 'relaxed' });
+    const gentle = buildPatternLesson(b2, idx, { gender: 'masculine', name: 'Ali', seed: 1, previousBuilds: prev, known, pace: 'relaxed' });
     expect(gentle.filter((e) => e.id.includes(':warm:'))).toHaveLength(1);
+    const allNew = buildPatternLesson(b2, idx, { gender: 'masculine', name: 'Ali', seed: 1, previousBuilds: prev, part: 1 });
+    expect(allNew.filter((e) => e.id.includes(':warm:')).length).toBeLessThanOrEqual(2);
     const afterPattern = ex.slice(ex.findIndex((e) => e.kind === 'pattern') + 1).filter((e) => e.kind === 'order' || e.kind === 'say');
     expect(afterPattern[0].kind).toBe('order');
   });
@@ -305,7 +322,6 @@ describe('word lessons (Duolingo pace)', async () => {
   const { course } = await loadCourse(async (f) => JSON.parse(readFileSync(join(base, f), 'utf8')));
   const idx = buildIndexes(course);
   const { buildWordLesson, buildPatternLesson } = await import('../src/lib/exercises');
-  const { normalizeUrdu } = await import('../src/lib/text');
   const wordLessons = idx.lessons.filter((l) => l.kind === 'words');
 
   it("meets every new word through Leni's card or a 'New word' picture question, and practises it several times", () => {
@@ -325,7 +341,7 @@ describe('word lessons (Duolingo pace)', async () => {
 
   it('sentence lessons only check (not re-teach) words learned earlier', () => {
     const b1 = idx.lessonById.get('b1')!;
-    const known = new Set(wordLessons.flatMap((l) => l.phrases).map((p) => normalizeUrdu(p.urdu)));
+    const known = new Set(wordLessons.flatMap((l) => l.phrases).map(sameItemKey));
     const ex = buildPatternLesson(b1, idx, { gender: 'masculine', name: 'Ali', seed: 1, known });
     const taught = ex.filter((e) => e.kind === 'intro').map((e) => (e as { phrase: { roman: string } }).phrase.roman);
     expect(taught).not.toContain('shukriya');

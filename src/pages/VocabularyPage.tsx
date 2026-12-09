@@ -5,7 +5,9 @@ import { SpeakPanel } from '../components/SpeakPanel';
 import { useName, useToday } from '../hooks';
 import { displayForm, speechTargets } from '../lib/exercises';
 import { explain, isDue, mastery, MASTERY_LABEL, type Mastery } from '../lib/srs';
-import { fillSlots, romanKey, romanWords } from '../lib/text';
+import { fillSlots, normalizeUrdu, romanKey, romanWords } from '../lib/text';
+import type { Phrase } from '../types';
+import type { SrsCard as ReviewCard } from '../lib/srs';
 import { useCourse } from '../state/course';
 import { useProgress, useSettings } from '../state/store';
 import { WordBreakdown } from '../components/WordBreakdown';
@@ -13,6 +15,15 @@ import { WordBreakdown } from '../components/WordBreakdown';
 type Filter = 'all' | 'learning' | 'known' | 'due' | 'new';
 
 const chipClass: Record<Mastery, string> = { new: '', learning: 'amber', familiar: 'teal', strong: 'green', mastered: 'green' };
+
+/** Two phrases are the same item when their Urdu and Roman words are the same (v-shukriya, w-shukriya). */
+const sameItemKey = (p: Phrase) => normalizeUrdu(p.urdu) + '|' + romanWords(p.roman).join(' ').toLowerCase();
+
+/** One row per item: the earliest phrase in course order, with every id that is the same item. */
+interface Row {
+  p: Phrase;
+  ids: string[];
+}
 
 export function VocabularyPage() {
   const { idx } = useCourse();
@@ -25,11 +36,29 @@ export function VocabularyPage() {
   const [filter, setFilter] = useState<Filter>('all');
   const [open, setOpen] = useState<string | null>(null);
 
+  const rows = useMemo(() => {
+    const byKey = new Map<string, Row>();
+    for (const p of idx.allPhrases) {
+      const k = sameItemKey(p);
+      const r = byKey.get(k);
+      if (r) r.ids.push(p.id);
+      else byKey.set(k, { p, ids: [p.id] });
+    }
+    return [...byKey.values()];
+  }, [idx]);
+  /** The item's review card: the most practised of its ids' cards. */
+  const cardOf = (r: Row): ReviewCard | undefined =>
+    r.ids
+      .map((id) => cards[id])
+      .filter((c): c is ReviewCard => !!c)
+      .sort((a, b) => b.correct + b.incorrect - (a.correct + a.incorrect))[0];
+
   const list = useMemo(() => {
     const needle = q.trim().toLowerCase();
     const keyed = romanWords(needle).map(romanKey).join(' ');
-    return idx.allPhrases.filter((p) => {
-      const c = cards[p.id];
+    return rows.filter((row) => {
+      const p = row.p;
+      const c = cardOf(row);
       const m = mastery(c);
       if (filter === 'new' && c) return false;
       if (filter === 'learning' && !(c && (m === 'new' || m === 'learning'))) return false;
@@ -40,16 +69,16 @@ export function VocabularyPage() {
       const hayKeyed = [p.roman, ...(p.accept ?? [])].map((r) => romanWords(r).map(romanKey).join(' ')).join(' | ');
       return hay.includes(needle) || p.urdu.includes(q.trim()) || (keyed && hayKeyed.includes(keyed));
     });
-  }, [q, filter, cards, idx, today]);
+  }, [q, filter, cards, rows, today]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const counts = useMemo(() => {
-    const all = Object.values(cards);
+    const all = rows.map(cardOf).filter((c): c is ReviewCard => !!c);
     return {
       seen: all.length,
       known: all.filter((c) => ['familiar', 'strong', 'mastered'].includes(mastery(c))).length,
-      total: idx.allPhrases.length,
+      total: rows.length,
     };
-  }, [cards, idx]);
+  }, [cards, rows]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <>
@@ -89,8 +118,10 @@ export function VocabularyPage() {
       </p>
       <div className="card" style={{ padding: '4px 16px' }}>
         {list.length === 0 && <p className="muted">No phrases match.</p>}
-        {list.slice(0, 200).map((p) => {
-          const c = cards[p.id];
+        {list.slice(0, 200).map((row) => {
+          const p = row.p;
+          const c = cardOf(row);
+          const said = row.ids.map((id) => spoken[id]).find((x) => !!x);
           const m = mastery(c);
           const f = displayForm(p, settings.learnerGender, name);
           const isOpen = open === p.id;
@@ -115,7 +146,7 @@ export function VocabularyPage() {
                   {p.genderVariants && <GenderBox phrase={p} name={name} />}
                   <WordBreakdown urdu={f.urdu} />
                   <p className="small" style={{ marginTop: 8 }}>
-                    <strong>Lesson:</strong> {idx.lessonByPhrase.get(p.id)?.title}
+                    <strong>{row.ids.length > 1 ? 'First lesson' : 'Lesson'}:</strong> {idx.lessonByPhrase.get(p.id)?.title}
                   </p>
                   {c ? (
                     <p className="small">
@@ -124,10 +155,10 @@ export function VocabularyPage() {
                   ) : (
                     <p className="small muted">Not introduced yet — it will be added when you reach its lesson.</p>
                   )}
-                  {spoken[p.id] && (
+                  {said && (
                     <p className="small">
-                      <strong>Spoken:</strong> {spoken[p.id].attempts} attempt{spoken[p.id].attempts === 1 ? '' : 's'} on {spoken[p.id].days.length} day
-                      {spoken[p.id].days.length === 1 ? '' : 's'}
+                      <strong>Spoken:</strong> {said.attempts} attempt{said.attempts === 1 ? '' : 's'} on {said.days.length} day
+                      {said.days.length === 1 ? '' : 's'}
                     </p>
                   )}
                   {p.accept && p.accept.length > 0 && <p className="small muted">Also accepted: {p.accept.slice(0, 4).join(' · ')}</p>}

@@ -1065,7 +1065,7 @@ p {
   padding: 8px 12px;
   border-radius: 10px;
   font-weight: 700;
-  min-height: 40px;
+  min-height: 44px;
   color: var(--muted);
 }
 .segmented button[aria-pressed='true'] {
@@ -1150,7 +1150,8 @@ p {
 
 .toasts {
   position: fixed;
-  top: calc(10px + var(--safe-t));
+  /* Below the page header and the lesson's top bar, so it never covers Back, Close or the title. */
+  top: calc(72px + var(--safe-t));
   left: 0;
   right: 0;
   z-index: 90;

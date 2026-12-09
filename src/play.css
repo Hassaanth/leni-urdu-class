@@ -287,6 +287,14 @@
   font-size: 0.95rem;
   line-height: 1.8;
 }
+/* Nastaliq hangs far below its line: a block with room in em (never a fixed height), so the
+   script grows with Text size and its descenders stay inside the tile. */
+.pl-match .pl-match-urdu {
+  display: block;
+  max-width: 100%;
+  line-height: 2.1;
+  padding-bottom: 0.3em;
+}
 .pl-match.pl-picked {
   border-color: var(--primary);
   background: var(--primary-soft);
@@ -378,7 +386,8 @@
     gap: 0;
   }
   .pl-match .pl-match-urdu {
-    line-height: 1.5;
+    line-height: 1.9;
+    padding-bottom: 0.3em;
   }
   .pl-match-col,
   .pl-match-grid {
@@ -417,6 +426,18 @@
   line-height: inherit;
   cursor: pointer;
   touch-action: manipulation;
+}
+/* Inside a speaker bubble each word is itself a 44px-tall target (measured, not only a pseudo
+   element); negative margins keep the line as tall as before. */
+.pl-bubble .pl-hint-word {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  margin-block: -10px;
+  border-bottom: 0;
+  text-decoration: underline dotted var(--primary) 2px;
+  text-underline-offset: 4px;
 }
 /* A 44px-tall (and at least 44px-wide) tap area without making the line taller. */
 .pl-hint-word::after {

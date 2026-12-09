@@ -1,8 +1,11 @@
 // Splits an Urdu sentence into words: tap a word to hear it and see its Roman spelling and meaning.
+// With Roman Urdu on, the tiles run left to right in sentence order (the order the learner reads
+// the Roman line); only with Roman hidden do they follow the Urdu script, right to left.
 import { useEffect, useState } from 'react';
 import { loadGlossary as loadRawGlossary, normalisedGlossary, type Glossary } from '../lib/lexicon';
 import { normalizeUrdu } from '../lib/text';
 import { audio } from '../services/audio';
+import { useSettings } from '../state/store';
 
 type Gloss = Glossary;
 let cache: Promise<Gloss> | null = null;
@@ -15,6 +18,7 @@ function loadGlossary(): Promise<Gloss> {
 export function WordBreakdown({ urdu, label = 'Tap a word to hear it' }: { urdu: string; label?: string }) {
   const [gloss, setGloss] = useState<Gloss>({});
   const [active, setActive] = useState<number | null>(null);
+  const roman = useSettings().showRoman;
   useEffect(() => {
     void loadGlossary().then(setGloss);
   }, []);
@@ -23,7 +27,7 @@ export function WordBreakdown({ urdu, label = 'Tap a word to hear it' }: { urdu:
   return (
     <div className="words">
       <div className="small muted">{label}</div>
-      <div className="word-chips" dir="rtl">
+      <div className="word-chips" dir={roman ? 'ltr' : 'rtl'}>
         {words.map((w, i) => {
           const g = gloss[w];
           return (

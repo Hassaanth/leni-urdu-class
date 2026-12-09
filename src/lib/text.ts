@@ -46,6 +46,30 @@ const ROMAN_SPECIAL: Record<string, string> = {
   gadi: 'gaari',
   bacha: 'bachcha',
   bachha: 'bachcha',
+  // Everyday spellings learners type (Leni promises they are accepted).
+  hon: 'hoon',
+  hun: 'hoon',
+  hu: 'hoon',
+  chaiye: 'chahiye',
+  chahye: 'chahiye',
+  chahie: 'chahiye',
+  huwa: 'hua',
+  pher: 'phir',
+  ham: 'hum',
+};
+
+// Words the general rules would fold into each other although they mean different things:
+// chai (tea) and chhe (six). Each spelling keys to its own fixed key.
+const FIXED_KEYS: Record<string, string> = {
+  chai: 'chae',
+  chae: 'chae',
+  chaye: 'chae',
+  chay: 'chae',
+  chhe: 'chhe',
+  che: 'chhe',
+  chey: 'chhe',
+  chhay: 'chhe',
+  chhai: 'chhe',
 };
 
 // Words whose long and short vowels mean different things: keyed as written, so one is never
@@ -64,6 +88,7 @@ export function romanKey(word: string): string {
     .replace(/[^a-z0-9{}]/g, '');
   if (t.startsWith('{')) return t; // slot marker
   if (LONG_VOWEL_PAIRS[t]) return LONG_VOWEL_PAIRS[t];
+  if (FIXED_KEYS[t]) return FIXED_KEYS[t];
   if (ROMAN_SPECIAL[t]) t = ROMAN_SPECIAL[t];
   t = t.replace(/chch/g, 'ch').replace(/chh/g, 'ch'); // bachcha / bachha, chhota / chota
   t = t.replace(/ee/g, 'i').replace(/oo/g, 'u');
@@ -157,6 +182,13 @@ export function checkTyped(input: string, accepted: string[]): TypedCheck {
 
   let bestClose: TypedCheck | null = null;
   let bestRatio = -1;
+  // Typed without spaces ("khudahafiz"): right when it is the answer with its spaces taken out.
+  const joined = inWords.filter((w) => !OPTIONAL_WORDS.has(romanKey(w))).join('');
+  for (const target of accepted) {
+    if (/\{\w+\}/.test(target)) continue;
+    const tWords = romanWords(target);
+    if (tWords.length > 1 && inWords.length < tWords.length && romanKey(joined) === romanKey(tWords.join(''))) return { status: 'correct', best: target };
+  }
   for (const target of accepted) {
     const tKeys = romanKeys(target);
     const tSet = new Set(tKeys);
@@ -304,10 +336,60 @@ export interface SpeechAssessment {
   script: 'urdu' | 'latin';
 }
 
+/** True when two words differ only in their last letter (میرا / میری, ہوں / ہو). */
+function lastLetterOnly(a: string, b: string): boolean {
+  const [s, l] = a.length <= b.length ? [a, b] : [b, a];
+  if (l.length - s.length > 1) return false;
+  if (l.length === s.length) return s.slice(0, -1) === l.slice(0, -1);
+  return l.slice(0, -1) === s;
+}
+
 function wordsAlike(a: string, b: string, script: 'urdu' | 'latin'): boolean {
   if (a === b) return true;
   if (script === 'latin') return romanWordsMatch(a, b) === 'same' || romanWordsMatch(a, b) === 'typo';
-  return a.length >= 3 && b.length >= 3 && levenshtein(a, b) <= 1;
+  // Urdu script: a one-letter slip only in a long word, and never in its ending (main/hain,
+  // mera/meri, dada/dadi and naam/kaam are different words).
+  return a.length >= 5 && b.length >= 5 && levenshtein(a, b) <= 1 && !lastLetterOnly(a, b);
+}
+
+/** Words that turn a sentence into its opposite. */
+const NEGATIONS_URDU = new Set(['نہیں', 'نہ', 'مت'].map((w) => normalizeUrdu(w)));
+const NEGATIONS_ROMAN = new Set(['nahi', 'na', 'mat'].map((w) => romanKey(w)));
+
+const NUMBER_WORDS: Record<number, [string, string]> = {
+  0: ['صفر', 'sifr'],
+  1: ['ایک', 'ek'],
+  2: ['دو', 'do'],
+  3: ['تین', 'teen'],
+  4: ['چار', 'chaar'],
+  5: ['پانچ', 'paanch'],
+  6: ['چھ', 'chhe'],
+  7: ['سات', 'saat'],
+  8: ['آٹھ', 'aath'],
+  9: ['نو', 'nau'],
+  10: ['دس', 'das'],
+  11: ['گیارہ', 'gyarah'],
+  12: ['بارہ', 'barah'],
+  15: ['پندرہ', 'pandrah'],
+  20: ['بیس', 'bees'],
+  25: ['پچیس', 'pachees'],
+  30: ['تیس', 'tees'],
+  40: ['چالیس', 'chalees'],
+  50: ['پچاس', 'pachaas'],
+  100: ['سو', 'sau'],
+  1000: ['ہزار', 'hazaar'],
+};
+
+/**
+ * A recogniser often writes numbers as digits ("5", "۵"): turn the ones the course teaches back
+ * into words, in the script of the rest of the line. Other numbers are left as they are.
+ */
+export function digitsToWords(s: string, script: 'urdu' | 'latin'): string {
+  const ascii = s.replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0)).replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+  return ascii.replace(/\d+/g, (m) => {
+    const w = NUMBER_WORDS[Number(m)];
+    return w ? ` ${script === 'urdu' ? w[0] : w[1]} ` : m;
+  });
 }
 
 function speechAlign(heard: string[], target: string[], script: 'urdu' | 'latin') {
@@ -337,14 +419,6 @@ function speechAlign(heard: string[], target: string[], script: 'urdu' | 'latin'
   return found;
 }
 
-/** Character-level similarity ignoring spaces (handles "آپ سے" vs "آپسے"). */
-function charSimilarity(a: string, b: string): number {
-  const x = a.replace(/\s+/g, '');
-  const y = b.replace(/\s+/g, '');
-  if (!x.length && !y.length) return 1;
-  return 1 - levenshtein(x, y) / Math.max(x.length, y.length);
-}
-
 /**
  * Compare speech-recognition alternatives with acceptable targets.
  * The result describes recognition, not pronunciation: a recogniser can mishear correct speech.
@@ -365,20 +439,24 @@ export function assessSpeech(alternatives: string[], targets: SpeechTarget[]): S
   let best: SpeechAssessment | null = null;
   for (const alt of alts) {
     const script: 'urdu' | 'latin' = detectScript(alt) === 'latin' ? 'latin' : 'urdu';
-    const heard = script === 'urdu' ? urduWords(alt) : romanKeys(alt);
+    const spoken = digitsToWords(alt, script);
+    const heard = script === 'urdu' ? urduWords(spoken) : romanKeys(spoken);
     for (const t of targets) {
       const display = script === 'urdu' ? urduWords(t.urdu.replace(SLOT_RE, '{$1}')) : romanWords(t.roman);
       const keyed = script === 'urdu' ? display : display.map(romanKey);
       const found = speechAlign(heard, keyed, script);
+      const hasSlot = keyed.some((w) => w.startsWith('{'));
       const nonSlot = keyed.filter((w) => !w.startsWith('{')).length || 1;
       const foundCount = found.filter((f, k) => f && !keyed[k].startsWith('{')).length;
-      let overlap = foundCount / nonSlot;
-      // Spacing differences in Urdu script: fall back to character similarity when there is no slot.
-      if (!keyed.some((w) => w.startsWith('{'))) {
-        const sim = charSimilarity(heard.join(' '), keyed.join(' '));
-        if (sim >= 0.85) overlap = Math.max(overlap, sim);
-      }
-      const status: SpeechStatus = overlap >= 0.85 ? 'match' : overlap >= 0.5 ? 'partial' : 'different';
+      // Extra heard words count against the match too (unless a name slot can take them).
+      let overlap = hasSlot ? foundCount / nonSlot : foundCount / Math.max(nonSlot, heard.length);
+      // Spacing differences in Urdu script ("آپ سے" / "آپسے"): the same letters count as the same line.
+      if (!hasSlot && heard.join('') === keyed.join('')) overlap = 1;
+      // "nahi" / "mat" heard but not in the target: the learner said the opposite.
+      const neg = script === 'urdu' ? NEGATIONS_URDU : NEGATIONS_ROMAN;
+      const negated = heard.some((w) => neg.has(w)) && !keyed.some((w) => neg.has(w));
+      const status: SpeechStatus = negated ? 'different' : overlap >= 0.85 ? 'match' : overlap >= 0.5 ? 'partial' : 'different';
+      if (negated) overlap = Math.min(overlap, 0.49);
       const marks = display.map((w, k) => ({ text: w, state: (found[k] || overlap >= 0.85 ? 'ok' : 'missing') as WordMark['state'] }));
       const cand: SpeechAssessment = {
         status,

@@ -15,6 +15,10 @@
           "id": "w-main",
           "roman": "main",
           "urdu": "میں",
+          "accept": [
+            "mein",
+            "mai"
+          ],
           "en": "I",
           "kind": "word",
           "note": "The \"n\" is soft — air goes through the nose. Sounds close to \"meh(n)\"."
@@ -31,7 +35,7 @@
           "id": "w-theek",
           "roman": "theek",
           "urdu": "ٹھیک",
-          "en": "fine / okay",
+          "en": "fine / all right",
           "kind": "word",
           "note": "The \"th\" is a \"t\" with a puff of air — not the \"th\" in \"think\"."
         },
@@ -70,6 +74,11 @@
           "id": "w-shukriya",
           "roman": "shukriya",
           "urdu": "شکریہ",
+          "accept": [
+            "shukria",
+            "shukriyah",
+            "shukreya"
+          ],
           "en": "thank you",
           "kind": "word"
         }
@@ -90,6 +99,13 @@
           "en": "I am fine.",
           "roman": "Main theek hoon.",
           "urdu": "میں ٹھیک ہوں۔",
+          "accept": [
+            "mein theek hoon",
+            "main thik hoon",
+            "main theek hun",
+            "mai theek hoon",
+            "main theek hu"
+          ],
           "kind": "sentence"
         },
         {
@@ -104,6 +120,11 @@
           "en": "I am very happy.",
           "roman": "Main bohat khush hoon.",
           "urdu": "میں بہت خوش ہوں۔",
+          "accept": [
+            "main bahut khush hoon",
+            "main bohot khush hoon",
+            "main bohat khush hun"
+          ],
           "kind": "sentence"
         },
         {
@@ -111,6 +132,10 @@
           "en": "I am worried.",
           "roman": "Main pareshan hoon.",
           "urdu": "میں پریشان ہوں۔",
+          "accept": [
+            "main pareshaan hoon",
+            "main preshan hoon"
+          ],
           "kind": "sentence"
         },
         {
@@ -118,6 +143,11 @@
           "en": "I am fine too.",
           "roman": "Main bhi theek hoon.",
           "urdu": "میں بھی ٹھیک ہوں۔",
+          "accept": [
+            "mein bhi theek hoon",
+            "main bhi thik hoon",
+            "main bhi theek hun"
+          ],
           "kind": "sentence"
         },
         {
@@ -189,6 +219,9 @@
           "id": "w-aap",
           "roman": "aap",
           "urdu": "آپ",
+          "accept": [
+            "ap"
+          ],
           "en": "you (polite)",
           "kind": "word",
           "note": "The respectful \"you\". Use it with everyone you don't know well — and all elders."
@@ -205,14 +238,33 @@
           "id": "w-kaise",
           "roman": "kaise",
           "urdu": "کیسے",
+          "accept": [
+            "kese",
+            "kaisay"
+          ],
           "en": "how",
           "kind": "word",
-          "note": "When asking a woman, it becomes kaisi."
+          "genderVariants": {
+            "masculine": {
+              "roman": "kaise",
+              "urdu": "کیسے"
+            },
+            "feminine": {
+              "roman": "kaisi",
+              "urdu": "کیسی"
+            },
+            "explain": "Asking a woman how she is, kaise becomes kaisi: Aap kaisi hain?",
+            "by": "listener"
+          }
         },
         {
           "id": "w-kya",
           "roman": "kya",
           "urdu": "کیا",
+          "accept": [
+            "kia",
+            "kiya"
+          ],
           "en": "what · (turns a sentence into a question)",
           "kind": "word",
           "note": "At the START of a sentence, kya makes a yes/no question, like \"Do…?\" / \"Are…?\"."
@@ -221,6 +273,10 @@
           "id": "w-nahi",
           "roman": "nahi",
           "urdu": "نہیں",
+          "accept": [
+            "nahin",
+            "nai"
+          ],
           "en": "no / not",
           "kind": "word",
           "note": "For \"not\", put it right before the verb: theek nahi hoon = not fine am."
@@ -229,6 +285,10 @@
           "id": "w-haan",
           "roman": "haan",
           "urdu": "ہاں",
+          "accept": [
+            "han",
+            "haa"
+          ],
           "en": "yes",
           "kind": "word"
         },
@@ -257,6 +317,11 @@
           "en": "How are you?",
           "roman": "Aap kaise hain?",
           "urdu": "آپ کیسے ہیں؟",
+          "accept": [
+            "aap kese hain",
+            "aap kaisay hain",
+            "ap kaise hain"
+          ],
           "kind": "sentence",
           "genderVariants": {
             "masculine": {
@@ -382,6 +447,10 @@
           "id": "w-yeh",
           "roman": "yeh",
           "urdu": "یہ",
+          "accept": [
+            "ye",
+            "yah"
+          ],
           "en": "this / he / she (nearby)",
           "kind": "word"
         },
@@ -435,6 +504,9 @@
           "id": "w-bhai",
           "roman": "bhai",
           "urdu": "بھائی",
+          "accept": [
+            "bhaai"
+          ],
           "en": "brother",
           "kind": "word"
         },
@@ -442,6 +514,11 @@
           "id": "w-behen",
           "roman": "behen",
           "urdu": "بہن",
+          "accept": [
+            "bahan",
+            "behn",
+            "bahen"
+          ],
           "en": "sister",
           "kind": "word"
         },
@@ -462,7 +539,7 @@
           "en": "This is my ___."
         },
         "literal": "this my ___ is",
-        "explain": "Hai means \"is\" and goes last. \"My\" changes to match the thing: mera for masculine words (ghar, bhai, naam), meri for feminine words (behen). \"Your\" is aap ka: aap ka naam = your name. And kya in the middle of a sentence means \"what\": Aap ka naam kya hai? = your name what is?"
+        "explain": "Hai means \"is\" and goes last. \"My\" changes to match the thing: mera for masculine words (ghar, bhai, naam), meri for feminine words (behen). \"Your\" is aap ka: aap ka naam = your name. And kya in the middle of a sentence means \"what\": Aap ka naam kya hai? = your name what is? ka works like mera: ka before masculine words (aap ka ghar), ki before feminine (aap ki behen), ke before more than one (aap ke bhai)."
       },
       "builds": [
         {
@@ -492,6 +569,10 @@
           "en": "This is my friend.",
           "roman": "Yeh mera dost hai.",
           "urdu": "یہ میرا دوست ہے۔",
+          "accept": [
+            "ye mera dost hai",
+            "yeh mera dost he"
+          ],
           "kind": "sentence"
         },
         {
@@ -509,7 +590,9 @@
           "urdu": "آپ کا نام کیا ہے؟",
           "kind": "sentence",
           "accept": [
-            "aapka naam kya hai"
+            "aapka naam kya hai",
+            "aap ka naam kia hai",
+            "aap ka nam kya hai"
           ]
         },
         {
@@ -593,12 +676,18 @@
           "urdu": "چاہیے",
           "en": "need / want (lit. is needed)",
           "kind": "word",
-          "note": "Always goes last: mujhe … chahiye."
+          "note": "Always goes last: mujhe … chahiye.",
+          "accept": [
+            "chaiye"
+          ]
         },
         {
           "id": "w-paani",
           "roman": "paani",
           "urdu": "پانی",
+          "accept": [
+            "pani"
+          ],
           "en": "water",
           "kind": "word"
         },
@@ -607,7 +696,13 @@
           "roman": "chai",
           "urdu": "چائے",
           "en": "tea",
-          "kind": "word"
+          "kind": "word",
+          "accept": [
+            "chay",
+            "chae",
+            "chaye",
+            "chaai"
+          ]
         },
         {
           "id": "w-khaana",
@@ -615,7 +710,10 @@
           "urdu": "کھانا",
           "en": "food",
           "kind": "word",
-          "note": "The kh here is k + a puff of air (not the throat sound in khush)."
+          "note": "The kh here is k + a puff of air (not the throat sound in khush).",
+          "accept": [
+            "khana"
+          ]
         },
         {
           "id": "w-thora",
@@ -656,6 +754,11 @@
           "en": "I need water.",
           "roman": "Mujhe paani chahiye.",
           "urdu": "مجھے پانی چاہیے۔",
+          "accept": [
+            "mujhe pani chahiye",
+            "mujhe paani chaahiye",
+            "mujhe pani chahie"
+          ],
           "kind": "sentence"
         },
         {
@@ -780,7 +883,7 @@
     },
     {
       "title": "Yeh mera ___ hai = This is my ___",
-      "body": "Hai means \"is\" and goes last. \"My\" changes to match the thing: mera for masculine words (ghar, bhai, naam), meri for feminine words (behen). \"Your\" is aap ka: aap ka naam = your name. And kya in the middle of a sentence means \"what\": Aap ka naam kya hai? = your name what is?",
+      "body": "Hai means \"is\" and goes last. \"My\" changes to match the thing: mera for masculine words (ghar, bhai, naam), meri for feminine words (behen). \"Your\" is aap ka: aap ka naam = your name. And kya in the middle of a sentence means \"what\": Aap ka naam kya hai? = your name what is? ka works like mera: ka before masculine words (aap ka ghar), ki before feminine (aap ki behen), ke before more than one (aap ke bhai).",
       "examples": [
         "s-b3-1",
         "s-b3-2"

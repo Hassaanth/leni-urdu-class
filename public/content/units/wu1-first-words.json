@@ -18,6 +18,11 @@
           "emoji": "🙏",
           "roman": "shukriya",
           "urdu": "شکریہ",
+          "accept": [
+            "shukria",
+            "shukriyah",
+            "shukreya"
+          ],
           "en": "thank you",
           "kind": "word",
           "note": "Say it: shuk-ri-yaa."
@@ -27,6 +32,10 @@
           "emoji": "✅",
           "roman": "haan",
           "urdu": "ہاں",
+          "accept": [
+            "han",
+            "haa"
+          ],
           "en": "yes",
           "kind": "word",
           "note": "Long \"aa\", and the n is soft — air through your nose."
@@ -36,6 +45,10 @@
           "emoji": "❌",
           "roman": "nahi",
           "urdu": "نہیں",
+          "accept": [
+            "nahin",
+            "nai"
+          ],
           "en": "no",
           "kind": "word",
           "note": "The n at the end is soft, through the nose: na-hee(n)."
@@ -49,7 +62,6 @@
           "kind": "word",
           "note": "The polite way to get someone's attention, like \"excuse me\". Say it: su-NI-ye.",
           "accept": [
-            "suniye",
             "suniyay",
             "sunie",
             "suniye ji"
@@ -129,7 +141,7 @@
           "emoji": "👌",
           "roman": "theek",
           "urdu": "ٹھیک",
-          "en": "okay / fine",
+          "en": "fine / all right",
           "kind": "word",
           "note": "The \"th\" is t + a puff of air. It is NOT the \"th\" in \"think\"."
         },
@@ -138,9 +150,14 @@
           "emoji": "👍",
           "roman": "acha",
           "urdu": "اچھا",
-          "en": "good / okay",
+          "accept": [
+            "achha",
+            "accha",
+            "achcha"
+          ],
+          "en": "good",
           "kind": "word",
-          "note": "Also means \"oh, I see!\" when you say it like a question."
+          "note": "Also said for okay or I see when you have understood: Acha!"
         },
         {
           "id": "v-khudahafiz",
@@ -149,7 +166,11 @@
           "urdu": "خدا حافظ",
           "en": "goodbye",
           "kind": "word",
-          "note": "The \"kh\" is a soft scrape in the throat, like Scottish \"loch\"."
+          "note": "The \"kh\" is a soft scrape in the throat, like Scottish \"loch\".",
+          "accept": [
+            "khudahafiz",
+            "khuda hafis"
+          ]
         }
       ],
       "exercises": [
@@ -230,6 +251,10 @@
           "emoji": "🙋",
           "roman": "main",
           "urdu": "میں",
+          "accept": [
+            "mein",
+            "mai"
+          ],
           "en": "I",
           "kind": "word",
           "note": "Sounds close to \"meh(n)\" — the n is just air through the nose."
@@ -239,6 +264,9 @@
           "emoji": "👉",
           "roman": "aap",
           "urdu": "آپ",
+          "accept": [
+            "ap"
+          ],
           "en": "you",
           "kind": "word",
           "note": "The polite \"you\". Use it with everyone you don't know well."
@@ -248,6 +276,10 @@
           "emoji": "👇",
           "roman": "yeh",
           "urdu": "یہ",
+          "accept": [
+            "ye",
+            "yah"
+          ],
           "en": "this",
           "kind": "word"
         },
@@ -256,6 +288,11 @@
           "emoji": "👆",
           "roman": "woh",
           "urdu": "وہ",
+          "accept": [
+            "wo",
+            "vo",
+            "voh"
+          ],
           "en": "that",
           "kind": "word"
         }
@@ -331,7 +368,7 @@
           "emoji": "🆗",
           "roman": "Theek hai",
           "urdu": "ٹھیک ہے",
-          "en": "okay / alright",
+          "en": "okay (agreeing)",
           "kind": "phrase",
           "note": "The everyday way to agree. Hai means \"is\", so it is literally \"(it) is fine\".",
           "accept": [

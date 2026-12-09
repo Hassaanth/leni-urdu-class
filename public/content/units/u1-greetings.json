@@ -20,7 +20,6 @@
           "roman": "Suniye",
           "urdu": "سنیے",
           "accept": [
-            "suniye",
             "suniyay",
             "sunie",
             "suniye ji"
@@ -150,13 +149,15 @@
         },
         {
           "id": "p-ji-haan",
-          "en": "Yes (polite)",
+          "en": "Yes (polite, in full)",
           "roman": "Ji haan",
           "urdu": "جی ہاں",
           "accept": [
-            "jee haan",
             "ji han",
-            "ji ha"
+            "jee haan",
+            "ji ha",
+            "ji",
+            "haan ji"
           ],
           "note": "\"Ji\" makes things polite. \"Ji\" alone is also a polite \"yes\" or \"I'm listening\".",
           "kind": "phrase"
@@ -341,7 +342,7 @@
       "phrases": [
         {
           "id": "p-khuda-hafiz",
-          "en": "Goodbye (lit. may God protect you)",
+          "en": "Goodbye",
           "roman": "Khuda hafiz",
           "urdu": "خدا حافظ",
           "accept": [
@@ -418,7 +419,7 @@
         },
         {
           "id": "p-maaf-kijiye",
-          "en": "Excuse me / Sorry (polite)",
+          "en": "Sorry / pardon me",
           "roman": "Maaf kijiye",
           "urdu": "معاف کیجیے",
           "accept": [
@@ -427,17 +428,17 @@
             "maf kijiye",
             "maaf keejiye"
           ],
-          "note": "Use it to get someone's attention or to apologise. \"Maaf kijiyega\" is even more polite.",
+          "note": "Use it to apologise, or before you ask a stranger something. \"Maaf kijiyega\" is even more polite.",
           "kind": "phrase"
         },
         {
           "id": "p-theek-hai",
-          "en": "Okay / Alright",
+          "en": "Okay (agreeing)",
           "roman": "Theek hai",
           "urdu": "ٹھیک ہے",
           "accept": [
-            "thik hai",
             "theek he",
+            "thik hai",
             "theek hay",
             "theek ha"
           ],
@@ -463,7 +464,8 @@
           "urdu": "سب ٹھیک ہے",
           "accept": [
             "sab thik hai",
-            "sab theek he"
+            "sab theek he",
+            "sub theek hai"
           ],
           "note": "A very common reply to \"How are you?\" or \"Is everything okay?\".",
           "kind": "phrase"
@@ -559,7 +561,6 @@
           "passageId": "r-goodbye"
         }
       ],
-      "roleplayId": "c-relatives",
       "dialogue": {
         "title": "Saying goodbye to Khala",
         "partner": {
@@ -615,9 +616,9 @@
           "roman": "Mujhe samajh nahi aaya.",
           "urdu": "مجھے سمجھ نہیں آیا۔",
           "accept": [
+            "mujhe samajh nahi aai",
             "mujhe samajh nahin aaya",
             "mujhe samajh nahi aya",
-            "mujhe samajh nahi aai",
             "mujhe samajh nahi ayi",
             "mjhe samajh nahi aaya"
           ],
@@ -690,7 +691,8 @@
             "iska matlab kia hai",
             "iska matlb kya hai"
           ],
-          "kind": "sentence"
+          "kind": "sentence",
+          "note": "Iska = yeh + ka. Before ka, ko, mein and se, yeh becomes is."
         },
         {
           "id": "p-urdu-mein",
@@ -749,11 +751,25 @@
           "urdu": "نہیں",
           "accept": [
             "nahin",
-            "nai",
-            "nahi"
+            "nai"
           ],
           "note": "The final \"n\" is nasal: the air goes through your nose, and the n is not fully pronounced.",
           "kind": "word"
+        },
+        {
+          "id": "p-pata-nahi",
+          "en": "I don't know.",
+          "roman": "Pata nahi.",
+          "urdu": "پتا نہیں۔",
+          "accept": [
+            "pata nahin",
+            "pta nahi",
+            "mujhe nahi pata",
+            "mujhe pata nahi",
+            "pata nai"
+          ],
+          "note": "The short, everyday answer. The full sentence is \"Mujhe nahi pata\".",
+          "kind": "phrase"
         }
       ],
       "exercises": [

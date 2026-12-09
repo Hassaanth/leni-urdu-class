@@ -4,16 +4,15 @@ import { IconPlay } from '../components/Icons';
 import { SessionRunner, type QueueItem, type SessionSummary, type SummaryItem } from '../components/SessionRunner';
 import { useName } from '../hooks';
 import { dateKey } from '../lib/dates';
-import { buildLessonExercises, buildPatternLesson, buildReviewExercises, buildWordLesson, displayForm, FIRST_LESSON_CAP, forGender } from '../lib/exercises';
-import { accuracyWord, completeLesson, daysSinceLastLesson, formatClock, lessonPace, practiceStreak, weakestSkill, weekStrip, type Settings } from '../lib/progress';
+import { buildReviewExercises, displayForm, forGender, lessonSittings, planSitting, speakingSkipped, spokenCount } from '../lib/exercises';
+import { accuracyWord, completeLesson, completeSitting, daysSinceLastLesson, formatClock, practiceStreak, resetSittings, weekStrip, type ProgressState, type Settings } from '../lib/progress';
 import { clearSession, loadSession, type SavedSession } from '../lib/resume';
-import { FINALE, lessonClosing, lessonKindOf, lessonOpening, TEACHER } from '../lib/teacher';
+import { FINALE, lessonClosing, lessonKindOf, lessonOpening, partDoneLine, TEACHER } from '../lib/teacher';
 import { conversationUnlocked } from '../lib/unlock';
 import { audio } from '../services/audio';
 import { sfx } from '../services/sfx';
-import { dueQueue } from '../lib/srs';
 import type { Lesson, Phrase } from '../types';
-import { fillSlots, normalizeUrdu } from '../lib/text';
+import { fillSlots } from '../lib/text';
 import { href, navigate } from '../router';
 import { useCharacter, useCourse } from '../state/course';
 import { store, useProgress, useSettings } from '../state/store';
@@ -31,6 +30,50 @@ export function lessonHasGendered(lesson: Lesson): boolean {
 
 type Phase = 'intro' | 'session' | 'results' | 'practice';
 
+/** The key a sitting is saved under while it runs: a lesson taught in parts has one key per part. */
+export function sittingKey(lessonId: string, part: number, of: number): string {
+  return of > 1 ? `lesson:${lessonId}:p${part}` : `lesson:${lessonId}`;
+}
+
+/** A sitting the learner left half-way, and which part of the lesson it is. */
+interface SavedSitting {
+  session: SavedSession<QueueItem>;
+  part: number;
+  of: number;
+}
+
+/** The part of a lesson the learner is on (1 when it has not been started or has no parts). */
+function partToDo(state: Pick<ProgressState, 'lessonParts'>, lessonId: string): number {
+  const at = state.lessonParts?.[lessonId];
+  return at && at.of > 1 && at.done >= 1 && at.done < at.of ? at.done + 1 : 1;
+}
+
+/** The half-done sitting saved for this lesson, when it is the part the learner is on. */
+function findSaved(lesson: Lesson, state: Pick<ProgressState, 'lessonParts'>): SavedSitting | null {
+  const todo = partToDo(state, lesson.id);
+  const fixed = lesson.kind ? 1 : lessonSittings(lesson);
+  // One part only: a sitting saved before lessons had parts is not offered for a lesson that now has them.
+  if (todo === 1 && fixed === 1) {
+    const session = loadSession<QueueItem>(sittingKey(lesson.id, 1, 1));
+    if (session) return { session, part: 1, of: 1 };
+  }
+  // A sentence lesson is in two parts or one (decided when it starts); a saved part key means two.
+  const of = lesson.kind === 'build' ? 2 : fixed;
+  if (of < 2 || todo > of) return null;
+  const session = loadSession<QueueItem>(sittingKey(lesson.id, todo, of));
+  return session ? { session, part: todo, of } : null;
+}
+
+type LessonSummary = SessionSummary & {
+  xp: number;
+  firstEver: boolean;
+  /** The part of the lesson this sitting was, and how many it has. */
+  part: number;
+  of: number;
+  /** The sitting had steps that ask the learner to speak, and none was attempted. */
+  skippedSpeaking: boolean;
+};
+
 export function LessonPage({ id }: { id?: string }) {
   const { course, idx } = useCourse();
   const lesson = id ? idx.lessonById.get(id) : undefined;
@@ -42,11 +85,14 @@ export function LessonPage({ id }: { id?: string }) {
   const [seed, setSeed] = useState(() => Date.now());
   /** "Redo it gently": a one-off relaxed attempt that doesn't change settings. */
   const [gentle, setGentle] = useState(false);
-  const [summary, setSummary] = useState<(SessionSummary & { xp: number; firstEver: boolean }) | null>(null);
+  /** A part asked for by name ("Redo it gently" repeats the part just done; "Redo lesson" starts at part 1). */
+  const [forcePart, setForcePart] = useState<number | undefined>(undefined);
+  const [summary, setSummary] = useState<LessonSummary | null>(null);
   const [xpAtStart, setXpAtStart] = useState(0);
-  const resumeKey = lesson ? `lesson:${lesson.id}` : undefined;
-  const [saved, setSaved] = useState<SavedSession<QueueItem> | null>(() => (resumeKey ? loadSession<QueueItem>(resumeKey) : null));
-  const [resumeFrom, setResumeFrom] = useState<SavedSession<QueueItem> | null>(null);
+  const [savedSit, setSavedSit] = useState<SavedSitting | null>(() => (lesson ? findSaved(lesson, store.getState()) : null));
+  const [resumeSit, setResumeSit] = useState<SavedSitting | null>(null);
+  const saved = savedSit?.session ?? null;
+  const resumeFrom = resumeSit?.session ?? null;
   const [practised, setPractised] = useState(false);
   const finalePending = useRef(false);
 
@@ -68,60 +114,25 @@ export function LessonPage({ id }: { id?: string }) {
     return { line, callback };
   }, [lesson?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const exercises = useMemo(
-    () => {
-      if (!lesson) return [];
-      const st = store.getState();
-      const callback = opening.callback;
-      const due = dueQueue(Object.values(st.cards), dateKey())
-        .map((c) => idx.phraseById.get(c.id))
-        .filter((p): p is Phrase => !!p && !lesson.phrases.includes(p) && !(lesson.builds ?? []).includes(p) && p !== callback);
-      const pace = gentle ? 'relaxed' : lessonPace(st);
-      const opts = { gender: st.settings.learnerGender, name, seed, pace, weakSkill: weakestSkill(st) };
-      const before = idx.lessons.slice(0, idx.lessons.indexOf(lesson));
-      if (lesson.kind === 'words') {
-        // Earlier words are distractors and review; due or missed ones come first.
-        const earlierLessons = before.filter((l) => l.kind === 'words');
-        const earlier = earlierLessons.flatMap((l) => l.phrases);
-        const dueWords = due.filter((p) => earlier.includes(p));
-        const recent = earlierLessons.length ? earlierLessons[earlierLessons.length - 1].phrases : [];
-        return buildWordLesson(lesson, {
-          ...opts,
-          earlier,
-          review: [...dueWords, ...recent.filter((p) => !dueWords.includes(p) && p !== callback)],
-          allowTyping: earlierLessons.length >= 3,
-          callback,
-          // The learner's very first lesson is the shortest one.
-          ...(Object.keys(st.lessons).length === 0 ? { cap: FIRST_LESSON_CAP } : {}),
-        });
-      }
-      if (lesson.kind === 'build') {
-        // Warm-up: the phrase missed last time, then earlier sentences that are due, then the previous lesson's.
-        const earlier = before.filter((l) => l.kind === 'build');
-        const dueBuilds = due.filter((p) => idx.buildIds.has(p.id));
-        const prev = earlier.length ? (earlier[earlier.length - 1].builds ?? []) : [];
-        const previousBuilds = [...(callback ? [callback] : []), ...dueBuilds, ...prev.filter((b) => !b.slot && !dueBuilds.includes(b))];
-        // Words the learner already got right in word lessons aren't taught again, just checked together.
-        const known = new Set(
-          Object.values(st.cards)
-            .filter((c) => c.correct > 0)
-            .map((c) => idx.phraseById.get(c.id))
-            .filter((p): p is Phrase => !!p)
-            .map((p) => normalizeUrdu(p.urdu)),
-        );
-        return buildPatternLesson(lesson, idx, { ...opts, previousBuilds, known });
-      }
-      return buildLessonExercises(lesson, course, idx, { ...opts, warmup: [...(callback ? [callback] : []), ...due] });
-    },
+  // This sitting, built from the learner's saved progress: what they know, what is due, which
+  // part of the lesson they are on.
+  const plan = useMemo(
+    () => (lesson ? planSitting(lesson, store.getState(), course, idx, { name, seed, today: dateKey(), gentle, callback: opening.callback, part: forcePart }) : null),
     // Rebuild only when a new attempt starts, not when settings change mid-lesson.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [lesson, seed, gentle],
+    [lesson, seed, gentle, forcePart],
   );
+  const exercises = plan?.exercises ?? [];
+  /** The sitting that is running (or about to): a resumed one keeps the part it was saved as. */
+  const cur = resumeSit ? { part: resumeSit.part, of: resumeSit.of } : { part: plan?.part ?? 1, of: plan?.of ?? 1 };
+  const resumeKey = lesson ? sittingKey(lesson.id, cur.part, cur.of) : undefined;
 
-  const start = (opts: { gentle?: boolean } = {}) => {
+  const start = (opts: { gentle?: boolean; part?: number } = {}) => {
     if (resumeKey) clearSession(resumeKey);
-    setSaved(null);
-    setResumeFrom(null);
+    if (lesson && savedSit) clearSession(sittingKey(lesson.id, savedSit.part, savedSit.of));
+    setSavedSit(null);
+    setResumeSit(null);
+    setForcePart(opts.part);
     setGentle(!!opts.gentle);
     setSeed(Date.now());
     setXpAtStart(store.getState().xp);
@@ -194,21 +205,33 @@ export function LessonPage({ id }: { id?: string }) {
         resume={resumeFrom}
         exercises={exercises}
         onExit={() => {
-          setSaved(resumeKey ? loadSession<QueueItem>(resumeKey) : null);
-          setResumeFrom(null);
+          setSavedSit(findSaved(lesson, store.getState()));
+          setResumeSit(null);
           setPhase('intro');
         }}
         onFinish={(sum) => {
           let earned = 0;
           const firstEver = Object.keys(store.getState().lessons).length === 0;
+          const { part, of } = cur;
+          const ran = resumeFrom ? resumeFrom.queue.map((q) => q.ex) : exercises;
           store.update((s) => {
+            if (part < of) {
+              // The part just finished is the learner's place in the lesson, whatever was stored.
+              const at = s.lessonParts?.[lesson.id];
+              const base: ProgressState =
+                at && at.of === of && at.done === part - 1 ? s : part === 1 ? resetSittings(s, lesson.id) : { ...s, lessonParts: { ...(s.lessonParts ?? {}), [lesson.id]: { done: part - 1, of } } };
+              const r = completeSitting(base, lesson.id, of, dateKey());
+              earned = r.xpEarned;
+              return r.state;
+            }
             const r = completeLesson(s, lesson.id, sum.accuracy, dateKey(), { hardest: sum.hardestPhraseId ?? null });
             earned = r.xpEarned;
             return r.state;
           });
-          setSummary({ ...sum, xp: store.getState().xp - xpAtStart || earned, firstEver });
-          setSaved(null);
-          setResumeFrom(null);
+          setSummary({ ...sum, xp: store.getState().xp - xpAtStart || earned, firstEver, part, of, skippedSpeaking: speakingSkipped(ran, sum) });
+          setSavedSit(null);
+          setResumeSit(null);
+          setForcePart(undefined);
           setPractised(false);
           finalePending.current = true;
           setPhase('results');
@@ -233,6 +256,55 @@ export function LessonPage({ id }: { id?: string }) {
           setPhase('results');
         }}
       />
+    );
+  }
+
+  // Every speaking attempt of the sitting: the mic, and "say it" steps the learner checked themselves.
+  const spoken = summary ? spokenCount(summary) : 0;
+
+  if (phase === 'results' && summary && summary.part < summary.of) {
+    // A part that is not the last: the lesson is not done yet, the next part is one tap away.
+    const pct = Math.round(summary.accuracy * 100);
+    const nextPart = summary.part + 1;
+    return (
+      <>
+        <ResultsHero host={host} accuracy={summary.accuracy} title={lesson.title} heading={`Part ${summary.part} of ${summary.of} done`} />
+        <ResultTiles xp={summary.xp} accuracy={summary.accuracy} seconds={summary.seconds} count={spoken} countLabel="Spoken" />
+        <ReviewLesson items={summary.items} />
+        <div className="teacher lesson-voice" style={{ marginTop: 18 }}>
+          <span className="t-avatar" aria-hidden>
+            {TEACHER.avatar}
+          </span>
+          <div className="t-bubble">
+            <span className="sr-only">{TEACHER.name} says: </span>
+            {partDoneLine(summary.part)}
+            {missed.length > 0 && !practised && (
+              <div className="row wrap">
+                <button className="btn small primary" onClick={() => setPhase('practice')}>
+                  Practise these {missed.length} now
+                </button>
+              </div>
+            )}
+            {practised && <div className="small muted" style={{ marginTop: 8 }}>Done — those will come back in your reviews too.</div>}
+            {pct < 60 && (
+              <div className="row wrap">
+                <span className="small">That was a tricky one — completely normal at this stage.</span>
+                <button className="btn small" onClick={() => start({ gentle: true, part: summary.part })}>
+                  Redo it gently
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="ln-part-next">
+          <button className="btn primary block" onClick={() => start()}>
+            Continue to part {nextPart}
+          </button>
+          <button className="btn block" onClick={() => navigate('/learn')}>
+            Back to course
+          </button>
+        </div>
+      </>
     );
   }
 
@@ -264,7 +336,11 @@ export function LessonPage({ id }: { id?: string }) {
       { name: learnerName, seed, firstBuild },
     );
     const roleplayOpen = scenario && conversationUnlocked(scenario, store.getState(), idx, course);
-    const again = () => start();
+    // "Redo lesson" starts at part 1 again.
+    const again = () => {
+      store.update((s) => resetSittings(s, lesson.id));
+      start({ part: 1 });
+    };
     return (
       <>
         <ResultsHero host={host} accuracy={summary.accuracy} title={lesson.title} />
@@ -272,7 +348,7 @@ export function LessonPage({ id }: { id?: string }) {
           xp={summary.xp}
           accuracy={summary.accuracy}
           seconds={summary.seconds}
-          count={lesson.kind === 'words' ? lesson.phrases.length : summary.speakingAttempts}
+          count={lesson.kind === 'words' ? lesson.phrases.length : spoken}
           countLabel={lesson.kind === 'words' ? 'New words' : 'Spoken'}
         />
 
@@ -309,7 +385,7 @@ export function LessonPage({ id }: { id?: string }) {
             {pct < 60 && (
               <div className="row wrap">
                 <span className="small">That was a tricky one — completely normal at this stage.</span>
-                <button className="btn small" onClick={() => start({ gentle: true })}>
+                <button className="btn small" onClick={() => start({ gentle: true, ...(summary.of > 1 ? { part: summary.part } : {}) })}>
                   Redo it gently
                 </button>
               </div>
@@ -320,7 +396,7 @@ export function LessonPage({ id }: { id?: string }) {
         {summary.firstEver && <DailyGoalPicker />}
 
         <h2>What next?</h2>
-        {summary.speakingAttempts === 0 && <CardLink to={`/speak/repeat/${lesson.id}`} icon="🎙️" accent title="Practise speaking these phrases" sub="You skipped the speaking parts — try them now" />}
+        {summary.skippedSpeaking && <CardLink to={`/speak/repeat/${lesson.id}`} icon="🎙️" accent title="Practise speaking these phrases" sub="You skipped the speaking parts — try them now" />}
         {scenario && roleplayOpen && <CardLink to={`/talk/${scenario.id}`} icon={scenario.emoji} title={`Role-play: ${scenario.title}`} sub="Use what you learned in a conversation" />}
         {nxt && <CardLink to={`/lesson/${nxt.id}`} icon="➡️" title={`Next lesson: ${nxt.title}`} sub={idx.unitByLesson.get(nxt.id)?.title} />}
         <div className="row" style={{ marginTop: 16 }}>
@@ -345,6 +421,11 @@ export function LessonPage({ id }: { id?: string }) {
         Level {unit?.level} · {unit?.title}
         {record ? ` · completed ${record.times}×` : ''}
       </p>
+      {cur.of > 1 && (
+        <p className="small ln-parts-note">
+          {cur.part > 1 ? `Part ${cur.part} of ${cur.of}. It starts with a quick check of last time.` : `This lesson comes in ${cur.of} short parts. Each one is saved when you finish it.`}
+        </p>
+      )}
       <div className="teacher lesson-voice">
         <span className="t-avatar" aria-hidden>
           {TEACHER.avatar}
@@ -359,7 +440,7 @@ export function LessonPage({ id }: { id?: string }) {
                   className="btn small primary"
                   disabled={askGender}
                   onClick={() => {
-                    setResumeFrom(saved);
+                    setResumeSit(savedSit);
                     setXpAtStart(store.getState().xp);
                     setPhase('session');
                   }}
@@ -385,12 +466,15 @@ export function LessonPage({ id }: { id?: string }) {
             Some Urdu words change with who is speaking. Which should I teach you to say?
             <div className="grid-2" style={{ marginTop: 10 }}>
               <button className="btn" onClick={() => setGender('masculine')}>
-                I'm a man: main gaya
+                I'm a man
               </button>
               <button className="btn" onClick={() => setGender('feminine')}>
-                I'm a woman: main gayi
+                I'm a woman
               </button>
             </div>
+            <p className="small muted" style={{ margin: '8px 0 0' }}>
+              for example "I went" = <span lang="ur-Latn">main gaya</span> / <span lang="ur-Latn">main gayi</span>
+            </p>
           </div>
         </div>
       )}
@@ -440,8 +524,19 @@ export function LessonPage({ id }: { id?: string }) {
       {!saved && !askGender && (
         <div style={{ position: 'sticky', bottom: 'calc(var(--nav-h) + var(--safe-b) + 10px)', marginTop: 12 }}>
           <button className="btn primary block" onClick={() => start()}>
-            {record ? 'Practise again' : 'Start lesson'}
+            {cur.part > 1 ? `Continue: part ${cur.part} of ${cur.of}` : record ? 'Practise again' : 'Start lesson'}
           </button>
+          {cur.part > 1 && (
+            <button
+              className="btn block ghost ln-restart"
+              onClick={() => {
+                store.update((s) => resetSittings(s, lesson.id));
+                start({ part: 1 });
+              }}
+            >
+              Start again from part 1
+            </button>
+          )}
         </div>
       )}
       <div style={{ marginTop: 12 }}>
@@ -510,7 +605,7 @@ function useCountUp(target: number, ms = 800): number {
 }
 
 /** Leni and the lesson's character, "Lesson complete!" and the stars. */
-function ResultsHero({ host, accuracy, title }: { host: string; accuracy: number; title: string }) {
+function ResultsHero({ host, accuracy, title, heading = 'Lesson complete!' }: { host: string; accuracy: number; title: string; heading?: string }) {
   const character = useCharacter(host);
   const stars = starsFor(accuracy);
   return (
@@ -519,7 +614,7 @@ function ResultsHero({ host, accuracy, title }: { host: string; accuracy: number
         <span className="rs-avatar">{TEACHER.avatar}</span>
         {character.id !== 'leni' && <span className="rs-avatar host">{character.avatar}</span>}
       </div>
-      <h1 style={{ marginBottom: 4 }}>Lesson complete!</h1>
+      <h1 style={{ marginBottom: 4 }}>{heading}</h1>
       <div className="stars" aria-label={`${stars} of 3 stars`}>
         {'★'.repeat(stars)}
         <span className="muted">{'☆'.repeat(3 - stars)}</span>

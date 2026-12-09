@@ -2,10 +2,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { useName } from '../hooks';
 import { displayForm, speechTargets, type Exercise, acceptedRoman } from '../lib/exercises';
+import { dateKey } from '../lib/dates';
+import { recordSpeaking } from '../lib/progress';
 import { ENCOURAGE } from '../lib/teacher';
 import { checkTyped, fillSlots } from '../lib/text';
 import { audio } from '../services/audio';
-import { useSettings } from '../state/store';
+import { store, useSettings } from '../state/store';
 import { PhraseText, PlayButtons } from './common';
 import type { ExApi } from './exercises';
 import { IconEye } from './Icons';
@@ -77,8 +79,10 @@ export function SayEx({ ex, api }: { ex: Of<'say'>; api: ExApi }) {
   const name = useName();
   const settings = useSettings();
   const [revealed, setRevealed] = useState(false);
-  const [hint, setHint] = useState(false);
+  // A sentence the learner has never built comes with its words already showing.
+  const [hint, setHint] = useState(!!ex.hintOpen);
   const [tools, setTools] = useState(false);
+  const micTried = useRef(false);
   const [typed, setTyped] = useState('');
   const [recognized, setRecognized] = useState(false);
   const [typedResult, setTypedResult] = useState<null | 'correct' | 'close' | 'wrong'>(null);
@@ -91,6 +95,14 @@ export function SayEx({ ex, api }: { ex: Of<'say'>; api: ExApi }) {
   const reveal = () => {
     setRevealed(true);
     void audio.play({ urdu: f.urdu, audio: p.audio, voice: 'leni' });
+  };
+  // Saying it and checking yourself is a speaking attempt: it counts for the day and for this
+  // phrase (no extra XP, the step itself earns that). The mic already logs its own attempts.
+  const selfCheck = (good: boolean) => {
+    if (!api.test && !micTried.current) {
+      store.update((s) => recordSpeaking(s, { key: p.id, label: f.roman, outcome: good ? 'self-good' : 'self-retry', usedRecognition: false, noXp: true }, dateKey()).state);
+    }
+    api.answer(good);
   };
   const checkTypedAnswer = () => {
     const r = checkTyped(typed, acceptedRoman(p));
@@ -136,7 +148,7 @@ export function SayEx({ ex, api }: { ex: Of<'say'>; api: ExApi }) {
           {tools && (
             <div className="say-tools">
               <SpeakPanel
-                phraseKey={ex.id}
+                phraseKey={p.id}
                 label={f.roman}
                 targets={speechTargets(p)}
                 model={null}
@@ -146,6 +158,7 @@ export function SayEx({ ex, api }: { ex: Of<'say'>; api: ExApi }) {
                 prompt="Say it out loud:"
                 onAttempt={(r) => {
                   api.noteAttempt(r);
+                  if (r.outcome !== 'error') micTried.current = true;
                   if (r.outcome === 'match') {
                     setRecognized(true);
                     reveal();
@@ -204,12 +217,12 @@ export function SayEx({ ex, api }: { ex: Of<'say'>; api: ExApi }) {
                   onClick={() => {
                     // Leni's encouragement is spoken here, and only here.
                     void audio.play({ urdu: ENCOURAGE.urdu, voice: 'leni' });
-                    api.answer(false);
+                    selfCheck(false);
                   }}
                 >
                   Not yet
                 </button>
-                <button className="btn primary" onClick={() => api.answer(true)}>
+                <button className="btn primary" onClick={() => selfCheck(true)}>
                   Got it
                 </button>
               </div>

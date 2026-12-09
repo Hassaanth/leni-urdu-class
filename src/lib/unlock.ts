@@ -26,7 +26,7 @@ export function conversationHint(c: ConversationScenario, state: ProgressState, 
     .flatMap((u) => u.lessons)
     .filter((l) => !state.lessons[l.id]);
   if (!todo.length) return `Unlocks at Level ${c.level}`;
-  return `Unlocks when you finish Level ${c.level} (next: “${todo[0].title}”)`;
+  return `Unlocks at Level ${c.level}. Your next lesson: “${todo[0].title}”`;
 }
 
 const lessonsOfLevel = (course: Course, level: number) => course.units.filter((u) => u.level === level).flatMap((u) => u.lessons);
@@ -62,9 +62,14 @@ export function unlockHint(level: number, state: ProgressState, course: Course):
   return `Unlocks after the lesson${all.length > 1 ? 's' : ''} ${names.join(' and ')}${more > 0 ? ` and ${more} more` : ''}.`;
 }
 
-/** Unit tests are offered once a lesson of the unit is done, or after a placement test. */
+/**
+ * A unit's test is offered once a lesson of the unit is done, or after a placement test for the
+ * units up to the level the learner placed at. (It only starts once enough has been taught: see
+ * unitTestItems in testing.ts.)
+ */
 export function unitTestOffered(unit: Unit, state: ProgressState): boolean {
-  return !!state.placement || unit.lessons.some((l) => state.lessons[l.id]);
+  if (unit.lessons.some((l) => state.lessons[l.id])) return true;
+  return !!state.placement && unit.level <= state.placement.level;
 }
 
 export interface DailyTheme {

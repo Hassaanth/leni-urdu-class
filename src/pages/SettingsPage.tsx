@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { ConfirmDialog, PageHead, Segmented } from '../components/common';
+import { ConfirmDialog, PageHead, Segmented, useRecordedVoice } from '../components/common';
 import { RecognitionConsent } from '../components/SpeakPanel';
 import { useAudioState } from '../hooks';
 import type { Settings } from '../lib/progress';
@@ -39,6 +39,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
 export function SettingsPage() {
   const s = useSettings();
   const { voice, ttsSupported } = useAudioState();
+  const recorded = useRecordedVoice();
   const [confirmReset, setConfirmReset] = useState(false);
   const [showConsent, setShowConsent] = useState(false);
   const [online, setOnline] = useState(navigator.onLine);
@@ -179,28 +180,42 @@ export function SettingsPage() {
       </Section>
 
       <Section id="audio" title="Audio">
-        {!ttsSupported ? (
-          <p>This browser can't play synthesized speech. Lessons still work with Roman Urdu and Urdu script.</p>
-        ) : voices.length === 0 ? (
-          <div className="stack small">
+        {recorded && (
+          <div className="stack small" style={{ marginBottom: 12 }} data-testid="audio-recorded">
             <p style={{ margin: 0 }}>
-              <strong>No Urdu voice was found on this device</strong>, so model audio isn't available. Everything else still works.
+              <strong>Recorded Pakistani Urdu voice: built in. Nothing to install.</strong>
             </p>
-            <p style={{ margin: 0 }}>To add one:</p>
-            <ul style={{ margin: 0, paddingLeft: 18 }}>
-              <li>Microsoft Edge (desktop): online Urdu voices are usually available — try opening the app in Edge.</li>
-              <li>Windows: Settings → Time & language → Speech → Add voices → Urdu.</li>
-              <li>Android: install or update "Speech Services by Google" and check its languages.</li>
-              <li>iPhone / Mac: Urdu voices may not be offered; availability varies by OS version.</li>
-            </ul>
             <p className="muted" style={{ margin: 0 }}>
-              No recorded native-speaker audio is bundled yet. When recordings are added to the course files, they're used automatically and labelled "Recorded audio".
+              Lesson words and lines play from these recordings, on every device and offline once they have played. A device voice is optional: it is used only for a line
+              that has no recording yet.
             </p>
           </div>
+        )}
+        {!ttsSupported ? (
+          recorded ? null : <p>This browser can't play synthesized speech. Lessons still work with Roman Urdu and Urdu script.</p>
+        ) : voices.length === 0 ? (
+          recorded ? (
+            <p className="small muted" style={{ margin: 0 }}>
+              Optional device voice: none found on this device. You don't need one.
+            </p>
+          ) : (
+            <div className="stack small">
+              <p style={{ margin: 0 }}>
+                <strong>No Urdu voice was found on this device</strong>, so model audio isn't available. Everything else still works.
+              </p>
+              <p style={{ margin: 0 }}>To add one:</p>
+              <ul style={{ margin: 0, paddingLeft: 18 }}>
+                <li>Microsoft Edge (desktop): online Urdu voices are usually available — try opening the app in Edge.</li>
+                <li>Windows: Settings → Time & language → Speech → Add voices → Urdu.</li>
+                <li>Android: install or update "Speech Services by Google" and check its languages.</li>
+                <li>iPhone / Mac: Urdu voices may not be offered; availability varies by OS version.</li>
+              </ul>
+            </div>
+          )
         ) : (
           <>
             <label className="stack" style={{ display: 'block' }}>
-              <strong>Urdu voice</strong>
+              <strong>{recorded ? 'Urdu device voice (optional)' : 'Urdu voice'}</strong>
               <select className="search" value={voice?.voiceURI ?? ''} onChange={(e) => set('voiceURI', e.target.value)}>
                 {voices.map((v) => (
                   <option key={v.voiceURI} value={v.voiceURI}>
@@ -209,7 +224,11 @@ export function SettingsPage() {
                 ))}
               </select>
             </label>
-            <p className="small muted">This is a synthesized voice. It's useful for practice but won't always match native pronunciation.</p>
+            <p className="small muted">
+              {recorded
+                ? 'A synthesized voice, used only for lines that have no recording yet.'
+                : "This is a synthesized voice. It's useful for practice but won't always match native pronunciation."}
+            </p>
           </>
         )}
         <label className="stack" style={{ display: 'block', marginTop: 12 }}>

@@ -2,7 +2,7 @@
   "id": "u2",
   "level": 4,
   "title": "Numbers, People & Questions",
-  "description": "Count to ten, talk about people, and ask the key question words.",
+  "description": "Count to ten, talk about people, ask the key question words, and understand friends who say tum.",
   "lessons": [
     {
       "id": "l2-numbers",
@@ -93,8 +93,8 @@
           "roman": "aath",
           "urdu": "آٹھ",
           "accept": [
-            "ath",
-            "aat"
+            "aat",
+            "ath"
           ],
           "kind": "word"
         },
@@ -121,11 +121,13 @@
         },
         {
           "id": "p-kitne",
-          "en": "How many? / How much?",
+          "en": "How many?",
           "roman": "Kitne?",
           "urdu": "کتنے؟",
           "accept": [
-            "kitnay"
+            "kitnay",
+            "kitna",
+            "kitni"
           ],
           "kind": "word"
         }
@@ -235,8 +237,7 @@
           "roman": "kahan?",
           "urdu": "کہاں؟",
           "accept": [
-            "kahaan",
-            "kahan"
+            "kahaan"
           ],
           "kind": "word"
         },
@@ -319,6 +320,19 @@
             "ye kya he"
           ],
           "kind": "sentence"
+        },
+        {
+          "id": "p-q-kyunke",
+          "en": "because",
+          "roman": "kyunke",
+          "urdu": "کیونکہ",
+          "accept": [
+            "kyunki",
+            "kyun ke",
+            "kiunke"
+          ],
+          "note": "The answer to kyun? (why?) starts with kyunke: \"Kyunke mujhe chai pasand hai.\"",
+          "kind": "word"
         }
       ],
       "exercises": [
@@ -457,7 +471,10 @@
           "en": "we",
           "roman": "hum",
           "urdu": "ہم",
-          "kind": "word"
+          "kind": "word",
+          "accept": [
+            "ham"
+          ]
         },
         {
           "id": "p-yeh",
@@ -562,9 +579,9 @@
         {
           "type": "fill",
           "id": "x-ppl-fill-1",
-          "roman": "Yeh ___ dost hai. (introducing your female friend)",
+          "roman": "Yeh ___ dost hai.",
           "urdu": "یہ ___ دوست ہے۔",
-          "en": "This is my (female) friend.",
+          "en": "This is my friend. (she is a woman)",
           "options": [
             "meri",
             "mera",
@@ -613,6 +630,289 @@
           }
         ]
       }
+    },
+    {
+      "id": "l2-tum",
+      "title": "When friends say tum",
+      "objective": "Understand and answer friends and cousins who say tum instead of aap.",
+      "tips": [
+        "You still answer with main ... hoon. Only the question changes: aap ... hain becomes tum ... ho. Friends and cousins say tum; keep saying aap to elders.",
+        "\"Your\" is tumhara (instead of aap ka), and \"to you\" is tumhein (instead of aap ko): \"Tumhara naam kya hai?\", \"Tumhein kya chahiye?\""
+      ],
+      "phrases": [
+        {
+          "id": "p-tum-kaise-ho",
+          "en": "How are you? (to a friend)",
+          "roman": "Tum kaise ho?",
+          "urdu": "تم کیسے ہو؟",
+          "accept": [
+            "tum kese ho",
+            "tum kaisay ho"
+          ],
+          "genderVariants": {
+            "masculine": {
+              "roman": "Tum kaise ho?",
+              "urdu": "تم کیسے ہو؟"
+            },
+            "feminine": {
+              "roman": "Tum kaisi ho?",
+              "urdu": "تم کیسی ہو؟"
+            },
+            "explain": "Asking a man or boy: \"kaise\". Asking a woman or girl: \"kaisi\".",
+            "by": "listener"
+          },
+          "kind": "sentence"
+        },
+        {
+          "id": "p-tum-sunao",
+          "en": "I'm fine, how about you?",
+          "roman": "Main theek hoon, tum sunao.",
+          "urdu": "میں ٹھیک ہوں، تم سناؤ۔",
+          "accept": [
+            "mein theek hoon tum sunao",
+            "main thik hoon tum sunao",
+            "main theek hun tum sunao",
+            "main theek hoon tum sunaao"
+          ],
+          "note": "\"Tum sunao\" is the friendly \"Aap sunayein\": literally \"you tell (me)\".",
+          "kind": "sentence"
+        },
+        {
+          "id": "p-tumhara-naam",
+          "en": "What's your name? (to a friend)",
+          "roman": "Tumhara naam kya hai?",
+          "urdu": "تمہارا نام کیا ہے؟",
+          "accept": [
+            "tumhara naam kia hai",
+            "tumhara nam kya hai",
+            "tumhaara naam kya hai",
+            "tumara naam kya hai"
+          ],
+          "note": "\"Tumhara\" is the tum form of \"aap ka\". You will hear it from children and people your own age.",
+          "kind": "sentence"
+        },
+        {
+          "id": "p-tum-kahan-ho",
+          "en": "Where are you?",
+          "roman": "Tum kahan ho?",
+          "urdu": "تم کہاں ہو؟",
+          "accept": [
+            "tum kahaan ho",
+            "tum kaha ho",
+            "kahan ho",
+            "kahan ho tum"
+          ],
+          "note": "The first thing friends ask on the phone.",
+          "kind": "sentence"
+        },
+        {
+          "id": "p-kya-kar-rahe-ho",
+          "en": "What are you doing? (to a friend)",
+          "roman": "Kya kar rahe ho?",
+          "urdu": "کیا کر رہے ہو؟",
+          "accept": [
+            "kia kar rahe ho",
+            "kya kar rhe ho",
+            "tum kya kar rahe ho"
+          ],
+          "genderVariants": {
+            "masculine": {
+              "roman": "Kya kar rahe ho?",
+              "urdu": "کیا کر رہے ہو؟"
+            },
+            "feminine": {
+              "roman": "Kya kar rahi ho?",
+              "urdu": "کیا کر رہی ہو؟"
+            },
+            "explain": "Asking a man or boy: \"rahe\". Asking a woman or girl: \"rahi\".",
+            "by": "listener"
+          },
+          "kind": "sentence"
+        },
+        {
+          "id": "p-kahan-ja-rahe-ho",
+          "en": "Where are you going?",
+          "roman": "Kahan ja rahe ho?",
+          "urdu": "کہاں جا رہے ہو؟",
+          "accept": [
+            "kahan jaa rahe ho",
+            "kahaan ja rahe ho",
+            "tum kahan ja rahe ho",
+            "kahan ja rhe ho"
+          ],
+          "genderVariants": {
+            "masculine": {
+              "roman": "Kahan ja rahe ho?",
+              "urdu": "کہاں جا رہے ہو؟"
+            },
+            "feminine": {
+              "roman": "Kahan ja rahi ho?",
+              "urdu": "کہاں جا رہی ہو؟"
+            },
+            "explain": "Asking a man or boy: \"rahe\". Asking a woman or girl: \"rahi\".",
+            "by": "listener"
+          },
+          "kind": "sentence"
+        },
+        {
+          "id": "p-khaana-khaya",
+          "en": "Have you eaten?",
+          "roman": "Khaana khaya?",
+          "urdu": "کھانا کھایا؟",
+          "accept": [
+            "khana khaya",
+            "khaana khaaya",
+            "khaana kha liya",
+            "khana kha liya"
+          ],
+          "note": "A caring, everyday question in every Pakistani home. No word for \"you\" is needed.",
+          "kind": "sentence"
+        },
+        {
+          "id": "p-tumhein-kya-chahiye",
+          "en": "What do you want? (to a friend)",
+          "roman": "Tumhein kya chahiye?",
+          "urdu": "تمہیں کیا چاہیے؟",
+          "accept": [
+            "tumhe kya chahiye",
+            "tumhen kya chahiye",
+            "tumhein kia chahiye",
+            "tumko kya chahiye",
+            "tum ko kya chahiye"
+          ],
+          "note": "\"Tumhein\" = to you: the tum form of \"aap ko\".",
+          "kind": "sentence"
+        }
+      ],
+      "dialogue": {
+        "title": "A call from Hamza",
+        "partner": {
+          "name": "Hamza",
+          "character": "hamza"
+        },
+        "lines": [
+          {
+            "who": "them",
+            "roman": "Tum kaise ho?",
+            "urdu": "تم کیسے ہو؟",
+            "en": "How are you?",
+            "f": {
+              "roman": "Tum kaisi ho?",
+              "urdu": "تم کیسی ہو؟"
+            }
+          },
+          {
+            "who": "you",
+            "roman": "Main theek hoon, tum sunao.",
+            "urdu": "میں ٹھیک ہوں، تم سناؤ۔",
+            "en": "I'm fine, how about you?"
+          },
+          {
+            "who": "them",
+            "roman": "Main bhi theek hoon. Kya kar rahe ho?",
+            "urdu": "میں بھی ٹھیک ہوں۔ کیا کر رہے ہو؟",
+            "en": "I'm fine too. What are you doing?",
+            "f": {
+              "roman": "Main bhi theek hoon. Kya kar rahi ho?",
+              "urdu": "میں بھی ٹھیک ہوں۔ کیا کر رہی ہو؟"
+            }
+          },
+          {
+            "who": "you",
+            "roman": "Kuch nahi. Tum kahan ho?",
+            "urdu": "کچھ نہیں۔ تم کہاں ہو؟",
+            "en": "Nothing. Where are you?"
+          },
+          {
+            "who": "them",
+            "roman": "Main bazaar mein hoon. Khaana khaya?",
+            "urdu": "میں بازار میں ہوں۔ کھانا کھایا؟",
+            "en": "I'm at the market. Have you eaten?"
+          },
+          {
+            "who": "you",
+            "roman": "Nahi, abhi nahi.",
+            "urdu": "نہیں، ابھی نہیں۔",
+            "en": "No, not yet."
+          },
+          {
+            "who": "them",
+            "roman": "Mujhe biryani chahiye. Tumhein kya chahiye?",
+            "urdu": "مجھے بریانی چاہیے۔ تمہیں کیا چاہیے؟",
+            "en": "I want biryani. What do you want?"
+          },
+          {
+            "who": "you",
+            "roman": "Mujhe bhi biryani chahiye!",
+            "urdu": "مجھے بھی بریانی چاہیے!",
+            "en": "I want biryani too!"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-tum-complete-1",
+          "context": [
+            {
+              "speaker": "Hamza",
+              "roman": "Tum kaise ho?",
+              "urdu": "تم کیسے ہو؟",
+              "en": "How are you?",
+              "f": {
+                "roman": "Tum kaisi ho?",
+                "urdu": "تم کیسی ہو؟"
+              }
+            }
+          ],
+          "prompt": "Your friend Hamza messages you. Answer, and ask him back the friendly way.",
+          "options": [
+            {
+              "roman": "Tumhara naam kya hai?",
+              "urdu": "تمہارا نام کیا ہے؟",
+              "en": "What's your name?"
+            },
+            {
+              "roman": "Main theek hoon, tum sunao.",
+              "urdu": "میں ٹھیک ہوں، تم سناؤ۔",
+              "en": "I'm fine, how about you?"
+            },
+            {
+              "roman": "Tum kahan ho?",
+              "urdu": "تم کہاں ہو؟",
+              "en": "Where are you?"
+            }
+          ],
+          "answer": 1,
+          "explain": "With tum the answer is still \"Main theek hoon\". \"Tum sunao\" is the friendly \"Aap sunayein\"."
+        },
+        {
+          "type": "fill",
+          "id": "x-tum-fill-1",
+          "roman": "Tum kahan ___?",
+          "urdu": "تم کہاں ___؟",
+          "en": "Where are you? (to a friend)",
+          "options": [
+            "hain",
+            "hoon",
+            "ho"
+          ],
+          "answer": 2,
+          "explain": "Tum goes with ho: \"Tum kahan ho?\" Aap goes with hain, and main with hoon."
+        },
+        {
+          "type": "mcq",
+          "id": "x-tum-mcq-1",
+          "prompt": "Hamza asks you \"Kahan ja rahe ho?\" What does he want to know?",
+          "options": [
+            "Where you are going",
+            "What you are doing",
+            "Whether you have eaten"
+          ],
+          "answer": 0,
+          "explain": "Kahan = where, ja rahe ho = are (you) going. \"Kya kar rahe ho?\" = what are you doing? \"Khaana khaya?\" = have you eaten?"
+        }
+      ]
     }
   ],
   "host": "zara",
@@ -650,6 +950,15 @@
         "p-ek",
         "p-paanch",
         "p-das"
+      ]
+    },
+    {
+      "title": "Aap and tum",
+      "body": "Elders and strangers get aap: \"Aap kaise hain?\" Friends, cousins and children say tum: \"Tum kaise ho?\" The verb changes with it: aap ... hain, tum ... ho. Your answer stays the same: \"Main theek hoon.\"",
+      "examples": [
+        "p-tum-kaise-ho",
+        "p-tum-sunao",
+        "p-tum-kahan-ho"
       ]
     }
   ]

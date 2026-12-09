@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useAudioState } from '../hooks';
 import { href } from '../router';
 import { audio, type Playable } from '../services/audio';
+import { useCourse } from '../state/course';
 import { store, useSettings, useToasts } from '../state/store';
 import { IconBack, IconChevron, IconPlay, IconSlow, IconX } from './Icons';
 
@@ -17,6 +18,17 @@ export function canPlaySound(): boolean {
   } catch {
     return true;
   }
+}
+
+/**
+ * True once the bundled voice clips have loaded: the first word of the course has a recording.
+ * Settings and the Speak page then say so instead of asking for a device voice.
+ */
+export function useRecordedVoice(): boolean {
+  useAudioState(); // re-render when the clip index arrives
+  const { idx } = useCourse();
+  const first = idx.lessonById.get('w1')?.phrases[0] ?? idx.lessons[0]?.phrases[0];
+  return !!first && !!audio.fileFor({ urdu: first.urdu });
 }
 
 /** The learner's "reduce motion" choice: the app setting, or the system setting. */
@@ -93,6 +105,8 @@ export function PlayButtons({ item, compact, autoPlay }: { item: Playable; compa
   const { voice, speaking } = useAudioState();
   const [msg, setMsg] = useState<string | null>(null);
   const [blocked, setBlocked] = useState(false);
+  // Stop shows only while this control's own clip is playing (not on every row of a list).
+  const [mine, setMine] = useState(false);
   const source = audio.sourceFor(item);
   const played = useRef(false);
   const mounted = useRef(true);
@@ -106,8 +120,10 @@ export function PlayButtons({ item, compact, autoPlay }: { item: Playable; compa
   const play = async (slow = false) => {
     setMsg(null);
     setBlocked(false);
+    setMine(true);
     const r = await audio.play(item, { slow });
     if (!mounted.current) return;
+    setMine(false);
     if (r === 'blocked') setBlocked(true);
     else if (r === 'unavailable') setMsg('No Urdu voice is available on this device. Read the Roman Urdu aloud instead.');
     else if (r === 'error') setMsg("Audio couldn't play. You can keep going without it.");
@@ -158,7 +174,7 @@ export function PlayButtons({ item, compact, autoPlay }: { item: Playable; compa
         <button className={`btn ${compact ? 'small' : ''}`} onClick={() => play(true)} aria-label="Play slowly">
           <IconSlow /> Slow
         </button>
-        {speaking && (
+        {speaking && mine && (
           <button className="btn small ghost" onClick={() => audio.stop()}>
             Stop
           </button>
@@ -230,8 +246,32 @@ export function ConfirmDialog({
   );
 }
 
+/** Toasts (achievements) dismiss themselves after this long. */
+const TOAST_MS = 4000;
+
 export function Toasts() {
   const toasts = useToasts();
+  const shownAt = useRef(new Map<number, number>());
+  // Each toast goes by itself after 4 seconds.
+  useEffect(() => {
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    for (const t of toasts) {
+      if (!shownAt.current.has(t.id)) shownAt.current.set(t.id, Date.now());
+      const left = TOAST_MS - (Date.now() - shownAt.current.get(t.id)!);
+      timers.push(setTimeout(() => store.toasts.dismiss(t.id), Math.max(0, left)));
+    }
+    for (const id of [...shownAt.current.keys()]) if (!toasts.some((t) => t.id === id)) shownAt.current.delete(id);
+    return () => timers.forEach(clearTimeout);
+  }, [toasts]);
+  // A new screen clears toasts that were already on show (one raised by the move itself stays).
+  useEffect(() => {
+    const onRoute = () => {
+      const now = Date.now();
+      for (const t of store.toasts.get()) if (now - (shownAt.current.get(t.id) ?? now) > 600) store.toasts.dismiss(t.id);
+    };
+    window.addEventListener('hashchange', onRoute);
+    return () => window.removeEventListener('hashchange', onRoute);
+  }, []);
   return (
     <div className="toasts" aria-live="polite">
       {toasts.map((t) => (

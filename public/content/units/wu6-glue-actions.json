@@ -5,7 +5,7 @@
   "title": "Small words & actions",
   "chapter": "Chapter 9 · Out with Hamza",
   "story": "Hamza takes you around Lahore. Learn the small words that hold sentences together, and the action words.",
-  "description": "am, is, are, also, to me, need, like, or, but, only, with — and eat, drink, go, come, do, see, speak, learn, plus places.",
+  "description": "am, is, are, also, to me, need, like, or, but, only, with — eat, drink, go, come, do, see, speak, learn — the words a host says (Aaiye, Baithiye, Lijiye) — plus places.",
   "lessons": [
     {
       "id": "w16",
@@ -142,15 +142,19 @@
           "roman": "chahiye",
           "urdu": "چاہیے",
           "en": "need / want (lit. is needed)",
-          "kind": "word"
+          "kind": "word",
+          "accept": [
+            "chaiye"
+          ]
         },
         {
           "id": "v-pasand",
           "emoji": "❤️",
           "roman": "pasand",
           "urdu": "پسند",
-          "en": "like (lit. pleasing) — mujhe … pasand hai = I like …",
-          "kind": "word"
+          "en": "like",
+          "kind": "word",
+          "note": "Literally pleasing: mujhe ... pasand hai = I like ..."
         },
         {
           "id": "v-nahiwala",
@@ -512,6 +516,152 @@
       ]
     },
     {
+      "id": "w48",
+      "kind": "words",
+      "title": "Come in, sit down",
+      "objective": "Understand the polite words every host says.",
+      "tips": [
+        "These are action roots with -iye added, the polite \"please do\": aa becomes aaiye, baith becomes baithiye. You say them to anyone you call aap."
+      ],
+      "phrases": [
+        {
+          "id": "v-aaiye",
+          "emoji": "🤗",
+          "roman": "Aaiye",
+          "urdu": "آئیے",
+          "en": "please come in",
+          "kind": "word",
+          "accept": [
+            "aiye",
+            "aaiyay",
+            "aaie"
+          ],
+          "note": "Aa (come) with -iye. Hosts say it twice at the door: \"Aaiye, aaiye!\""
+        },
+        {
+          "id": "v-baithiye",
+          "emoji": "💺",
+          "roman": "Baithiye",
+          "urdu": "بیٹھیے",
+          "en": "please sit",
+          "kind": "word",
+          "accept": [
+            "bethiye",
+            "baithiyay",
+            "baithie"
+          ],
+          "note": "Baith (sit) with -iye. The first thing a host says after \"Aaiye\"."
+        },
+        {
+          "id": "v-lijiye",
+          "emoji": "🤲",
+          "roman": "Lijiye",
+          "urdu": "لیجیے",
+          "en": "please take / here you are",
+          "kind": "word",
+          "accept": [
+            "leejiye",
+            "lijiyay",
+            "lijie"
+          ],
+          "note": "From le (take). \"Yeh lijiye\" = here you are: say it when you hand something over."
+        },
+        {
+          "id": "v-chaliye",
+          "emoji": "👣",
+          "roman": "Chaliye",
+          "urdu": "چلیے",
+          "en": "let's go / go ahead",
+          "kind": "word",
+          "accept": [
+            "chaliyay",
+            "chalie"
+          ],
+          "note": "Chal (move) with -iye. \"Chaliye!\" = let's go, or go ahead."
+        },
+        {
+          "id": "v-rukiye",
+          "emoji": "🛑",
+          "roman": "Rukiye",
+          "urdu": "رُکیے",
+          "en": "please wait",
+          "kind": "word",
+          "accept": [
+            "rukiyay",
+            "rukie",
+            "rukiye ji"
+          ],
+          "note": "Ruk (stop) with -iye. \"Rukiye!\" = please wait, or please stop."
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w48-1",
+          "context": [
+            {
+              "speaker": "Hamza",
+              "roman": "Aaiye, baithiye!",
+              "urdu": "آئیے، بیٹھیے!",
+              "en": "Come in, sit down!"
+            }
+          ],
+          "prompt": "You arrive at Hamza's house. He opens the door and points to the sofa.",
+          "options": [
+            {
+              "roman": "Rukiye!",
+              "urdu": "رُکیے!",
+              "en": "Please wait!"
+            },
+            {
+              "roman": "Ji, shukriya.",
+              "urdu": "جی، شکریہ۔",
+              "en": "Yes, thank you."
+            },
+            {
+              "roman": "Chaliye!",
+              "urdu": "چلیے!",
+              "en": "Let's go!"
+            }
+          ],
+          "answer": 1,
+          "explain": "\"Aaiye\" = please come in, \"baithiye\" = please sit. Thank your host: \"Ji, shukriya.\""
+        },
+        {
+          "type": "complete",
+          "id": "x-w48-2",
+          "context": [
+            {
+              "speaker": "Hamza",
+              "roman": "Cheeni?",
+              "urdu": "چینی؟",
+              "en": "The sugar?"
+            }
+          ],
+          "prompt": "Hamza is making tea and needs the sugar. You pass him the jar.",
+          "options": [
+            {
+              "roman": "Yeh lijiye.",
+              "urdu": "یہ لیجیے۔",
+              "en": "Here you are."
+            },
+            {
+              "roman": "Baithiye.",
+              "urdu": "بیٹھیے۔",
+              "en": "Please sit."
+            },
+            {
+              "roman": "Cheeni nahi, shukriya.",
+              "urdu": "چینی نہیں، شکریہ۔",
+              "en": "No sugar, thank you."
+            }
+          ],
+          "answer": 0,
+          "explain": "\"Yeh lijiye\" = here you are. Say it whenever you hand something to someone: money, a cup, the sugar."
+        }
+      ]
+    },
+    {
       "id": "w20",
       "kind": "words",
       "title": "Places",
@@ -522,6 +672,9 @@
           "emoji": "🏪",
           "roman": "dukaan",
           "urdu": "دکان",
+          "accept": [
+            "dukan"
+          ],
           "en": "shop",
           "kind": "word"
         },
@@ -643,6 +796,15 @@
       "examples": [
         "v-ya",
         "v-lekin"
+      ]
+    },
+    {
+      "title": "Aaiye, baithiye",
+      "body": "Add -iye to an action root and it becomes a polite request: aa becomes aaiye (please come in), baith becomes baithiye (please sit). Lijiye (please take) is a little irregular. \"Yeh lijiye\" = here you are.",
+      "examples": [
+        "v-aaiye",
+        "v-baithiye",
+        "v-lijiye"
       ]
     }
   ]

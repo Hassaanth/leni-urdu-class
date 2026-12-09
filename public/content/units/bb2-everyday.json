@@ -15,13 +15,18 @@
           "id": "w-pasand",
           "roman": "pasand",
           "urdu": "پسند",
-          "en": "like (lit. pleasing) — mujhe … pasand hai = I like …",
-          "kind": "word"
+          "en": "like",
+          "kind": "word",
+          "note": "Literally pleasing: mujhe ... pasand hai = I like ..."
         },
         {
           "id": "w-biryani",
           "roman": "biryani",
           "urdu": "بریانی",
+          "accept": [
+            "biriyani",
+            "biryaani"
+          ],
           "en": "biryani (spiced rice dish)",
           "kind": "word"
         },
@@ -71,6 +76,12 @@
           "en": "I like tea.",
           "roman": "Mujhe chai pasand hai.",
           "urdu": "مجھے چائے پسند ہے۔",
+          "accept": [
+            "mujhe chaye pasand hai",
+            "mujhe chai pasand he",
+            "mujhe chay pasand hai",
+            "mujhe chae pasand hai"
+          ],
           "kind": "sentence"
         },
         {
@@ -127,6 +138,10 @@
           "en": "What do you like?",
           "roman": "Aap ko kya pasand hai?",
           "urdu": "آپ کو کیا پسند ہے؟",
+          "accept": [
+            "aapko kya pasand hai",
+            "ap ko kya pasand hai"
+          ],
           "kind": "sentence"
         },
         {
@@ -187,6 +202,9 @@
           "id": "w-kahan",
           "roman": "kahan",
           "urdu": "کہاں",
+          "accept": [
+            "kahaan"
+          ],
           "en": "where",
           "kind": "word"
         },
@@ -194,6 +212,10 @@
           "id": "w-yahan",
           "roman": "yahan",
           "urdu": "یہاں",
+          "accept": [
+            "yahaan",
+            "yaha"
+          ],
           "en": "here",
           "kind": "word"
         },
@@ -208,6 +230,9 @@
           "id": "w-dukaan",
           "roman": "dukaan",
           "urdu": "دکان",
+          "accept": [
+            "dukan"
+          ],
           "en": "shop",
           "kind": "word"
         },
@@ -222,6 +247,9 @@
           "id": "w-washroom",
           "roman": "washroom",
           "urdu": "واش روم",
+          "accept": [
+            "wash room"
+          ],
           "en": "washroom / toilet",
           "kind": "word",
           "note": "Pakistanis usually say the English word \"washroom\"."
@@ -250,6 +278,10 @@
           "en": "Where is the washroom?",
           "roman": "Washroom kahan hai?",
           "urdu": "واش روم کہاں ہے؟",
+          "accept": [
+            "bathroom kahan hai",
+            "washroom kahaan hai"
+          ],
           "kind": "sentence"
         },
         {
@@ -364,6 +396,20 @@
           "note": "Goes AFTER the place: London se = from London."
         },
         {
+          "id": "w-london",
+          "roman": "London",
+          "urdu": "لندن",
+          "en": "London",
+          "kind": "word"
+        },
+        {
+          "id": "w-lahore",
+          "roman": "Lahore",
+          "urdu": "لاہور",
+          "en": "Lahore",
+          "kind": "word"
+        },
+        {
           "id": "w-mein",
           "roman": "mein",
           "urdu": "میں",
@@ -387,18 +433,12 @@
           "kind": "word"
         },
         {
-          "id": "w-lahore",
-          "roman": "Lahore",
-          "urdu": "لاہور",
-          "en": "Lahore",
-          "kind": "word"
-        },
-        {
-          "id": "w-london",
-          "roman": "London",
-          "urdu": "لندن",
-          "en": "London",
-          "kind": "word"
+          "id": "w-rehte",
+          "roman": "rehte",
+          "urdu": "رہتے",
+          "en": "live (with aap)",
+          "kind": "word",
+          "note": "Aap kahan rehte hain? = where do you live? Asking a woman: rehti hain."
         },
         {
           "id": "w-karachi",
@@ -424,6 +464,10 @@
           "en": "I'm from London.",
           "roman": "Main London se hoon.",
           "urdu": "میں لندن سے ہوں۔",
+          "accept": [
+            "mein london se hoon",
+            "main london se hun"
+          ],
           "kind": "sentence"
         },
         {
@@ -431,6 +475,11 @@
           "en": "Where are you from?",
           "roman": "Aap kahan se hain?",
           "urdu": "آپ کہاں سے ہیں؟",
+          "accept": [
+            "aap kahaan se hain",
+            "ap kahan se hain",
+            "aap kahan se hein"
+          ],
           "kind": "sentence"
         },
         {
@@ -464,6 +513,10 @@
           "en": "Where do you live?",
           "roman": "Aap kahan rehte hain?",
           "urdu": "آپ کہاں رہتے ہیں؟",
+          "accept": [
+            "aap kahaan rehte hain",
+            "ap kahan rehte hain"
+          ],
           "kind": "sentence",
           "note": "With aap, \"live\" becomes rehte."
         },
@@ -547,6 +600,11 @@
           "id": "w-kitne",
           "roman": "kitne",
           "urdu": "کتنے",
+          "accept": [
+            "kitnay",
+            "kitna",
+            "kitni"
+          ],
           "en": "how much / how many",
           "kind": "word"
         },
@@ -554,6 +612,10 @@
           "id": "w-ek",
           "roman": "ek",
           "urdu": "ایک",
+          "accept": [
+            "aik",
+            "ik"
+          ],
           "en": "one",
           "kind": "word"
         },
@@ -568,6 +630,9 @@
           "id": "w-teen",
           "roman": "teen",
           "urdu": "تین",
+          "accept": [
+            "tin"
+          ],
           "en": "three",
           "kind": "word"
         },
@@ -575,6 +640,9 @@
           "id": "w-paanch",
           "roman": "paanch",
           "urdu": "پانچ",
+          "accept": [
+            "panch"
+          ],
           "en": "five",
           "kind": "word"
         },
@@ -583,12 +651,18 @@
           "roman": "das",
           "urdu": "دس",
           "en": "ten",
-          "kind": "word"
+          "kind": "word",
+          "accept": [
+            "dus"
+          ]
         },
         {
           "id": "w-sau",
           "roman": "sau",
           "urdu": "سو",
+          "accept": [
+            "so"
+          ],
           "en": "hundred",
           "kind": "word"
         },
@@ -597,7 +671,13 @@
           "roman": "rupay",
           "urdu": "روپے",
           "en": "rupees",
-          "kind": "word"
+          "kind": "word",
+          "accept": [
+            "rupee",
+            "rupees",
+            "rupaye",
+            "rupe"
+          ]
         },
         {
           "id": "w-mehenga",
@@ -623,6 +703,11 @@
           "en": "How much is this?",
           "roman": "Yeh kitne ka hai?",
           "urdu": "یہ کتنے کا ہے؟",
+          "accept": [
+            "ye kitne ka hai",
+            "yeh kitnay ka hai",
+            "ye kitne ka he"
+          ],
           "kind": "sentence"
         },
         {
@@ -654,6 +739,11 @@
           "en": "This is very expensive.",
           "roman": "Yeh bohat mehenga hai.",
           "urdu": "یہ بہت مہنگا ہے۔",
+          "accept": [
+            "ye bohat mehnga hai",
+            "yeh bahut mehenga hai",
+            "yeh bohot mehnga hai"
+          ],
           "kind": "sentence"
         },
         {

@@ -1,0 +1,82 @@
+/* Learn: today's review first, lessons in parts, unit reviews and the level conversation.
+   Everything here is new with the learning engine; older classes stay in styles.css. */
+
+/* The second choice under the hero button ("Skip to the next lesson"): a full 44px tap target. */
+.ln-skip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 6px 12px;
+  color: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  touch-action: manipulation;
+}
+
+/* "(12 more waiting)" beside today's review. */
+.ln-more {
+  font-weight: 400;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.card.hero .ln-more {
+  color: color-mix(in srgb, var(--primary-ink) 80%, transparent);
+}
+
+/* The level's conversation, at the end of each level. */
+.ln-level-talk {
+  margin-top: 12px;
+}
+.ln-level-talk.locked {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 14px 16px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.ln-level-talk.locked .ln-talk-icon {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 1.35rem;
+  filter: grayscale(1);
+}
+
+/* A lesson taught in parts. */
+.lesson-dot.ln-part {
+  font-size: 0.72rem;
+  letter-spacing: -0.02em;
+}
+.ln-parts-note {
+  margin: 0 0 10px;
+  font-weight: 700;
+}
+.ln-part-next {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+.ln-restart {
+  margin-top: 8px;
+  min-height: 44px;
+  background: var(--bg, var(--surface));
+}
+
+/* The review summary: what comes after. */
+.ln-after-review {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}

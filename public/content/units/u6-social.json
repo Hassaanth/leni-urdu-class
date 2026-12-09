@@ -31,7 +31,9 @@
           "urdu": "چلو، چائے پیتے ہیں۔",
           "accept": [
             "chalo chai pite hain",
-            "chalo chai peetay hain"
+            "chalo chai peetay hain",
+            "chalo chay peete hain",
+            "chalo chae peete hain"
           ],
           "note": "\"Chalo + verb-te hain\" is how you say \"let's...\".",
           "kind": "sentence"
@@ -298,7 +300,9 @@
           "urdu": "مجھے سن کر دکھ ہوا۔",
           "accept": [
             "mujhe sunkar dukh hua",
-            "mujhe sun ke dukh hua"
+            "mujhe sun ke dukh hua",
+            "mujhe sun kar afsos hua",
+            "sun kar afsos hua"
           ],
           "kind": "sentence"
         },
@@ -394,6 +398,33 @@
             "mubarak ho"
           ],
           "kind": "phrase"
+        },
+        {
+          "id": "p-sab-theek-hoga",
+          "en": "Everything will be fine.",
+          "roman": "Sab theek hoga.",
+          "urdu": "سب ٹھیک ہوگا۔",
+          "accept": [
+            "sab thik hoga",
+            "sab theek ho ga",
+            "sab theek ho jayega",
+            "sab theek hojayega"
+          ],
+          "note": "Hoga = will be. What you say to a worried friend.",
+          "kind": "sentence"
+        },
+        {
+          "id": "p-mushkil",
+          "en": "It's a bit difficult.",
+          "roman": "Thora mushkil hai.",
+          "urdu": "تھوڑا مشکل ہے۔",
+          "accept": [
+            "thoda mushkil hai",
+            "thora mushkil he",
+            "thora mushkal hai"
+          ],
+          "note": "Mushkil = difficult, and also a difficulty. The opposite is aasaan (easy).",
+          "kind": "sentence"
         }
       ],
       "exercises": [
@@ -510,7 +541,7 @@
         },
         {
           "id": "p-acha",
-          "en": "Okay / I see / Really?",
+          "en": "I see / Really?",
           "roman": "Acha",
           "urdu": "اچھا",
           "accept": [
@@ -534,7 +565,7 @@
         },
         {
           "id": "p-chalo",
-          "en": "Okay then / Let's go",
+          "en": "Come on / Let's go",
           "roman": "Chalo",
           "urdu": "چلو",
           "accept": [
@@ -547,6 +578,10 @@
           "en": "Enough / That's it",
           "roman": "Bas",
           "urdu": "بس",
+          "accept": [
+            "bass",
+            "bus"
+          ],
           "kind": "word"
         },
         {

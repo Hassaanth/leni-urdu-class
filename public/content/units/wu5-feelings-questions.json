@@ -86,6 +86,10 @@
           "emoji": "❓",
           "roman": "kya",
           "urdu": "کیا",
+          "accept": [
+            "kia",
+            "kiya"
+          ],
           "en": "what",
           "kind": "word"
         },
@@ -94,6 +98,10 @@
           "emoji": "🕵️",
           "roman": "kaun",
           "urdu": "کون",
+          "accept": [
+            "kon",
+            "kaon"
+          ],
           "en": "who",
           "kind": "word"
         },
@@ -102,6 +110,9 @@
           "emoji": "📍",
           "roman": "kahan",
           "urdu": "کہاں",
+          "accept": [
+            "kahaan"
+          ],
           "en": "where",
           "kind": "word"
         },
@@ -195,14 +206,35 @@
           "emoji": "🤔",
           "roman": "kaise",
           "urdu": "کیسے",
+          "accept": [
+            "kese",
+            "kaisay"
+          ],
           "en": "how",
-          "kind": "word"
+          "kind": "word",
+          "genderVariants": {
+            "masculine": {
+              "roman": "kaise",
+              "urdu": "کیسے"
+            },
+            "feminine": {
+              "roman": "kaisi",
+              "urdu": "کیسی"
+            },
+            "explain": "Asking a woman how she is, kaise becomes kaisi: Aap kaisi hain?",
+            "by": "listener"
+          }
         },
         {
           "id": "v-kyun",
           "emoji": "🤷",
           "roman": "kyun",
           "urdu": "کیوں",
+          "accept": [
+            "kyon",
+            "kiyun",
+            "kyu"
+          ],
           "en": "why",
           "kind": "word"
         },
@@ -342,7 +374,8 @@
           "kind": "word",
           "note": "Means \"again\" and also \"then, after that\". Many people say it \"fir\".",
           "accept": [
-            "fir"
+            "fir",
+            "pher"
           ]
         }
       ],

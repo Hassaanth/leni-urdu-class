@@ -1,7 +1,7 @@
 {
   "id": "bb3",
   "title": "Building Blocks 3: Actions & time",
-  "description": "What you're doing now, what you did yesterday, what you'll do tomorrow — and how to ask for help.",
+  "description": "What you're doing now, what you did yesterday, how it was, what you'll do tomorrow, what you have and where you need to go — and how to ask for help.",
   "host": "ayesha",
   "chapter": "Chapter 16 · Sentences about yesterday & tomorrow",
   "story": "Ayesha helps you talk about your day — yesterday, today and tomorrow.",
@@ -104,6 +104,11 @@
           "en": "I'm learning Urdu.",
           "roman": "Main Urdu seekh raha hoon.",
           "urdu": "میں اردو سیکھ رہا ہوں۔",
+          "accept": [
+            "main urdu sikh raha hoon",
+            "mein urdu seekh raha hoon",
+            "main urdu seekh raha hun"
+          ],
           "kind": "sentence",
           "genderVariants": {
             "masculine": {
@@ -123,6 +128,12 @@
           "en": "I'm drinking tea.",
           "roman": "Main chai pee raha hoon.",
           "urdu": "میں چائے پی رہا ہوں۔",
+          "accept": [
+            "main chai pi raha hoon",
+            "main chai pee raha hun",
+            "main chay pee raha hoon",
+            "main chae pee raha hoon"
+          ],
           "kind": "sentence",
           "genderVariants": {
             "masculine": {
@@ -162,6 +173,10 @@
           "en": "What are you doing?",
           "roman": "Aap kya kar rahe hain?",
           "urdu": "آپ کیا کر رہے ہیں؟",
+          "accept": [
+            "aap kia kar rahe hain",
+            "ap kya kar rahe hain"
+          ],
           "kind": "sentence",
           "genderVariants": {
             "masculine": {
@@ -281,6 +296,21 @@
           "kind": "word"
         },
         {
+          "id": "w-samajh",
+          "roman": "samajh",
+          "urdu": "سمجھ",
+          "en": "understanding",
+          "kind": "word"
+        },
+        {
+          "id": "w-aaya",
+          "roman": "aaya",
+          "urdu": "آیا",
+          "en": "came (samajh nahi aaya = I didn't understand)",
+          "kind": "word",
+          "note": "Mujhe samajh nahi aaya = \"understanding did not come to me\". The same for men and women."
+        },
+        {
           "id": "w-madad",
           "roman": "madad",
           "urdu": "مدد",
@@ -296,11 +326,12 @@
           "note": "Kya aap … kar sakte hain? = Can you …? (asking a woman: sakti hain)"
         },
         {
-          "id": "w-samajh",
-          "roman": "samajh",
-          "urdu": "سمجھ",
-          "en": "understanding",
-          "kind": "word"
+          "id": "w-thori",
+          "roman": "thori",
+          "urdu": "تھوڑی",
+          "en": "a little (before a feminine word)",
+          "kind": "word",
+          "note": "Thora becomes thori before a feminine word: thori Urdu, thori chai."
         },
         {
           "id": "w-aati",
@@ -327,6 +358,13 @@
           "en": "Please speak slowly.",
           "roman": "Aahista boliye.",
           "urdu": "آہستہ بولیے۔",
+          "accept": [
+            "ahista boliye",
+            "aahista bolen",
+            "aahista bolein",
+            "aahista boliyega",
+            "ahista bolain"
+          ],
           "kind": "sentence"
         },
         {
@@ -334,6 +372,12 @@
           "en": "Please say it again.",
           "roman": "Dobara boliye.",
           "urdu": "دوبارہ بولیے۔",
+          "accept": [
+            "dobaara boliye",
+            "dubara boliye",
+            "dobara bolen",
+            "dobara bolein"
+          ],
           "kind": "sentence"
         },
         {
@@ -344,7 +388,11 @@
           "kind": "sentence",
           "note": "Literally \"to me understanding didn't come\". Learn it as a block.",
           "accept": [
-            "mujhe samajh nahi aai"
+            "mujhe samajh nahi aai",
+            "mujhe samajh nahin aaya",
+            "mujhe samajh nahi aya",
+            "mujhe samajh nahi ayi",
+            "mjhe samajh nahi aaya"
           ]
         },
         {
@@ -352,6 +400,10 @@
           "en": "Can you help me?",
           "roman": "Kya aap meri madad kar sakte hain?",
           "urdu": "کیا آپ میری مدد کر سکتے ہیں؟",
+          "accept": [
+            "kya ap meri madad kar sakte hain",
+            "kya aap meri madad kar sakti hain"
+          ],
           "kind": "sentence",
           "note": "Meri madad = my help (madad is feminine)."
         },
@@ -374,6 +426,11 @@
           "en": "I know a little Urdu.",
           "roman": "Mujhe thori Urdu aati hai.",
           "urdu": "مجھے تھوڑی اردو آتی ہے۔",
+          "accept": [
+            "mujhe thodi urdu aati hai",
+            "mujhe thori si urdu aati hai",
+            "mujhe thori urdu ati hai"
+          ],
           "kind": "sentence",
           "note": "Thori (not thora) because Urdu, the language, is feminine."
         },
@@ -382,6 +439,12 @@
           "en": "Thank you very much.",
           "roman": "Bohat shukriya.",
           "urdu": "بہت شکریہ۔",
+          "accept": [
+            "bahut shukriya",
+            "bohot shukriya",
+            "bohat shukria",
+            "bht shukriya"
+          ],
           "kind": "sentence"
         }
       ],
@@ -422,9 +485,9 @@
           },
           {
             "who": "them",
-            "roman": "Shabash, beta!",
-            "urdu": "شاباش، بیٹا!",
-            "en": "Well done, dear!"
+            "roman": "Bohat acha, beta!",
+            "urdu": "بہت اچھا، بیٹا!",
+            "en": "Very good, dear!"
           }
         ]
       },
@@ -458,13 +521,6 @@
           "kind": "word"
         },
         {
-          "id": "w-gaye",
-          "roman": "gaye",
-          "urdu": "گئے",
-          "en": "went (with aap)",
-          "kind": "word"
-        },
-        {
           "id": "w-maine",
           "roman": "maine",
           "urdu": "میں نے",
@@ -485,7 +541,15 @@
           "urdu": "پیا",
           "en": "drank",
           "kind": "word",
-          "note": "Becomes pi with feminine things: Maine chai pi."
+          "note": "With a masculine thing: Maine paani piya."
+        },
+        {
+          "id": "w-pi",
+          "roman": "pi",
+          "urdu": "پی",
+          "en": "drank (a feminine thing: chai, lassi)",
+          "kind": "word",
+          "note": "Maine chai pi. The verb matches the thing, not you."
         },
         {
           "id": "w-dekha",
@@ -493,6 +557,41 @@
           "urdu": "دیکھا",
           "en": "saw",
           "kind": "word"
+        },
+        {
+          "id": "w-gaye",
+          "roman": "gaye",
+          "urdu": "گئے",
+          "en": "went (with aap)",
+          "kind": "word",
+          "genderVariants": {
+            "masculine": {
+              "roman": "gaye",
+              "urdu": "گئے"
+            },
+            "feminine": {
+              "roman": "gayin",
+              "urdu": "گئیں"
+            },
+            "explain": "Asking a woman: gayin. Aap kal kahan gayin?",
+            "by": "listener"
+          }
+        },
+        {
+          "id": "w-ne",
+          "roman": "ne",
+          "urdu": "نے",
+          "en": "marks who did it (aap ne = you did)",
+          "kind": "word",
+          "note": "Kya aap ne khaana khaya? = did you eat? Main + ne is said as one word: maine."
+        },
+        {
+          "id": "w-khayi",
+          "roman": "khayi",
+          "urdu": "کھائی",
+          "en": "ate (a feminine thing: biryani, roti)",
+          "kind": "word",
+          "note": "Maine biryani khayi. Khaya becomes khayi because biryani is a feminine word."
         }
       ],
       "pattern": {
@@ -549,6 +648,11 @@
           "en": "I ate (food).",
           "roman": "Maine khaana khaya.",
           "urdu": "میں نے کھانا کھایا۔",
+          "accept": [
+            "maine khana khaya",
+            "main ne khaana khaya",
+            "maine khaana khaaya"
+          ],
           "kind": "sentence"
         },
         {
@@ -556,6 +660,12 @@
           "en": "I drank tea.",
           "roman": "Maine chai pi.",
           "urdu": "میں نے چائے پی۔",
+          "accept": [
+            "maine chai pee",
+            "main ne chai pi",
+            "maine chay pi",
+            "maine chae pi"
+          ],
           "kind": "sentence",
           "note": "Pi, because chai is feminine."
         },
@@ -663,32 +773,262 @@
       "kind": "build"
     },
     {
+      "id": "b13",
+      "kind": "build",
+      "title": "It was…",
+      "objective": "Say how things were: \"The food was tasty\", \"I was at the market\", \"Where were you?\".",
+      "phrases": [
+        {
+          "id": "w-tha",
+          "roman": "tha",
+          "urdu": "تھا",
+          "en": "was (he / masculine thing)",
+          "kind": "word",
+          "note": "Khaana mazedaar tha. A man also says it about himself: Main bazaar mein tha."
+        },
+        {
+          "id": "w-thi",
+          "roman": "thi",
+          "urdu": "تھی",
+          "en": "was (she / feminine thing)",
+          "kind": "word",
+          "note": "Chai achi thi. A woman also says it about herself: Main bazaar mein thi."
+        },
+        {
+          "id": "w-the",
+          "roman": "the",
+          "urdu": "تھے",
+          "en": "were (with aap, or more than one)",
+          "kind": "word",
+          "accept": [
+            "thay"
+          ],
+          "note": "Say it \"thay\": it is not the English word \"the\". Aap kahan the? = where were you?",
+          "genderVariants": {
+            "masculine": {
+              "roman": "the",
+              "urdu": "تھے"
+            },
+            "feminine": {
+              "roman": "thin",
+              "urdu": "تھیں"
+            },
+            "explain": "Asking a woman: thin. Aap kahan thin?",
+            "by": "listener"
+          }
+        }
+      ],
+      "pattern": {
+        "title": "___ tha / thi = ___ was",
+        "frame": {
+          "roman": "___ tha.",
+          "urdu": "___ تھا۔",
+          "en": "___ was."
+        },
+        "literal": "___ was",
+        "explain": "Hai becomes tha for the past: tha for a man or a masculine thing, thi for a woman or a feminine thing, the with aap or more than one. It still goes at the very end."
+      },
+      "builds": [
+        {
+          "id": "s-b13-1",
+          "en": "The food was really tasty.",
+          "roman": "Khaana bohat mazedaar tha.",
+          "urdu": "کھانا بہت مزیدار تھا۔",
+          "kind": "sentence"
+        },
+        {
+          "id": "s-b13-2",
+          "en": "The tea was very good.",
+          "roman": "Chai bohat achi thi.",
+          "urdu": "چائے بہت اچھی تھی۔",
+          "kind": "sentence"
+        },
+        {
+          "id": "s-b13-3",
+          "en": "It was very hot yesterday.",
+          "roman": "Kal bohat garmi thi.",
+          "urdu": "کل بہت گرمی تھی۔",
+          "kind": "sentence"
+        },
+        {
+          "id": "s-b13-4",
+          "en": "I was at the market.",
+          "roman": "Main bazaar mein tha.",
+          "urdu": "میں بازار میں تھا۔",
+          "kind": "sentence",
+          "genderVariants": {
+            "masculine": {
+              "roman": "Main bazaar mein tha.",
+              "urdu": "میں بازار میں تھا۔"
+            },
+            "feminine": {
+              "roman": "Main bazaar mein thi.",
+              "urdu": "میں بازار میں تھی۔"
+            },
+            "explain": "A man says tha, a woman says thi.",
+            "by": "speaker"
+          }
+        },
+        {
+          "id": "s-b13-5",
+          "en": "Where were you?",
+          "roman": "Aap kahan the?",
+          "urdu": "آپ کہاں تھے؟",
+          "kind": "sentence",
+          "genderVariants": {
+            "masculine": {
+              "roman": "Aap kahan the?",
+              "urdu": "آپ کہاں تھے؟"
+            },
+            "feminine": {
+              "roman": "Aap kahan thin?",
+              "urdu": "آپ کہاں تھیں؟"
+            },
+            "explain": "Asking a woman: thin.",
+            "by": "listener"
+          }
+        },
+        {
+          "id": "s-b13-6",
+          "en": "I was at home yesterday.",
+          "roman": "Main kal ghar mein tha.",
+          "urdu": "میں کل گھر میں تھا۔",
+          "kind": "sentence",
+          "genderVariants": {
+            "masculine": {
+              "roman": "Main kal ghar mein tha.",
+              "urdu": "میں کل گھر میں تھا۔"
+            },
+            "feminine": {
+              "roman": "Main kal ghar mein thi.",
+              "urdu": "میں کل گھر میں تھی۔"
+            },
+            "explain": "A man says tha, a woman says thi.",
+            "by": "speaker"
+          }
+        },
+        {
+          "id": "s-b13-7",
+          "en": "My brother was sick.",
+          "roman": "Mera bhai beemar tha.",
+          "urdu": "میرا بھائی بیمار تھا۔",
+          "kind": "sentence"
+        },
+        {
+          "id": "s-b13-8",
+          "en": "The biryani was really tasty.",
+          "roman": "Biryani bohat mazedaar thi.",
+          "urdu": "بریانی بہت مزیدار تھی۔",
+          "kind": "sentence"
+        },
+        {
+          "id": "s-b13-9",
+          "en": "It wasn't expensive.",
+          "roman": "Yeh mehenga nahi tha.",
+          "urdu": "یہ مہنگا نہیں تھا۔",
+          "kind": "sentence"
+        }
+      ],
+      "dialogue": {
+        "title": "Khala asks about yesterday",
+        "partner": {
+          "name": "Khala",
+          "character": "khala"
+        },
+        "lines": [
+          {
+            "who": "them",
+            "roman": "Beta, aap kal kahan the?",
+            "urdu": "بیٹا، آپ کل کہاں تھے؟",
+            "en": "Dear, where were you yesterday?",
+            "f": {
+              "roman": "Beta, aap kal kahan thin?",
+              "urdu": "بیٹا، آپ کل کہاں تھیں؟"
+            }
+          },
+          {
+            "who": "you",
+            "roman": "Main kal bazaar mein tha.",
+            "urdu": "میں کل بازار میں تھا۔",
+            "en": "I was at the market yesterday.",
+            "f": {
+              "roman": "Main kal bazaar mein thi.",
+              "urdu": "میں کل بازار میں تھی۔"
+            }
+          },
+          {
+            "who": "them",
+            "roman": "Acha! Wahan bohat garmi thi?",
+            "urdu": "اچھا! وہاں بہت گرمی تھی؟",
+            "en": "I see! Was it very hot there?"
+          },
+          {
+            "who": "you",
+            "roman": "Ji haan, bohat garmi thi. Lekin khaana bohat mazedaar tha!",
+            "urdu": "جی ہاں، بہت گرمی تھی۔ لیکن کھانا بہت مزیدار تھا!",
+            "en": "Yes, it was very hot. But the food was really tasty!"
+          },
+          {
+            "who": "them",
+            "roman": "Bohat acha!",
+            "urdu": "بہت اچھا!",
+            "en": "Very good!"
+          }
+        ]
+      }
+    },
+    {
       "id": "b12",
       "title": "Tomorrow: plans",
       "objective": "Say what you will do, make plans and say goodbye.",
       "phrases": [
         {
-          "id": "w-hum",
-          "roman": "hum",
-          "urdu": "ہم",
-          "en": "we",
-          "kind": "word"
-        },
-        {
           "id": "w-aaunga",
           "roman": "aaunga",
           "urdu": "آؤں گا",
-          "en": "will come (man)",
+          "en": "will come (I)",
           "kind": "word",
-          "note": "Women say aaungi."
+          "genderVariants": {
+            "masculine": {
+              "roman": "aaunga",
+              "urdu": "آؤں گا"
+            },
+            "feminine": {
+              "roman": "aaungi",
+              "urdu": "آؤں گی"
+            },
+            "explain": "A man says aaunga, a woman says aaungi.",
+            "by": "speaker"
+          }
         },
         {
           "id": "w-jaunga",
           "roman": "jaunga",
           "urdu": "جاؤں گا",
-          "en": "will go (man)",
+          "en": "will go (I)",
           "kind": "word",
-          "note": "Women say jaungi."
+          "genderVariants": {
+            "masculine": {
+              "roman": "jaunga",
+              "urdu": "جاؤں گا"
+            },
+            "feminine": {
+              "roman": "jaungi",
+              "urdu": "جاؤں گی"
+            },
+            "explain": "A man says jaunga, a woman says jaungi.",
+            "by": "speaker"
+          }
+        },
+        {
+          "id": "w-hum",
+          "roman": "hum",
+          "urdu": "ہم",
+          "en": "we",
+          "kind": "word",
+          "accept": [
+            "ham"
+          ]
         },
         {
           "id": "w-milenge",
@@ -702,12 +1042,39 @@
           "roman": "phir",
           "urdu": "پھر",
           "en": "again · then",
-          "kind": "word"
+          "kind": "word",
+          "accept": [
+            "fir",
+            "pher"
+          ]
+        },
+        {
+          "id": "w-aayenge",
+          "roman": "aayenge",
+          "urdu": "آئیں گے",
+          "en": "will come (with aap)",
+          "kind": "word",
+          "genderVariants": {
+            "masculine": {
+              "roman": "aayenge",
+              "urdu": "آئیں گے"
+            },
+            "feminine": {
+              "roman": "aayengi",
+              "urdu": "آئیں گی"
+            },
+            "explain": "Asking a woman: aayengi. Kya aap kal aayengi?",
+            "by": "listener"
+          }
         },
         {
           "id": "w-inshallah",
           "roman": "zaroor",
           "urdu": "ضرور",
+          "accept": [
+            "zarur",
+            "zarour"
+          ],
           "en": "definitely / of course",
           "kind": "word",
           "note": "Zaroor = definitely. Say it to agree to a plan (\"Zaroor!\"), or put it in the promise itself: \"Phir zaroor milenge.\""
@@ -717,7 +1084,19 @@
           "roman": "Khuda hafiz",
           "urdu": "خدا حافظ",
           "en": "goodbye",
-          "kind": "word"
+          "kind": "word",
+          "accept": [
+            "khudahafiz",
+            "khuda hafis"
+          ]
+        },
+        {
+          "id": "w-jayenge",
+          "roman": "jayenge",
+          "urdu": "جائیں گے",
+          "en": "will go (we / with aap)",
+          "kind": "word",
+          "note": "Hum kal bazaar jayenge = we will go to the market tomorrow."
         }
       ],
       "pattern": {
@@ -736,6 +1115,11 @@
           "en": "I'll come tomorrow.",
           "roman": "Main kal aaunga.",
           "urdu": "میں کل آؤں گا۔",
+          "accept": [
+            "main kal aunga",
+            "main kal aaun ga",
+            "mein kal aaunga"
+          ],
           "kind": "sentence",
           "genderVariants": {
             "masculine": {
@@ -781,6 +1165,12 @@
           "en": "See you again.",
           "roman": "Phir milenge.",
           "urdu": "پھر ملیں گے۔",
+          "accept": [
+            "phir milen ge",
+            "phir milain ge",
+            "fir milenge",
+            "phir milein ge"
+          ],
           "kind": "sentence"
         },
         {
@@ -841,7 +1231,7 @@
           "kind": "sentence",
           "accept": [
             "khudahafiz",
-            "khuda hafiz"
+            "khuda hafis"
           ]
         },
         {
@@ -862,6 +1252,13 @@
             "explain": "Men say the -a form, women say the -i form. The verb matches the speaker.",
             "by": "speaker"
           }
+        },
+        {
+          "id": "s-b12-10",
+          "en": "We'll go to the market tomorrow.",
+          "roman": "Hum kal bazaar jayenge.",
+          "urdu": "ہم کل بازار جائیں گے۔",
+          "kind": "sentence"
         }
       ],
       "dialogue": {
@@ -912,6 +1309,302 @@
         ]
       },
       "kind": "build"
+    },
+    {
+      "id": "b14",
+      "kind": "build",
+      "title": "I have…",
+      "objective": "Say what you have and ask others: \"I have a car\", \"Do you have a charger?\".",
+      "phrases": [
+        {
+          "id": "w-mere",
+          "roman": "mere",
+          "urdu": "میرے",
+          "en": "my (before paas)",
+          "kind": "word",
+          "note": "Mera becomes mere before paas: mere paas = near me, with me."
+        },
+        {
+          "id": "w-paas",
+          "roman": "paas",
+          "urdu": "پاس",
+          "en": "near (mere paas = I have)",
+          "kind": "word",
+          "note": "Mere paas gaari hai = \"near me a car is\" = I have a car."
+        },
+        {
+          "id": "w-ke",
+          "roman": "ke",
+          "urdu": "کے",
+          "en": "of (aap ke paas = you have)",
+          "kind": "word",
+          "note": "Aap ka becomes aap ke before paas: Kya aap ke paas charger hai?"
+        }
+      ],
+      "pattern": {
+        "title": "Mere paas ___ hai = I have ___",
+        "frame": {
+          "roman": "Mere paas ___ hai.",
+          "urdu": "میرے پاس ___ ہے۔",
+          "en": "I have ___."
+        },
+        "literal": "near me ___ is",
+        "explain": "Urdu has no word for \"have\". It says \"near me ___ is\": Mere paas gaari hai. For \"you have\", say aap ke paas. With more than one thing, hai becomes hain: Mere paas paise hain. For family you do not use paas: Mere do bhai hain."
+      },
+      "builds": [
+        {
+          "id": "s-b14-1",
+          "en": "I have a car.",
+          "roman": "Mere paas gaari hai.",
+          "urdu": "میرے پاس گاڑی ہے۔",
+          "kind": "sentence"
+        },
+        {
+          "id": "s-b14-2",
+          "en": "I have a phone.",
+          "roman": "Mere paas phone hai.",
+          "urdu": "میرے پاس فون ہے۔",
+          "kind": "sentence"
+        },
+        {
+          "id": "s-b14-3",
+          "en": "I don't have money.",
+          "roman": "Mere paas paise nahi hain.",
+          "urdu": "میرے پاس پیسے نہیں ہیں۔",
+          "kind": "sentence"
+        },
+        {
+          "id": "s-b14-4",
+          "en": "Do you have a charger?",
+          "roman": "Kya aap ke paas charger hai?",
+          "urdu": "کیا آپ کے پاس چارجر ہے؟",
+          "kind": "sentence"
+        },
+        {
+          "id": "s-b14-5",
+          "en": "Do you have water?",
+          "roman": "Kya aap ke paas paani hai?",
+          "urdu": "کیا آپ کے پاس پانی ہے؟",
+          "kind": "sentence"
+        },
+        {
+          "id": "s-b14-6",
+          "en": "I don't have the key.",
+          "roman": "Mere paas chaabi nahi hai.",
+          "urdu": "میرے پاس چابی نہیں ہے۔",
+          "kind": "sentence"
+        },
+        {
+          "id": "s-b14-7",
+          "en": "I have a hundred rupees.",
+          "roman": "Mere paas sau rupay hain.",
+          "urdu": "میرے پاس سو روپے ہیں۔",
+          "kind": "sentence"
+        },
+        {
+          "id": "s-b14-8",
+          "en": "What do you have?",
+          "roman": "Aap ke paas kya hai?",
+          "urdu": "آپ کے پاس کیا ہے؟",
+          "kind": "sentence"
+        },
+        {
+          "id": "s-b14-9",
+          "en": "I don't have cash.",
+          "roman": "Mere paas cash nahi hai.",
+          "urdu": "میرے پاس کیش نہیں ہے۔",
+          "kind": "sentence"
+        }
+      ],
+      "dialogue": {
+        "title": "Bilal needs a charger",
+        "partner": {
+          "name": "Bilal",
+          "character": "bilal"
+        },
+        "lines": [
+          {
+            "who": "them",
+            "roman": "Kya aap ke paas charger hai?",
+            "urdu": "کیا آپ کے پاس چارجر ہے؟",
+            "en": "Do you have a charger?"
+          },
+          {
+            "who": "you",
+            "roman": "Ji haan, mere paas charger hai. Yeh lijiye.",
+            "urdu": "جی ہاں، میرے پاس چارجر ہے۔ یہ لیجیے۔",
+            "en": "Yes, I have a charger. Here you are."
+          },
+          {
+            "who": "them",
+            "roman": "Shukriya! Mere paas phone hai, lekin charger nahi hai.",
+            "urdu": "شکریہ! میرے پاس فون ہے، لیکن چارجر نہیں ہے۔",
+            "en": "Thanks! I have a phone, but no charger."
+          },
+          {
+            "who": "you",
+            "roman": "Koi baat nahi. Kya aap ke paas gaari hai?",
+            "urdu": "کوئی بات نہیں۔ کیا آپ کے پاس گاڑی ہے؟",
+            "en": "No problem. Do you have a car?"
+          },
+          {
+            "who": "them",
+            "roman": "Nahi, mere paas gaari nahi hai. Mere paas bike hai!",
+            "urdu": "نہیں، میرے پاس گاڑی نہیں ہے۔ میرے پاس بائیک ہے!",
+            "en": "No, I don't have a car. I have a motorbike!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "b15",
+      "kind": "build",
+      "title": "I need to go…",
+      "objective": "Say where you need to go and what you want to do: \"I need to go to the market\", \"I want to drink water\".",
+      "phrases": [
+        {
+          "id": "w-jaana",
+          "roman": "jaana",
+          "urdu": "جانا",
+          "en": "to go",
+          "kind": "word",
+          "note": "Ja (go) with -na: jaana = to go. Mujhe ghar jaana hai = I need to go home."
+        },
+        {
+          "id": "w-peena",
+          "roman": "peena",
+          "urdu": "پینا",
+          "en": "to drink",
+          "kind": "word",
+          "note": "Pee (drink) with -na: peena = to drink."
+        },
+        {
+          "id": "w-khaana-eat",
+          "roman": "khaana",
+          "urdu": "کھانا",
+          "en": "to eat (same word as food)",
+          "kind": "word",
+          "note": "Kha (eat) with -na: khaana = to eat. It is also the word for food.",
+          "accept": [
+            "khana"
+          ]
+        }
+      ],
+      "pattern": {
+        "title": "Mujhe ___ jaana hai = I need to go to ___",
+        "frame": {
+          "roman": "Mujhe ___ jaana hai.",
+          "urdu": "مجھے ___ جانا ہے۔",
+          "en": "I need to go to ___."
+        },
+        "literal": "to me ___ to-go is",
+        "explain": "Mujhe + a place + jaana hai = I need to go there. Swap jaana for another action to say what you want to do: Mujhe paani peena hai = I want to drink water. Same for men and women. Careful: Mujhe jaana chahiye means I should go."
+      },
+      "builds": [
+        {
+          "id": "s-b15-1",
+          "en": "I need to go to the market.",
+          "roman": "Mujhe bazaar jaana hai.",
+          "urdu": "مجھے بازار جانا ہے۔",
+          "kind": "sentence"
+        },
+        {
+          "id": "s-b15-2",
+          "en": "I need to go home.",
+          "roman": "Mujhe ghar jaana hai.",
+          "urdu": "مجھے گھر جانا ہے۔",
+          "kind": "sentence"
+        },
+        {
+          "id": "s-b15-3",
+          "en": "I want to drink water.",
+          "roman": "Mujhe paani peena hai.",
+          "urdu": "مجھے پانی پینا ہے۔",
+          "kind": "sentence"
+        },
+        {
+          "id": "s-b15-4",
+          "en": "I want to eat something.",
+          "roman": "Mujhe kuch khaana hai.",
+          "urdu": "مجھے کچھ کھانا ہے۔",
+          "kind": "sentence"
+        },
+        {
+          "id": "s-b15-5",
+          "en": "Where do you need to go?",
+          "roman": "Aap ko kahan jaana hai?",
+          "urdu": "آپ کو کہاں جانا ہے؟",
+          "kind": "sentence"
+        },
+        {
+          "id": "s-b15-6",
+          "en": "I don't want to go.",
+          "roman": "Mujhe nahi jaana.",
+          "urdu": "مجھے نہیں جانا۔",
+          "kind": "sentence"
+        },
+        {
+          "id": "s-b15-7",
+          "en": "I need to go to the hospital.",
+          "roman": "Mujhe hospital jaana hai.",
+          "urdu": "مجھے ہسپتال جانا ہے۔",
+          "kind": "sentence"
+        },
+        {
+          "id": "s-b15-8",
+          "en": "I need to go to the office tomorrow.",
+          "roman": "Mujhe kal daftar jaana hai.",
+          "urdu": "مجھے کل دفتر جانا ہے۔",
+          "kind": "sentence"
+        },
+        {
+          "id": "s-b15-9",
+          "en": "Do you need to go to the market?",
+          "roman": "Kya aap ko bazaar jaana hai?",
+          "urdu": "کیا آپ کو بازار جانا ہے؟",
+          "kind": "sentence"
+        }
+      ],
+      "dialogue": {
+        "title": "A lift from Ayesha",
+        "partner": {
+          "name": "Ayesha",
+          "character": "ayesha"
+        },
+        "lines": [
+          {
+            "who": "them",
+            "roman": "Aap ko kahan jaana hai?",
+            "urdu": "آپ کو کہاں جانا ہے؟",
+            "en": "Where do you need to go?"
+          },
+          {
+            "who": "you",
+            "roman": "Mujhe bazaar jaana hai. Aur aap ko?",
+            "urdu": "مجھے بازار جانا ہے۔ اور آپ کو؟",
+            "en": "I need to go to the market. And you?"
+          },
+          {
+            "who": "them",
+            "roman": "Mujhe bank jaana hai. Mere paas gaari hai. Chaliye!",
+            "urdu": "مجھے بینک جانا ہے۔ میرے پاس گاڑی ہے۔ چلیے!",
+            "en": "I need to go to the bank. I have a car. Let's go!"
+          },
+          {
+            "who": "you",
+            "roman": "Bohat shukriya! Mujhe kuch khaana bhi hai.",
+            "urdu": "بہت شکریہ! مجھے کچھ کھانا بھی ہے۔",
+            "en": "Thank you so much! I want to eat something too."
+          },
+          {
+            "who": "them",
+            "roman": "Theek hai! Bazaar mein khaana bohat mazedaar hai.",
+            "urdu": "ٹھیک ہے! بازار میں کھانا بہت مزیدار ہے۔",
+            "en": "Okay! The food at the market is really tasty."
+          }
+        ]
+      },
+      "roleplayId": "c-level3"
     }
   ],
   "level": 3,
@@ -941,11 +1634,35 @@
       ]
     },
     {
+      "title": "___ tha / thi = ___ was",
+      "body": "Hai becomes tha for the past: tha for a man or a masculine thing, thi for a woman or a feminine thing, the with aap or more than one. It still goes at the very end.",
+      "examples": [
+        "s-b13-1",
+        "s-b13-2"
+      ]
+    },
+    {
       "title": "Main ___ jaunga / jaungi = I will go to ___",
       "body": "The future adds -ga (men) or -gi (women) to the end: jaunga / jaungi (will go), aaunga / aaungi (will come). For \"we\": hum … milenge (we will meet). Remember: kal + future = tomorrow.",
       "examples": [
         "s-b12-1",
         "s-b12-2"
+      ]
+    },
+    {
+      "title": "Mere paas ___ hai = I have ___",
+      "body": "Urdu has no word for \"have\". It says \"near me ___ is\": Mere paas gaari hai. For \"you have\", say aap ke paas. With more than one thing, hai becomes hain: Mere paas paise hain. For family you do not use paas: Mere do bhai hain.",
+      "examples": [
+        "s-b14-1",
+        "s-b14-4"
+      ]
+    },
+    {
+      "title": "Mujhe ___ jaana hai = I need to go to ___",
+      "body": "Mujhe + a place + jaana hai = I need to go there. Swap jaana for another action to say what you want to do: Mujhe paani peena hai = I want to drink water. Same for men and women. Careful: Mujhe jaana chahiye means I should go.",
+      "examples": [
+        "s-b15-1",
+        "s-b15-3"
       ]
     }
   ]

@@ -18,8 +18,10 @@ import type {
   SpokenQuestion,
   Unit,
 } from '../types';
-import type { Pace, Skill } from './progress';
+import type { DateKey } from './dates';
+import { lessonPace, weakestSkill, type Pace, type ProgressState, type Skill } from './progress';
 import { lexiconFromPhrases, lookupWord } from './lexicon';
+import { duePhrases, knownKeys, leastRecentlyReviewed, REVIEW_MAX_ITEMS, sameItemKey } from './review';
 import { fillSlots, normalizeUrdu, plainEnglishWords, romanKey, romanWords, urduTokens } from './text';
 
 // ---------- Random helpers (seeded, so a session is stable while it runs) ----------
@@ -181,7 +183,7 @@ export type Exercise =
   | { kind: 'tip'; id: string; text: string; example?: Phrase }
   | { kind: 'pattern'; id: string; pattern: SentencePattern; examples: Phrase[] }
   /** Anticipation: see the English, try to say it in Urdu, then hear and check the answer. */
-  | { kind: 'say'; id: string; phrase: Phrase; hintWords: string[]; phraseIds: string[] }
+  | { kind: 'say'; id: string; phrase: Phrase; hintWords: string[]; phraseIds: string[]; /** The hint words are showing from the start (a sentence the learner has not built or seen yet). */ hintOpen?: boolean }
   /** Tap what you hear: hear a short line, tap its Roman Urdu words into order. */
   | { kind: 'listenTap'; id: string; en: string; roman: string; urdu: string; tokens: string[]; answer: string[]; tokenUrdu?: (string | null)[]; voice?: string; audio?: string; phraseIds: string[] }
   /** What does this mean? An Urdu line shown and spoken; build its English from word tiles. */
@@ -219,6 +221,22 @@ export function skillOf(e: Exercise): Skill | undefined {
 
 export const isGraded = (e: Exercise) => GRADED.includes(e.kind);
 
+/** Does this step ask the learner to speak (repeat, answer aloud, read aloud, say it, speak the conversation)? */
+export const isSpeakingStep = (e: Exercise) => SPEAKING.includes(e.kind) || e.kind === 'say' || (e.kind === 'dialogue' && e.mode === 'speak');
+
+/**
+ * Every speaking attempt of a sitting: attempts with the mic, and "say it" steps the learner
+ * said and checked themselves (those are graded under the speaking skill).
+ */
+export function spokenCount(summary: { speakingAttempts: number; skills: Partial<Record<Skill, { right: number; total: number }>> }): number {
+  return summary.speakingAttempts + (summary.skills.speaking?.total ?? 0);
+}
+
+/** "You skipped the speaking parts": only when the sitting had speaking steps and none was attempted. */
+export function speakingSkipped(steps: Exercise[], summary: Parameters<typeof spokenCount>[0]): boolean {
+  return steps.some(isSpeakingStep) && spokenCount(summary) === 0;
+}
+
 /** The harder step offered at a fast pace (contract 2). */
 export function isStretch(ex: Exercise): boolean {
   return ex.id.includes(':stretch:');
@@ -236,17 +254,42 @@ const enKey = (s: string) => s.trim().toLowerCase();
 const romanLower = (s: string) => s.trim().toLowerCase();
 
 /**
- * True when two phrases would look or sound the same as options: the same meaning, the same Roman
- * spelling, the same Urdu spelling once normalised (bas / bus) or the same picture.
+ * The meaning parts of an English gloss of the form 'a / b (note)': text in round brackets is
+ * left out, the rest is split on '/', trimmed and lower-cased ('need / want (lit. is needed)' ->
+ * need, want).
+ */
+export function meaningParts(en: string): string[] {
+  return en
+    .replace(/\([^)]*\)/g, ' ')
+    .split('/')
+    .map((x) => x.replace(/\s+/g, ' ').trim().toLowerCase())
+    .filter(Boolean);
+}
+
+/**
+ * True when two phrases would look or sound the same as options: the same meaning or a shared
+ * meaning part (fine / okay beside good / okay), the same Roman spelling, two single words that
+ * sound alike (chai / chhe, main / mein), the same Urdu spelling once normalised (bas / bus) or
+ * the same picture.
  */
 export function optionsClash(a: Phrase, b: Phrase): boolean {
-  return (
+  if (
     a.id === b.id ||
     enKey(a.en) === enKey(b.en) ||
     romanLower(a.roman) === romanLower(b.roman) ||
     normalizeUrdu(a.urdu) === normalizeUrdu(b.urdu) ||
     (!!a.emoji && a.emoji === b.emoji)
-  );
+  )
+    return true;
+  const pa = meaningParts(a.en);
+  if (meaningParts(b.en).some((m) => pa.includes(m))) return true;
+  const wa = romanWords(a.roman);
+  const wb = romanWords(b.roman);
+  if (wa.length === 1 && wb.length === 1) {
+    const k = romanKey(wa[0]);
+    if (k && !k.startsWith('{') && k === romanKey(wb[0])) return true;
+  }
+  return false;
 }
 
 /**
@@ -306,8 +349,8 @@ function mcqFor(p: Phrase, pool: Phrase[] | Phrase[][], rand: () => number, gend
 const sameInEnglish = (p: Phrase, name: string) =>
   p.roman.toLowerCase().replace(/[^a-z0-9]/g, '') === fillSlots(p.en, name).toLowerCase().replace(/[^a-z0-9]/g, '');
 
-function comprehensionMcq(p: Phrase, pool: Phrase[], rand: () => number, gender: Gender, name: string, id: string): Exercise {
-  const opts = shuffle([p, ...distractors(p, [pool], 2, rand)], rand);
+function comprehensionMcq(p: Phrase, pool: Phrase[] | Phrase[][], rand: () => number, gender: Gender, name: string, id: string): Exercise {
+  const opts = shuffle([p, ...distractors(p, asGroups(pool), 2, rand)], rand);
   const f = displayForm(p, gender, name);
   return {
     kind: 'mcq',
@@ -401,9 +444,39 @@ function pictureFor(w: Phrase, groups: Phrase[][], rand: () => number, gender: G
   };
 }
 
+/**
+ * Spare tiles for a tray: the candidates that are not an answer tile (case ignored), do not sound
+ * like one (same spelling key: main / mein) and do not repeat another spare. `also` lists more
+ * words to keep off the tray (the other accepted forms of the answer).
+ */
+export function cleanSpares(answer: string[], candidates: string[], also: string[] = []): string[] {
+  const taken = new Set<string>();
+  const keys = new Set<string>();
+  const note = (w: string) => {
+    taken.add(w.toLowerCase());
+    const k = romanKey(w);
+    if (k) keys.add(k);
+  };
+  for (const a of [...answer, ...also]) note(a);
+  const out: string[] = [];
+  for (const c of candidates) {
+    if (!c || c.includes('{')) continue;
+    const k = romanKey(c);
+    if (taken.has(c.toLowerCase()) || (k && keys.has(k))) continue;
+    note(c);
+    out.push(c);
+  }
+  return out;
+}
+
 function orderFor(id: string, en: string, roman: string, urdu: string, distractorWords: string[], rand: () => number, phraseIds: string[], explain?: string): Exercise {
   const answer = romanWords(roman);
-  return { kind: 'order', id, en, roman, urdu, answer, tokens: notInOrder(shuffle([...answer, ...distractorWords], rand), answer), explain, phraseIds };
+  return { kind: 'order', id, en, roman, urdu, answer, tokens: notInOrder(shuffle([...answer, ...cleanSpares(answer, distractorWords)], rand), answer), explain, phraseIds };
+}
+
+/** Every Roman word of every accepted form of a phrase (so no spare tile can make another right answer). */
+function acceptedWords(p: Phrase): string[] {
+  return acceptedRoman(p).flatMap((r) => romanWords(r));
 }
 
 /** A shuffle that happens to start with the answer in order is turned once, so there is something to do. */
@@ -414,9 +487,10 @@ function notInOrder<T>(tokens: T[], answer: T[]): T[] {
 }
 
 /** "Say it" (anticipation). Single words get no hint tiles: the word itself would be the hint. */
-function sayFor(p: Phrase, id: string, rand: () => number, gender: Gender, name: string): Exercise {
+function sayFor(p: Phrase, id: string, rand: () => number, gender: Gender, name: string, hintOpen = false): Exercise {
   const words = romanWords(displayForm(p, gender, name).roman).map((w) => w.replace(/[.,!?]/g, ''));
-  return { kind: 'say', id, phrase: p, hintWords: words.length >= 2 ? shuffle(words, rand) : [], phraseIds: [p.id] };
+  const hintWords = words.length >= 2 ? shuffle(words, rand) : [];
+  return { kind: 'say', id, phrase: p, hintWords, phraseIds: [p.id], ...(hintOpen && hintWords.length ? { hintOpen: true } : {}) };
 }
 
 function matchOf(group: Phrase[], id: string, gender: Gender, name: string): Exercise {
@@ -516,34 +590,139 @@ export function listenTapFor(line: TapLine, pool: Phrase[], rand: () => number, 
   };
 }
 
+/** English contractions and the words they stand for (lower case). */
+const CONTRACTIONS: Record<string, string[]> = {
+  "i'm": ['i', 'am'],
+  "you're": ['you', 'are'],
+  "we're": ['we', 'are'],
+  "they're": ['they', 'are'],
+  "he's": ['he', 'is'],
+  "she's": ['she', 'is'],
+  "it's": ['it', 'is'],
+  "that's": ['that', 'is'],
+  "what's": ['what', 'is'],
+  "where's": ['where', 'is'],
+  "who's": ['who', 'is'],
+  "how's": ['how', 'is'],
+  "there's": ['there', 'is'],
+  "here's": ['here', 'is'],
+  "everything's": ['everything', 'is'],
+  "don't": ['do', 'not'],
+  "doesn't": ['does', 'not'],
+  "didn't": ['did', 'not'],
+  "isn't": ['is', 'not'],
+  "aren't": ['are', 'not'],
+  "wasn't": ['was', 'not'],
+  "weren't": ['were', 'not'],
+  "haven't": ['have', 'not'],
+  "hasn't": ['has', 'not'],
+  "can't": ['can', 'not'],
+  "couldn't": ['could', 'not'],
+  "wouldn't": ['would', 'not'],
+  "shouldn't": ['should', 'not'],
+  "won't": ['will', 'not'],
+  "i'll": ['i', 'will'],
+  "you'll": ['you', 'will'],
+  "we'll": ['we', 'will'],
+  "i've": ['i', 'have'],
+  "you've": ['you', 'have'],
+  "we've": ['we', 'have'],
+  "i'd": ['i', 'would'],
+  "let's": ['let', 'us'],
+};
+
+const enWord = (w: string) => w.toLowerCase().replace(/[^a-z']/g, '');
+/** The words of one meaning part, lower-cased, punctuation dropped. */
+const partWords = (part: string) => part.split(/\s+/).map(enWord).filter(Boolean);
+
+/**
+ * English words that must not be spare tiles beside this answer, because with them a second right
+ * answer could be built: the long or short form of a contraction in the answer (I'm / I am,
+ * don't / do not), and the other meaning parts of any phrase one of whose parts is in the answer
+ * (need beside want, okay beside fine).
+ */
+export function forbiddenSpares(answer: string[], phrases: Phrase[]): Set<string> {
+  const own = answer.map(enWord);
+  const has = new Set(own);
+  const out = new Set<string>();
+  for (const [short, long] of Object.entries(CONTRACTIONS)) {
+    if (has.has(short)) for (const w of long) out.add(w);
+    if (long.every((w) => has.has(w))) out.add(short);
+  }
+  if (has.has("can't") || has.has('cannot') || (has.has('can') && has.has('not'))) for (const w of ['cannot', "can't", 'can', 'not']) out.add(w);
+  const inAnswer = (words: string[]) => {
+    if (!words.length) return false;
+    for (let i = 0; i + words.length <= own.length; i++) if (words.every((w, j) => own[i + j] === w)) return true;
+    return false;
+  };
+  for (const p of phrases) {
+    const parts = meaningParts(fillSlots(p.en, '')).map(partWords);
+    if (parts.length < 2 || !parts.some(inAnswer)) continue;
+    for (const words of parts) if (!inAnswer(words)) for (const w of words) out.add(w);
+  }
+  for (const w of has) out.delete(w);
+  return out;
+}
+
+/** The answer with one contraction opened up or closed (I'm fine <-> I am fine), every way it can be done. */
+function contractionVariants(words: string[]): string[][] {
+  const out: string[][] = [];
+  const keepCase = (from: string, to: string) => (from[0] !== from[0].toLowerCase() ? to[0].toUpperCase() + to.slice(1) : to);
+  words.forEach((w, i) => {
+    const long = CONTRACTIONS[enWord(w)];
+    if (long) out.push([...words.slice(0, i), keepCase(w, long[0]), ...long.slice(1), ...words.slice(i + 1)]);
+    for (const [short, parts] of Object.entries(CONTRACTIONS)) {
+      if (parts.every((x, j) => enWord(words[i + j] ?? '') === x)) out.push([...words.slice(0, i), keepCase(w, short), ...words.slice(i + parts.length)]);
+    }
+  });
+  return out;
+}
+
+/** Can these words be tapped from this tray (each tile used once; case ignored)? */
+function onTray(words: string[], tray: string[]): boolean {
+  const left = tray.map(enWord);
+  for (const w of words) {
+    const k = left.indexOf(enWord(w));
+    if (k < 0) return false;
+    left.splice(k, 1);
+  }
+  return true;
+}
+
 /**
  * What does this mean?: the line in Roman Urdu and Urdu, built from English word tiles (its words
- * plus 2-4 English words from known phrases). Only for plain English of 2-6 words.
+ * plus 2-4 English words from known phrases). Only for plain English of 2-6 words. No spare tile
+ * lets a second right answer be built (see forbiddenSpares; `synonyms` are the phrases whose
+ * meaning parts are checked, the pool by default); should the tray still hold both forms of a
+ * contraction, `answers` lists both.
  */
-export function tapMeaningFor(phrase: TapLine & { id?: string }, pool: Phrase[], rand: () => number, id: string): Exercise | null {
+export function tapMeaningFor(phrase: TapLine & { id?: string }, pool: Phrase[], rand: () => number, id: string, synonyms: Phrase[] = pool): Exercise | null {
   const words = plainEnglishWords(phrase.en);
   if (!words || words.length < 2 || words.length > 6) return null;
   const own = new Set(words.map((w) => w.toLowerCase()));
+  const banned = forbiddenSpares(words, synonyms === pool ? pool : [...pool, ...synonyms]);
   const seen = new Set<string>();
   const candidates: string[] = [];
   for (const p of pool) {
     for (const w of plainEnglishWords(fillSlots(p.en, '')) ?? []) {
       const k = w.toLowerCase();
-      if (own.has(k) || seen.has(k)) continue;
+      if (own.has(k) || seen.has(k) || banned.has(enWord(w))) continue;
       seen.add(k);
       candidates.push(w);
     }
   }
   if (candidates.length < 2) return null;
   const extra = shuffle(candidates, rand).slice(0, words.length >= 5 ? 2 : 3);
+  const tokens = notInOrder(shuffle([...words, ...extra], rand), words);
+  const answers = [words, ...contractionVariants(words).filter((v) => onTray(v, tokens))];
   return {
     kind: 'tapMeaning',
     id,
     roman: phrase.roman,
     urdu: phrase.urdu,
     en: phrase.en,
-    tokens: notInOrder(shuffle([...words, ...extra], rand), words),
-    answers: [words],
+    tokens,
+    answers,
     ...(phrase.voice ? { voice: phrase.voice } : {}),
     ...(phrase.audio ? { audio: phrase.audio } : {}),
     phraseIds: phrase.phraseIds ?? (phrase.id ? [phrase.id] : []),
@@ -635,213 +814,499 @@ export function authoredExercises(
   return out;
 }
 
+/** A situation lesson teaches this many new phrases in one sitting. */
+export const SITTING_PHRASES = 4;
+/** No sitting of a situation or sentence lesson runs longer than this. */
+export const SITTING_CAP = 22;
+/** A sentence lesson with more new words than this is taught in two parts. */
+export const BUILD_PART_WORDS = 5;
+
+const lowerTokens = (roman: string) => romanWords(roman).map((w) => w.toLowerCase());
+
+/** Every Roman word of a phrase, in all its forms (lower-cased; slots left out). */
+function phraseTokens(p: Phrase): string[] {
+  const forms = [p.roman, ...(p.genderVariants ? [p.genderVariants.masculine.roman, p.genderVariants.feminine.roman] : [])];
+  return forms.flatMap(lowerTokens).filter((w) => !w.includes('{'));
+}
+
+/** The Roman words an authored exercise asks the learner to understand or produce. */
+function authoredTokens(ex: AuthoredExercise, vocab: Set<string>): string[] {
+  switch (ex.type) {
+    case 'complete': {
+      const o = ex.options[ex.answer];
+      return o ? [o.roman, ...(o.f ? [o.f.roman] : [])].flatMap(lowerTokens) : [];
+    }
+    case 'fill':
+      return lowerTokens(ex.roman.replace(/\([^)]*\)/g, ' ').replace('___', ex.options[ex.answer] ?? ''));
+    case 'order':
+      return lowerTokens(ex.roman);
+    case 'mcq': {
+      // English questions about Urdu: only the words that are Urdu (in the course) count.
+      const quoted = [...ex.prompt.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+      return [ex.options[ex.answer] ?? '', ...quoted].flatMap(lowerTokens).filter((w) => vocab.has(w));
+    }
+    default:
+      return [];
+  }
+}
+
+const situationSittings = (lesson: Lesson) => Math.max(1, Math.ceil(lesson.phrases.length / SITTING_PHRASES));
+
+/** Options of the situation and sentence builders that have to do with sittings. */
+export interface SittingOptions {
+  /** The sitting to build, 1-based. Left out: the whole lesson, every sitting one after the other. */
+  part?: number;
+  /** sameItemKey of every item the learner already knows (see knownKeys in review.ts). */
+  known?: Set<string>;
+  /** Phrases of earlier lessons, in course order: wrong options come from these before anything unmet. */
+  earlier?: Phrase[];
+}
+
+type SitTag = 'req' | 'extra' | 'warm' | 'mcqEn' | 'mcq' | 'match' | 'mixMatch' | 'typed';
+
 /**
- * A situation lesson (u1–u8), taught like a class:
- *  1. warm-up from earlier lessons (spaced recall),
- *  2. listen to a short real conversation that uses today's phrases,
- *  3. small steps: meet 2–4 phrases → recognise them by ear → choose → build → say,
- *  4. mixed practice and the lesson's authored exercises,
- *  5. have the conversation yourself, speaking your part.
+ * A situation lesson (u1-u8), taught like a class in short sittings of four new phrases
+ * (`opts.part`, 1-based; lessonSittings(lesson) parts in all; without `part` every sitting is
+ * returned in one list):
+ *  - a warm-up of at most three items: earlier phrases that are due (part 1), or a quick check
+ *    of the part before and two due phrases;
+ *  - part 1 only: listen to a short real conversation that uses the lesson's phrases;
+ *  - one tip; phrases already known (opts.known) get no card: they are checked together;
+ *  - the part's phrases in file order, two at a time: meet them, recognise each by ear, choose
+ *    one, then build or type one and say the other;
+ *  - tap the pairs and a meaning check, and the authored exercises whose words are taught by now;
+ *  - last part only: mixed practice over the whole lesson, the spoken question and passage, and
+ *    the conversation itself with the learner speaking their part.
+ * Typing: never at a relaxed pace; at a steady pace only phrases of three words or fewer; never
+ * the same phrase twice in a sitting; the first typed step of a sitting is a phrase of one or two
+ * words. A sitting is never longer than SITTING_CAP steps and never has more than four cards.
  */
-export function buildLessonExercises(lesson: Lesson, course: Course, idx: CourseIndexes, opts: BuildOptions): Exercise[] {
-  const rand = rng(opts.seed ?? Date.now());
+export function buildLessonExercises(lesson: Lesson, course: Course, idx: CourseIndexes, opts: BuildOptions & SittingOptions): Exercise[] {
+  const sittings = situationSittings(lesson);
+  if (opts.part === undefined) {
+    const out: Exercise[] = [];
+    for (let k = 1; k <= sittings; k++) out.push(...situationSitting(lesson, course, idx, opts, k, sittings));
+    return out;
+  }
+  return situationSitting(lesson, course, idx, opts, Math.min(sittings, Math.max(1, Math.floor(opts.part) || 1)), sittings);
+}
+
+function situationSitting(lesson: Lesson, course: Course, idx: CourseIndexes, opts: BuildOptions & SittingOptions, part: number, sittings: number): Exercise[] {
+  const rand = rng((opts.seed ?? Date.now()) + (part - 1) * 7919);
   const { gender, name } = opts;
   const pace = opts.pace ?? 'steady';
-  // Distractors come from this lesson first, so learners choose between phrases they've just met.
-  const pool = lesson.phrases.length >= 4 ? lesson.phrases : distractorPool(lesson, idx);
-  const out: Exercise[] = [];
   const phrases = lesson.phrases;
-  const chunkSize = pace === 'relaxed' ? 2 : pace === 'fast' ? 4 : 3;
+  const last = part === sittings;
+  const from = SITTING_PHRASES * (part - 1);
+  const mine = phrases.slice(from, from + SITTING_PHRASES);
+  const before = phrases.slice(0, from);
+  const metEarlier = (opts.earlier ?? []).filter((p) => !phrases.includes(p)).slice(-24).reverse();
+  const isKnown = (p: Phrase) => !!opts.known?.has(sameItemKey(p));
+  const knownMine = mine.filter(isKnown);
+  const freshMine = mine.filter((p) => !isKnown(p));
+  // Wrong options: phrases of this lesson met so far, then phrases of earlier lessons, then the rest.
+  const introduced: Phrase[] = [...before, ...knownMine];
+  const groups = (): Phrase[][] => [[...introduced], metEarlier, mine, phrases.length >= 4 ? phrases : distractorPool(lesson, idx), idx.allPhrases];
   let n = 0;
-  const nid = (k: string) => `${lesson.id}:${k}:${n++}`;
-  const recognise = (p: Phrase, k: string): Exercise => listenFor(p, [pool, idx.allPhrases], rand, name, nid(k), gender);
-  const build = (p: Phrase): Exercise => {
+  const nid = (k: string) => (part > 1 ? `${lesson.id}:p${part}:${k}:${n++}` : `${lesson.id}:${k}:${n++}`);
+  const steps: { ex: Exercise; tag: SitTag }[] = [];
+  const push = (ex: Exercise | null, tag: SitTag = 'req') => {
+    if (ex) steps.push({ ex, tag });
+  };
+  const recognise = (p: Phrase, k: string): Exercise => listenFor(p, groups(), rand, name, nid(k), gender);
+  const typedIds = new Set<string>();
+  const maxTyped = pace === 'fast' ? 5 : 3;
+  const canType = (p: Phrase) =>
+    pace !== 'relaxed' && !p.slot && wordCount(p.roman) <= maxTyped && !typedIds.has(p.id) && (typedIds.size > 0 || wordCount(p.roman) <= 2);
+  const canOrder = (p: Phrase) => !p.slot && wordCount(p.roman) >= 2;
+  const typed = (p: Phrase): Exercise => {
+    typedIds.add(p.id);
+    return { kind: 'translate', id: nid('translate'), phrase: p, accepted: acceptedRoman(p), phraseIds: [p.id] };
+  };
+  const tiles = (p: Phrase): Exercise => {
     const f = displayForm(p, gender, name);
-    if (!multiWord(p) && pace === 'relaxed') return mcqFor(p, [pool, idx.allPhrases], rand, gender, name, nid('choose')); // gentle pace: no typing
-    if (pace === 'fast' || !multiWord(p)) return { kind: 'translate', id: nid('translate'), phrase: p, accepted: acceptedRoman(p), phraseIds: [p.id] };
-    const extra = sample(pool.flatMap((x) => romanWords(x.roman)).filter((w) => !romanWords(f.roman).includes(w) && !w.includes('{')), 1, rand);
-    return orderFor(nid('build'), fillSlots(p.en, name), f.roman, f.urdu, extra, rand, [p.id]);
+    const answer = romanWords(f.roman);
+    const spare = cleanSpares(answer, shuffle(introduced.flatMap((x) => romanWords(x.roman)), rand), acceptedWords(p));
+    return orderFor(nid('build'), fillSlots(p.en, name), f.roman, f.urdu, spare.slice(0, pace === 'fast' ? 3 : 2), rand, [p.id]);
+  };
+  /** Build it from tiles or type it; null when the phrase can only be said. */
+  const produce = (p: Phrase): Exercise | null => {
+    if (pace === 'fast') return canType(p) ? typed(p) : canOrder(p) ? tiles(p) : null;
+    if (canOrder(p) && wordCount(p.roman) >= 3) return tiles(p);
+    if (canType(p)) return typed(p);
+    return canOrder(p) ? tiles(p) : null;
   };
 
-  // 1. Warm-up from earlier lessons
-  for (const p of (opts.warmup ?? []).slice(0, 3)) out.push(recognise(p, 'warm'));
+  // 1. Warm-up: at most three items.
+  const warm = (opts.warmup ?? []).filter((p) => !phrases.includes(p));
+  const warmStep = (p: Phrase) => push(listenFor(p, [metEarlier, [...introduced], idx.allPhrases], rand, name, nid('warm'), gender), 'warm');
+  if (part === 1) warm.slice(0, 3).forEach(warmStep);
+  else {
+    const prev = phrases.slice(SITTING_PHRASES * (part - 2), from);
+    const group = topUp([], [...prev, ...[...before].reverse()], 4);
+    push(group.length >= 3 ? matchOf(group, nid('prev'), gender, name) : prev[0] ? recognise(prev[0], 'prev') : null);
+    warm.slice(0, 2).forEach(warmStep);
+  }
 
-  // 2. Hear the whole conversation first
-  if (lesson.dialogue) out.push({ kind: 'dialogue', id: nid('dialogue-listen'), mode: 'listen', dialogue: lesson.dialogue });
-  // Grammar/culture tips are taught inside the lesson, one per step, with an example from the lesson.
-  const tips = [...(lesson.tips ?? [])];
-  const tipFor = (chunk: Phrase[]): Exercise | null => {
-    const text = tips.shift();
-    if (!text) return null;
-    const example = chunk.find((p) => romanWords(p.roman).length >= 2) ?? chunk[0];
-    return { kind: 'tip', id: nid('tip'), text, example };
-  };
+  // 2. Hear the whole conversation first (part 1 only).
+  if (part === 1 && lesson.dialogue) push({ kind: 'dialogue', id: nid('dialogue-listen'), mode: 'listen', dialogue: lesson.dialogue });
 
-  // 3. Small steps
-  for (let i = 0; i < phrases.length; i += chunkSize) {
-    const chunk = phrases.slice(i, i + chunkSize);
-    const tip = tipFor(chunk);
-    if (tip) out.push(tip);
-    for (const p of chunk) out.push({ kind: 'intro', id: nid('intro'), phrase: p });
+  // 3. One tip per sitting, with an example from this sitting.
+  const tipText = (lesson.tips ?? [])[part - 1];
+  if (tipText && mine.length) push({ kind: 'tip', id: nid('tip'), text: tipText, example: mine.find((p) => wordCount(p.roman) >= 2) ?? mine[0] });
+
+  // 4. Phrases already known get no card: they are checked together.
+  if (knownMine.length >= 3) push(matchOf(knownMine.slice(0, 5), nid('known'), gender, name));
+  else for (const p of knownMine) push(recognise(p, 'known'));
+
+  // 5. New phrases, a few at a time: meet, recognise each by ear, choose one, produce one, say the other.
+  const chunkSize = pace === 'fast' ? 4 : 2;
+  for (let i = 0; i < freshMine.length; i += chunkSize) {
+    const chunk = freshMine.slice(i, i + chunkSize);
+    for (const p of chunk) push({ kind: 'intro', id: nid('intro'), phrase: p });
+    introduced.push(...chunk);
     const shuffled = shuffle(chunk, rand);
-    // recognise by ear: every phrase on relaxed, two otherwise
-    for (const p of shuffled.slice(0, pace === 'relaxed' ? chunk.length : 2)) out.push(recognise(p, 'recognise'));
-    // then choose the Urdu for the English, so both directions get practised
-    if (shuffled[0]) out.push(mcqFor(shuffled[0], [pool, idx.allPhrases], rand, gender, name, nid('mcq')));
-    // produce one phrase
-    const buildable = shuffled.find(multiWord) ?? shuffled[0];
-    out.push(build(buildable));
-    // say one out loud
-    out.push({ kind: 'repeat', id: nid('repeat'), phrase: shuffled[shuffled.length - 1] });
-    // extra practice on the learner's weakest skill
-    const w = shuffled[1] ?? shuffled[0];
-    if (opts.weakSkill === 'listening') out.push(listenFor(w, [pool, idx.allPhrases], rand, name, nid('extra-listen'), gender));
-    else if (opts.weakSkill === 'reading') out.push(comprehensionMcq(w, pool, rand, gender, name, nid('extra-read')));
-    else if (opts.weakSkill === 'writing') out.push(build(w));
-    else if (opts.weakSkill === 'speaking') out.push({ kind: 'repeat', id: nid('extra-say'), phrase: w });
+    for (const p of shuffled) push(recognise(p, 'recognise'));
+    push(mcqFor(shuffled[0], groups(), rand, gender, name, nid('mcq')), 'mcq');
+    let produced = 0;
+    const limit = Math.ceil(chunk.length / 2);
+    for (const p of [...shuffled].sort((a, b) => wordCount(b.roman) - wordCount(a.roman))) {
+      const ex = produced < limit ? produce(p) : null;
+      if (ex) produced++;
+      push(ex ?? { kind: 'repeat', id: nid('repeat'), phrase: p });
+    }
+    if (i === 0) {
+      const w = shuffled[1] ?? shuffled[0];
+      if (opts.weakSkill === 'listening') push(recognise(w, 'extra-listen'), 'extra');
+      else if (opts.weakSkill === 'reading') push(comprehensionMcq(w, groups(), rand, gender, name, nid('extra-read')), 'extra');
+      else if (opts.weakSkill === 'speaking') push({ kind: 'repeat', id: nid('extra-say'), phrase: w }, 'extra');
+    }
+  }
+  // Known phrases are said from memory (they have been met before).
+  for (const p of knownMine) push(sayFor(p, nid('known-say'), rand, gender, name));
+
+  // 6. This sitting's phrases together.
+  if (freshMine.length) {
+    const pairGroup = topUp([], [...mine, ...[...before].reverse()], 4);
+    if (pairGroup.length >= 3) push(matchOf(pairGroup, nid('match'), gender, name), 'match');
+    push(comprehensionMcq(sample(freshMine, 1, rand)[0], groups(), rand, gender, name, nid('mcq-en')), 'mcqEn');
   }
 
-  // 4. Mixed practice over the whole lesson
-  const matchPhrases = sample(phrases, Math.min(4, phrases.length), rand);
-  if (matchPhrases.length >= 3) {
-    out.push(matchOf(matchPhrases, nid('match'), gender, name));
-  }
-  out.push(comprehensionMcq(sample(phrases, 1, rand)[0], pool, rand, gender, name, nid('mcq-en')));
-  const typeCount = pace === 'fast' ? 2 : pace === 'steady' ? 1 : 0;
-  for (const p of sample(phrases.filter((x) => romanWords(x.roman).length <= 6), typeCount, rand)) {
-    out.push({ kind: 'translate', id: nid('translate'), phrase: p, accepted: acceptedRoman(p), phraseIds: [p.id] });
+  // 7. Authored exercises: each in the first sitting by which every Roman word of its answer has
+  //    been taught (earlier lessons plus this lesson so far), else the last.
+  const authoredAll = lesson.exercises ?? [];
+  if (authoredAll.length) {
+    const at = idx.lessons.indexOf(lesson);
+    const taught = new Set((at > 0 ? idx.lessons.slice(0, at) : []).flatMap((l) => l.phrases).flatMap(phraseTokens));
+    const vocab = new Set(idx.allPhrases.flatMap(phraseTokens));
+    const free = new Set(['please', 'sorry', ...lowerTokens(name), ...course.characters.flatMap((c) => [c.name, ...(c.aliases ?? [])]).flatMap(lowerTokens)]);
+    const sittingOf = (ex: AuthoredExercise): number => {
+      if (ex.type === 'spokenQA' || ex.type === 'readAloud') return sittings;
+      const need = authoredTokens(ex, vocab).filter((w) => !w.includes('{') && !free.has(w) && !taught.has(w));
+      for (let k = 1; k <= sittings; k++) {
+        const here = new Set(phrases.slice(0, SITTING_PHRASES * k).flatMap(phraseTokens));
+        if (need.every((w) => here.has(w))) return k;
+      }
+      return sittings;
+    };
+    const where = new Map(authoredAll.map((a) => [a.id, sittingOf(a)]));
+    for (const ex of authoredExercises(lesson, rand, { course })) {
+      if (where.get(ex.id) !== part || ex.kind === 'spokenQA' || ex.kind === 'readAloud') continue;
+      push(ex);
+    }
   }
 
-  // Authored exercises from the lesson file.
-  out.push(...authoredExercises(lesson, rand, { course }));
+  if (last) {
+    // 8. Mixed practice over the whole lesson, then the spoken question and the passage.
+    if (sittings > 1) {
+      const mix = topUp([], shuffle(before, rand), 4);
+      if (mix.length >= 3) push(matchOf(mix, nid('match'), gender, name), 'mixMatch');
+      if (before.length) push(comprehensionMcq(sample(before, 1, rand)[0], [phrases, metEarlier, idx.allPhrases], rand, gender, name, nid('mcq-en')), 'mcqEn');
+    }
+    const typeCount = pace === 'fast' ? 2 : pace === 'steady' ? 1 : 0;
+    for (let k = 0; k < typeCount; k++) {
+      const p = shuffle(phrases, rand).find(canType);
+      if (p) push(typed(p), 'typed');
+    }
+    for (const ex of authoredExercises(lesson, rand, { course, only: ['spokenQA', 'readAloud'] })) push(ex);
+    // 9. Now have the conversation yourself.
+    if (lesson.dialogue) push({ kind: 'dialogue', id: nid('dialogue-speak'), mode: 'speak', dialogue: lesson.dialogue });
+  }
 
-  // 5. Now have the conversation yourself
-  if (lesson.dialogue) out.push({ kind: 'dialogue', id: nid('dialogue-speak'), mode: 'speak', dialogue: lesson.dialogue });
-  return out;
+  // Never longer than one short sitting: the extras go first, the teaching never.
+  const trim: SitTag[] = ['mcqEn', 'extra', 'mcq', 'mixMatch', 'warm', 'match', 'typed'];
+  for (const tag of trim) {
+    while (steps.length > SITTING_CAP) {
+      const k = findLast(steps, (s) => s.tag === tag);
+      if (k < 0) break;
+      steps.splice(k, 1);
+    }
+  }
+  return steps.map((s) => s.ex);
 }
 
 /** Sentence lessons stay short: the pattern comes quickly, then the learner builds. */
 export const PATTERN_BUILDS = { steady: 6, relaxed: 5, fast: 6 } as const;
 
+/** The sentences that use none of the given (not yet taught) words. */
+function buildsWithout(builds: Phrase[], later: Phrase[]): Phrase[] {
+  const hidden = new Set(later.flatMap(phraseTokens));
+  return hidden.size ? builds.filter((b) => !phraseTokens(b).some((w) => hidden.has(w))) : builds;
+}
+
+/** The words of a sentence lesson that are new to this learner: not known, and not spelt like their English. */
+function freshWords(lesson: Lesson, known: Set<string> | undefined, name: string): Phrase[] {
+  return lesson.phrases.filter((w) => !known?.has(sameItemKey(w)) && !sameInEnglish(w, name));
+}
+
 /**
- * "Building Blocks" lesson: one sentence pattern, reached quickly. Words already known are
- * checked together (not one by one), new words are taught, then the learner builds sentences —
- * with tiles first, then from memory — hears a new combination, recalls an earlier one, has the
- * conversation, and finishes by saying one sentence from memory.
+ * How a sentence lesson is split in two: the new words taught in part 1 and the ones left for
+ * part 2, or null when the lesson is one part. Two parts when it has more than BUILD_PART_WORDS
+ * new words and at least two sentences can be built from part 1's words alone. The words are
+ * halved in file order; when that leaves part 1 without two sentences, in the order the
+ * sentences need them.
  */
-export function buildPatternLesson(
-  lesson: Lesson,
-  idx: CourseIndexes,
-  opts: BuildOptions & { previousBuilds?: Phrase[]; /** normalised Urdu of words already learned */ known?: Set<string> },
-): Exercise[] {
-  const rand = rng(opts.seed ?? Date.now());
+function patternSplit(lesson: Lesson, known: Set<string> | undefined, name: string): { first: Phrase[]; rest: Phrase[] } | null {
+  const fresh = freshWords(lesson, known, name);
+  const f = fresh.length;
+  if (f <= BUILD_PART_WORDS) return null;
+  const builds = lesson.builds ?? [];
+  const half = Math.ceil(f / 2);
+  // No part teaches more than BUILD_PART_WORDS words - unless the learner skipped ahead and more
+  // than twice that many are new: then the halves are as even as they can be.
+  const most = Math.max(BUILD_PART_WORDS, half);
+  const lo = Math.max(1, f - most);
+  const hi = Math.min(most, f - 1);
+  const tries = [half, ...Array.from({ length: Math.max(0, hi - lo + 1) }, (_, k) => hi - k)].filter((h, i, all) => h >= lo && h <= hi && all.indexOf(h) === i);
+  const firstUse = (w: Phrase) => {
+    const tokens = phraseTokens(w);
+    const k = builds.findIndex((b) => phraseTokens(b).some((t) => tokens.includes(t)));
+    return k < 0 ? builds.length : k;
+  };
+  const byNeed = fresh.map((w, i) => ({ w, i, k: firstUse(w) })).sort((x, y) => x.k - y.k || x.i - y.i).map((x) => x.w);
+  for (const order of [fresh, byNeed]) {
+    for (const h of tries) if (buildsWithout(builds, order.slice(h)).length >= 2) return { first: order.slice(0, h), rest: order.slice(h) };
+  }
+  return null;
+}
+
+/**
+ * How many sittings a lesson is taught in. Word lessons: 1. Situation lessons: four new phrases a
+ * sitting. Sentence lessons: 2 when they have more than five new words for this learner (pass
+ * `known`, the items already learned: it is decided when the lesson starts), else 1.
+ */
+export function lessonSittings(lesson: Lesson, opts: { known?: Set<string>; name?: string } = {}): number {
+  if (lesson.kind === 'words') return 1;
+  if (lesson.kind === 'build') return patternSplit(lesson, opts.known, opts.name ?? '') ? 2 : 1;
+  return situationSittings(lesson);
+}
+
+export interface PatternOptions extends SittingOptions {
+  previousBuilds?: Phrase[];
+  /** How many parts the lesson has for this learner (default: lessonSittings with `known`). */
+  parts?: number;
+  /** Part 2: the words taught in part 1, checked first. */
+  prev?: Phrase[];
+  /** Ids of sentences the learner has already built or said (their 'say' steps start with the hint closed). */
+  doneBuilds?: Set<string>;
+}
+
+/**
+ * "Building Blocks" lesson: one sentence pattern, reached quickly. Words already known (and words
+ * spelt like their English) are checked together, not one by one; every new word is taught and
+ * then picked by ear straight away; then the learner builds sentences - with tiles first, then
+ * from memory (hint words already showing for a sentence not yet built or seen) - hears a new
+ * combination, recalls an earlier one, has the conversation, and finishes by saying one sentence
+ * from memory. With more than five new words the lesson has two parts: part 1 = the conversation
+ * to listen to, the first half of the new words, the pattern and the sentences those words allow;
+ * part 2 = a quick check of part 1, the other words, the pattern again, the other sentences, the
+ * conversation spoken and the final sentence. Without `part` both parts come in one list. A part
+ * is never longer than SITTING_CAP steps.
+ */
+export function buildPatternLesson(lesson: Lesson, idx: CourseIndexes, opts: BuildOptions & PatternOptions): Exercise[] {
+  const name = opts.name;
+  if (opts.part === undefined) {
+    const split = patternSplit(lesson, opts.known, name);
+    if (!split) return patternSitting(lesson, idx, opts, 1, 1);
+    const first = patternSitting(lesson, idx, opts, 1, 2);
+    const taught = split.first;
+    const known = new Set([...(opts.known ?? []), ...taught.map(sameItemKey)]);
+    const done = new Set([...(opts.doneBuilds ?? []), ...first.flatMap((e) => (e.kind === 'order' || e.kind === 'say' ? e.phraseIds : []))]);
+    return [...first, ...patternSitting(lesson, idx, { ...opts, known, prev: taught, doneBuilds: done, previousBuilds: [] }, 2, 2)];
+  }
+  const part = Math.max(1, Math.floor(opts.part) || 1);
+  const parts = Math.max(part, opts.parts ?? (part === 1 ? lessonSittings(lesson, { known: opts.known, name }) : part));
+  return patternSitting(lesson, idx, opts, part, parts);
+}
+
+function patternSitting(lesson: Lesson, idx: CourseIndexes, opts: BuildOptions & PatternOptions, part: number, parts: number): Exercise[] {
+  const rand = rng((opts.seed ?? Date.now()) + (part - 1) * 7919);
   const { gender, name } = opts;
   const pace = opts.pace ?? 'steady';
   const words = lesson.phrases;
   const builds = lesson.builds ?? [];
   const out: Exercise[] = [];
   let n = 0;
-  const nid = (k: string) => `${lesson.id}:${k}:${n++}`;
-  const say = (p: Phrase, k = 'say'): Exercise => sayFor(p, nid(k), rand, gender, name);
+  const nid = (k: string) => (part > 1 ? `${lesson.id}:p${part}:${k}:${n++}` : `${lesson.id}:${k}:${n++}`);
+
+  // Words: known ones (and loanwords) are checked together; new ones are taught.
+  const isKnown = (w: Phrase) => !!opts.known?.has(sameItemKey(w));
+  const loan = (w: Phrase) => sameInEnglish(w, name);
+  const fresh = freshWords(lesson, opts.known, name);
+  const split = part < parts ? patternSplit(lesson, opts.known, name) : null;
+  const lastPart = part >= parts || !split;
+  // A later part teaches the words the part before left: never again the ones met there.
+  const before = part > 1 ? (opts.prev ?? []).filter((w) => words.includes(w)) : [];
+  const metBefore = new Set(before.map(sameItemKey));
+  const restAfter = () => {
+    if (metBefore.size) return fresh.filter((w) => !metBefore.has(sameItemKey(w)));
+    return patternSplit(lesson, opts.known, name)?.rest ?? fresh;
+  };
+  const teach = part > 1 ? restAfter() : split ? split.first : fresh;
+  const later = split ? split.rest : [];
+  const known = words.filter((w) => isKnown(w) || loan(w));
+  const knownWords = known.filter((w) => !loan(w));
+  const usable = buildsWithout(builds, later);
+  const taughtWords = [...new Set([...known, ...before, ...teach])];
+  const recent = (opts.earlier ?? []).filter((p) => !words.includes(p)).slice(-24).reverse();
+
+  // Sentences the learner has built or seen (a 'say' for any other shows its words).
+  const seen = new Set<string>(opts.doneBuilds ?? []);
+  const say = (p: Phrase, k = 'say'): Exercise => {
+    const ex = sayFor(p, nid(k), rand, gender, name, !seen.has(p.id));
+    seen.add(p.id);
+    return ex;
+  };
   const tiles = (p: Phrase): Exercise => {
     const f = displayForm(p, gender, name);
-    const inSentence = new Set(romanWords(f.roman).map((w) => w.toLowerCase()));
-    const extra = sample(
-      [...new Set(words.flatMap((w) => romanWords(w.roman)))].filter((w) => !inSentence.has(w.toLowerCase()) && !w.includes('{')),
-      pace === 'fast' ? 3 : 2,
-      rand,
-    );
-    return orderFor(nid('build'), fillSlots(p.en, name), f.roman, f.urdu, extra, rand, [p.id]);
+    const answer = romanWords(f.roman);
+    const spare = cleanSpares(answer, shuffle([...new Set(taughtWords.flatMap((w) => romanWords(w.roman)))], rand), acceptedWords(p));
+    seen.add(p.id);
+    return orderFor(nid('build'), fillSlots(p.en, name), f.roman, f.urdu, spare.slice(0, pace === 'fast' ? 3 : 2), rand, [p.id]);
   };
 
-  // 1. Warm-up: say earlier sentences from memory (the one missed last time comes first)
-  for (const p of (opts.previousBuilds ?? []).slice(0, pace === 'relaxed' ? 1 : 2)) out.push(say(p, 'warm'));
-  // 2. Hear today's conversation first
-  if (lesson.dialogue) out.push({ kind: 'dialogue', id: nid('dialogue-listen'), mode: 'listen', dialogue: lesson.dialogue });
-  // 3. Words: the ones already learned are checked together, new ones are taught
-  const isKnown = (w: Phrase) => !!opts.known?.has(normalizeUrdu(w.urdu));
-  const known = words.filter(isKnown);
-  const fresh = words.filter((w) => !isKnown(w));
-  if (known.length >= 3) {
-    const group = sample(known, 4, rand);
-    out.push(matchOf(group, nid('known'), gender, name));
-  } else if (known.length) {
-    out.push(listenFor(known[0], [words, idx.allPhrases], rand, name, nid('known'), gender));
+  if (part === 1) {
+    // 1. Warm-up: say earlier sentences from memory (the one missed last time comes first)
+    const warmCount = pace === 'relaxed' || teach.length >= 4 ? 1 : 2;
+    for (const p of (opts.previousBuilds ?? []).slice(0, warmCount)) out.push(say(p, 'warm'));
+    // 2. Hear today's conversation first
+    if (lesson.dialogue) out.push({ kind: 'dialogue', id: nid('dialogue-listen'), mode: 'listen', dialogue: lesson.dialogue });
+    // 3. Words already learned (and words spelt like their English), checked together
+    if (known.length >= 3) {
+      const group = topUp([], [...known.filter(loan), ...shuffle(knownWords, rand)], 5);
+      if (group.length >= 3) out.push(matchOf(group, nid('known'), gender, name));
+      else if (knownWords[0]) out.push(listenFor(knownWords[0], [knownWords, recent, words, idx.allPhrases], rand, name, nid('known'), gender));
+    } else if (knownWords[0]) {
+      out.push(listenFor(knownWords[0], [knownWords, recent, words, idx.allPhrases], rand, name, nid('known'), gender));
+    }
+  } else {
+    // A later part opens with a quick check of the words of the part before.
+    const prev = (opts.prev ?? []).filter((w) => words.includes(w) && !loan(w));
+    const group = topUp([], [...prev, ...shuffle(knownWords, rand)], 5);
+    if (group.length >= 3) out.push(matchOf(group, nid('prev'), gender, name));
+    else if (group[0]) out.push(listenFor(group[0], [knownWords, recent, words, idx.allPhrases], rand, name, nid('prev'), gender));
   }
-  fresh.forEach((w, i) => {
+  // New words: Leni teaches each one, and it is picked by ear straight away.
+  teach.forEach((w, i) => {
     out.push({ kind: 'intro', id: nid('intro'), phrase: w });
-    if (i >= 2) out.push(listenFor(w, [fresh.slice(0, i + 1), known, words, idx.allPhrases], rand, name, nid('word'), gender));
+    out.push(listenFor(w, [teach.slice(0, i), knownWords, recent, words, idx.allPhrases], rand, name, nid('word'), gender));
   });
-  // 4. The pattern
-  if (lesson.pattern) out.push({ kind: 'pattern', id: nid('pattern'), pattern: lesson.pattern, examples: builds.slice(0, 2) });
-  // 5. Build sentences: the first four, plus two more chosen for this attempt
-  const count = PATTERN_BUILDS[pace];
-  const chosen = [...builds.slice(0, 4), ...shuffle(builds.slice(4), rand)].slice(0, count);
-  const unchosen = builds.filter((b) => !chosen.includes(b) && !b.slot);
-  const tileCount = pace === 'relaxed' ? 3 : pace === 'fast' ? 1 : 2;
+  // 4. The pattern, with two sentences made only of words taught so far
+  if (lesson.pattern) {
+    const fresher = usable.filter((b) => !seen.has(b.id));
+    const examples = (part > 1 && fresher.length >= 2 ? fresher : usable).slice(0, 2);
+    out.push({ kind: 'pattern', id: nid('pattern'), pattern: lesson.pattern, examples });
+    for (const b of examples) seen.add(b.id);
+  }
+  // 5. Build sentences: as many as fit in one short sitting
+  const tail = lastPart ? (lesson.dialogue ? 1 : 0) + 1 : 0;
+  const room = SITTING_CAP - out.length - tail;
+  const isDone = (b: Phrase) => !!opts.doneBuilds?.has(b.id);
+  const pool = part > 1 ? [...usable.filter((b) => !isDone(b)), ...shuffle(usable.filter(isDone), rand)] : [...usable.slice(0, 4), ...shuffle(usable.slice(4), rand)];
+  let count = Math.min(lastPart ? PATTERN_BUILDS[pace] : 4, pool.length);
+  let withMean = count >= 3;
+  let withRecall = count >= 5 && pace !== 'relaxed';
+  const size = () => count + (withMean ? 1 : 0) + (withRecall ? 1 : 0);
+  if (size() > room) withRecall = false;
+  while (size() > room && count > 3) count--;
+  if (size() > room) withMean = false;
+  while (size() > room && count > 1) count--;
+  const chosen = pool.slice(0, Math.max(0, count));
+  const unchosen = usable.filter((b) => !chosen.includes(b) && !b.slot);
+  const tileCount = pace === 'relaxed' ? chosen.length : pace === 'fast' ? 1 : 3;
   chosen.forEach((b, j) => {
     const canTile = !b.slot && romanWords(b.roman).length >= 2;
     out.push(j < tileCount && canTile ? tiles(b) : say(b));
-    // understand a sentence — a new combination when there is one: build its English from word
+    // understand a sentence - a new combination when there is one: build its English from word
     // tiles, or (gentle pace, or no plain English) pick its meaning by ear
-    if (j === 2) {
+    if (j === Math.min(2, chosen.length - 1) && withMean) {
       const u = unchosen[0] ?? chosen[1] ?? b;
-      const mean = pace !== 'relaxed' && !u.slot ? tapMeaningFor(phraseLine(u, gender, name), [...builds, ...words], rand, nid('mean')) : null;
-      out.push(mean ?? listenFor(u, [builds], rand, name, nid('understand'), gender));
+      const mean = pace !== 'relaxed' && !u.slot ? tapMeaningFor(phraseLine(u, gender, name), [...usable, ...taughtWords], rand, nid('mean'), idx.allPhrases) : null;
+      out.push(mean ?? listenFor(u, [usable, builds], rand, name, nid('understand'), gender));
+      seen.add(u.id);
     }
     // recall the first sentence after a gap
-    if (j === 4 && chosen[0]) out.push(say(chosen[0], 'recall'));
+    if (j === 4 && withRecall && chosen[0]) out.push(say(chosen[0], 'recall'));
   });
-  // 6. Have the conversation
-  if (lesson.dialogue) out.push({ kind: 'dialogue', id: nid('dialogue-speak'), mode: 'speak', dialogue: lesson.dialogue });
-  // 7. One sentence from memory to finish
-  const last = chosen[2] ?? chosen[chosen.length - 1];
-  if (last) out.push(say(last, 'final'));
+  if (lastPart) {
+    // 6. Have the conversation
+    if (lesson.dialogue) out.push({ kind: 'dialogue', id: nid('dialogue-speak'), mode: 'speak', dialogue: lesson.dialogue });
+    // 7. One sentence from memory to finish
+    const final = chosen[2] ?? chosen[chosen.length - 1];
+    if (final) out.push(say(final, 'final'));
+  }
   return out;
 }
 
 /** Word lessons never run longer than this (steady pace). */
-export const WORD_LESSON_CAP = 16;
+export const WORD_LESSON_CAP = 18;
 /** The very first lesson is shorter still. */
 export const FIRST_LESSON_CAP = 11;
 /** Longest word lesson at the other paces (unless a cap is given). */
-const PACE_CAP = { relaxed: 18, steady: WORD_LESSON_CAP, fast: 17 } as const;
+const PACE_CAP = { relaxed: 20, steady: WORD_LESSON_CAP, fast: 19 } as const;
 /** A cap this small means the short form (the first-ever lesson). */
 const SHORT_FORM_MAX = 12;
+/** "Old friends" (tap the pairs with earlier words) starts once this many earlier words exist. */
+export const OLD_FRIENDS_MIN = 5;
 
-type WordTag = 'core' | 'callback' | 'hear' | 'review' | 'tap' | 'exB';
+type WordTag = 'core' | 'callback' | 'hear' | 'review' | 'tap' | 'exB' | 'recall' | 'picture' | 'tip';
 interface WordStep {
   ex: Exercise;
   tag: WordTag;
-  /** For a hear-and-pick: the index of the word heard. */
+  /** For a hear-and-pick or a picture question: the index of its word. */
   w?: number;
 }
 
 /**
  * Word lesson (steady pace, new words W1..WN), taught like a class with one rhythm:
  *  0. the word that was hard last time, by ear (when there is one);
- *  1. Leni introduces W1, then the learner picks its picture;
+ *  1. Leni introduces W1 (then the lesson's tip, when it has one), and the learner picks its picture;
  *  2. every later word is met as a "New word" picture question the learner can work out (the
  *     other cards are words already met), then the word before it is heard and its picture picked;
- *  3. tap the pairs: all new words, topped up to 5 with earlier ones;
+ *  3. tap the pairs: all new words, topped up to 5 with earlier ones; then WN is heard too, so
+ *     every new word has been picked by ear once;
  *  4. "How do you say WN?" (word-pair lessons: "What does this mean?" instead);
- *  5. one review step on an earlier word;
- *  6. tap what you hear (a 2-5 word line);
- *  7. one or two real exchanges with a family character;
- *  8. say two of the new words out loud (the two with the fewest checks).
- * Then trimmed to the cap: exchange B, the hear-and-picks of W(N-1) and W(N-2), tap what you hear,
- * the opener, the second say and the review step go first, in that order, while every new word
- * stays the target of at least three graded exercises.
+ *  5. old friends: tap the pairs with five earlier words (due ones first), in every lesson once
+ *     five earlier words exist;
+ *  6. one review step on another earlier word;
+ *  7. tap what you hear (a 2-5 word line);
+ *  8. one or two real exchanges with a family character;
+ *  9. every new word is said out loud.
+ * Then trimmed to the cap, in this order: exchange B, the single review step, tap what you hear,
+ * the opener, the recall step, the first picture question, the tip. Never trimmed: the meeting of
+ * each word, its hear-and-pick, both sets of pairs, the first exchange and the says - so every new
+ * word is heard, recognised and said, and is the target of at least three graded steps.
  *
- * A cap of 12 or less gives the short form (the first-ever lesson): steps 1-2, the pairs, one
- * exchange and one say. Relaxed pace: Leni introduces every word (no working out), no "how do you
- * say", no tap what you hear. Fast pace: one harder tile step before the says. Word lessons never
- * use repeat, translate, fill or flashcards (allowTyping is accepted and ignored).
+ * A cap of 12 or less gives the short form (the first-ever lesson): meet each word, hear each
+ * word, the pairs, and two words said. Relaxed pace: Leni introduces every word (no working out),
+ * no "how do you say", no tap what you hear. Fast pace: one harder tile step before the says.
+ * Word lessons never use repeat, translate, fill or flashcards (allowTyping is accepted and ignored).
  */
 export function buildWordLesson(
   lesson: Lesson,
   opts: BuildOptions & {
     earlier?: Phrase[];
+    /** Earlier words to bring back, most urgent first: old friends, the review step, the pairs top-up. */
     review?: Phrase[];
     /** Kept for callers; word lessons no longer ask for typing. */
     allowTyping?: boolean;
@@ -871,6 +1336,10 @@ export function buildWordLesson(
     if (ex) steps.push(w === undefined ? { ex, tag } : { ex, tag, w });
   };
   const callback = opts.callback && !itemIds.has(opts.callback.id) ? opts.callback : undefined;
+  const hearOf = (i: number, met: Phrase[]) => {
+    const groups = [met, recentEarlier, earlier];
+    return hearFor(items[i], groups, rand, gender, name, nid('hear')) ?? listenFor(items[i], [...groups, items], rand, name, nid('hear'), gender);
+  };
 
   // 0. The word that was hard last time, by ear (its other cards are earlier words).
   if (callback && !short) {
@@ -880,34 +1349,51 @@ export function buildWordLesson(
 
   // 1-2. Meet the words: Leni introduces the first; each later one is worked out from the words
   //      already met, then the word before it is heard again with no text.
+  const tipText = short ? undefined : (lesson.tips ?? [])[0];
+  let tipShown = false;
   items.forEach((w, i) => {
     const metBefore = [items.slice(0, i), recentEarlier, earlier];
     const discover = i > 0 && pace !== 'relaxed' ? discoverFor(w, metBefore, rand, gender, name, nid('discover')) : null;
     if (discover) push(discover);
     else {
       push({ kind: 'intro', id: nid('intro'), phrase: w });
-      push(pictureFor(w, [...metBefore, items.slice(i + 1)], rand, gender, name, nid('picture')));
+      if (tipText && !tipShown) {
+        tipShown = true;
+        push({ kind: 'tip', id: nid('tip'), text: tipText, example: w }, 'tip');
+      }
+      if (!short) push(pictureFor(w, [...metBefore, items.slice(i + 1)], rand, gender, name, nid('picture')), 'picture', i);
     }
-    if (i >= 1) push(hearFor(items[i - 1], [items.slice(0, i + 1), recentEarlier, earlier], rand, gender, name, nid('hear')), 'hear', i - 1);
+    if (i >= 1) push(hearOf(i - 1, items.slice(0, i + 1)), 'hear', i - 1);
   });
 
-  // 3. Tap the pairs: every new word, topped up to five with review words, then recent ones.
-  const pairs = topUp(items.slice(0, 5), [...(opts.review ?? []).filter((p) => !itemIds.has(p.id)), ...[...recentEarlier].reverse()], 5);
-  if (pairs.length >= 3) push(matchOf(pairs, nid('match'), gender, name));
+  // "Old friends": up to five earlier words, the most urgent first.
+  const reviewList = (opts.review ?? []).filter((p) => !itemIds.has(p.id));
+  // The word that was hard last time is always one of them (its opener may be trimmed).
+  const cbWord = callback ? earlier.find((p) => p.id === callback.id || sameItemKey(p) === sameItemKey(callback)) : undefined;
+  const oldGroup =
+    !short && earlier.length >= OLD_FRIENDS_MIN ? topUp([], [...(cbWord ? [cbWord] : []), ...reviewList.filter((p) => p.id !== callback?.id), ...[...earlier].reverse()], 5) : [];
+  const old = oldGroup.length >= 3 ? oldGroup : [];
 
-  const authored = authoredExercises(lesson, rand, { only: ['complete'], max: 2 });
+  // 3. Tap the pairs: every new word, topped up to five with review words, then recent ones.
+  const spare = (p: Phrase) => !old.includes(p);
+  const pairs = topUp(items.slice(0, 5), [...reviewList.filter(spare), ...[...recentEarlier].reverse().filter(spare), ...[...recentEarlier].reverse()], 5);
+  if (pairs.length >= 3) push(matchOf(pairs, nid('match'), gender, name));
+  // ...and the last word by ear, now that a few steps have gone by.
+  push(hearOf(N - 1, items), 'hear', N - 1);
 
   if (short) {
-    // First-ever lesson: one exchange and one spoken word, then hear-and-picks go from the last.
-    push(authored[0] ?? null);
-    const last = items[N - 1];
-    steps.push({ ex: sayFor(last, nid('final'), rand, gender, name), tag: 'core' });
-    while (steps.length > cap) {
+    // First-ever lesson: two words said, then hear-and-picks go from the last while it is too long.
+    const counts = checkCounts(steps, items);
+    const sayWords = items
+      .map((w, i) => ({ w, i, c: counts.get(w.id) ?? 0 }))
+      .sort((a, b) => a.c - b.c || b.i - a.i)
+      .slice(0, 2);
+    const said = new Set(sayWords.map((x) => x.w.id));
+    const enough = (list: WordStep[]) => [...checkCounts(list, items)].every(([id, c]) => c + (said.has(id) ? 1 : 0) >= 2);
+    while (steps.length + sayWords.length > cap) {
       let k = -1;
       for (let j = steps.length - 1; j >= 0; j--) {
-        if (steps[j].tag !== 'hear') continue;
-        const without = steps.filter((_, x) => x !== j);
-        if (minChecks(without, items) >= 2) {
+        if (steps[j].tag === 'hear' && enough(steps.filter((_, x) => x !== j))) {
           k = j;
           break;
         }
@@ -915,6 +1401,7 @@ export function buildWordLesson(
       if (k < 0) break;
       steps.splice(k, 1);
     }
+    for (const { w } of sayWords) steps.push({ ex: sayFor(w, nid('final'), rand, gender, name), tag: 'core' });
     return steps.map((s) => s.ex);
   }
 
@@ -931,14 +1418,20 @@ export function buildWordLesson(
     }
     const last = items[N - 1];
     const groups = [items, recentEarlier, earlier];
-    push(recall ?? (sameInEnglish(last, name) ? hearFor(last, groups, rand, gender, name, nid('assist')) : null) ?? mcqFor(last, groups, rand, gender, name, nid('assist')));
+    push(recall ?? (sameInEnglish(last, name) ? hearFor(last, groups, rand, gender, name, nid('assist')) : null) ?? mcqFor(last, groups, rand, gender, name, nid('assist')), 'recall');
   }
 
-  // 5. One review step on an earlier word (due or missed ones first).
-  const reviewList = (opts.review ?? []).filter((p) => !itemIds.has(p.id));
-  // Not the opener's word again while there is another earlier word to bring back.
+  // 5. Old friends: tap the pairs with earlier words.
+  if (old.length) push(matchOf(old, nid('old'), gender, name));
+
+  // 6. One review step on another earlier word (due or missed ones first).
   const reviewWord =
-    reviewList.find((p) => p.id !== callback?.id) ?? [...earlier].reverse().find((p) => p.id !== callback?.id) ?? reviewList[0] ?? earlier[earlier.length - 1];
+    reviewList.find((p) => p.id !== callback?.id && !old.includes(p)) ??
+    [...earlier].reverse().find((p) => p.id !== callback?.id && !old.includes(p)) ??
+    reviewList.find((p) => p.id !== callback?.id) ??
+    [...earlier].reverse().find((p) => p.id !== callback?.id) ??
+    reviewList[0] ??
+    earlier[earlier.length - 1];
   if (reviewWord) {
     const others = [recentEarlier, earlier, items];
     const even = Math.abs(Math.trunc(seed)) % 2 === 0;
@@ -946,7 +1439,7 @@ export function buildWordLesson(
     push(even ? hearFor(reviewWord, others, rand, gender, name, nid('review')) : (byEar ?? mcqFor(reviewWord, others, rand, gender, name, nid('review'))), 'review');
   }
 
-  // 6. Tap what you hear: the first exchange reply of 2-5 words, else a word pair of the lesson.
+  // 7. Tap what you hear: the first exchange reply of 2-5 words, else a word pair of the lesson.
   let tapLine: TapLine | null = null;
   if (pace !== 'relaxed') {
     for (const a of lesson.exercises ?? []) {
@@ -964,7 +1457,8 @@ export function buildWordLesson(
     if (tapLine) push(listenTapFor({ ...tapLine, phraseIds: phrasesIn(tapLine.roman, known) }, known, rand, nid('tap')), 'tap');
   }
 
-  // 7. The words in a real exchange (a second one at steady and fast pace).
+  // 8. The words in a real exchange (a second one at steady and fast pace).
+  const authored = authoredExercises(lesson, rand, { only: ['complete'], max: 2 });
   authored.forEach((ex, k) => {
     if (k === 0) push(ex);
     else if (pace !== 'relaxed') push(ex, 'exB');
@@ -981,66 +1475,73 @@ export function buildWordLesson(
     // Not the line just heard in "tap what you hear", when there is another.
     const line = lines.find((l) => l.roman !== tapLine?.roman) ?? lines[0];
     if (line) {
-      const own = new Set(romanWords(line.roman).map(romanKey));
-      const extra = sample(
-        [...new Map(known.filter((p) => !p.slot).flatMap((p) => romanWords(p.roman)).map((w) => [romanKey(w), w])).entries()].filter(([k]) => !own.has(k)).map(([, w]) => w),
-        2,
-        rand,
-      );
+      const extra = sample(cleanSpares(romanWords(line.roman), known.filter((p) => !p.slot).flatMap((p) => romanWords(p.roman))), 2, rand);
       push(orderFor(nid('stretch'), line.en, line.roman, line.urdu, extra, rand, phrasesIn(line.roman, known)));
     }
   }
 
-  // Trim to the cap, keeping every new word checked three times (two says can make up a check
-  // each) and, when there are earlier words, at least one step on one of them.
-  let says = 2;
+  // Trim to the cap. Every new word keeps a hear-and-pick, a choice or pairs step and (with its
+  // say) at least three graded steps; when there are earlier words, one step on one of them stays.
   const hasEarlier = earlier.length > 0 || !!callback || reviewList.length > 0;
-  const feasible = (list: WordStep[], sayCount: number) => {
-    let under = 0;
-    for (const c of checkCounts(list, items).values()) {
-      if (c < 2) return false;
-      if (c < 3) under++;
-    }
-    if (under > sayCount) return false;
-    return !hasEarlier || list.some((s) => checkedPhrases(s.ex).some((id) => !itemIds.has(id)));
-  };
-  const guarded = feasible(steps, says);
-  const fits = () => steps.length + says <= cap;
-  const order: (((s: WordStep) => boolean) | 'say')[] = [
+  const holds = (list: WordStep[]): boolean[] => [
+    ...items.flatMap((w) => {
+      const on = list.filter((s) => checkedPhrases(s.ex).includes(w.id));
+      return [on.length + 1 >= 3, on.some((s) => s.ex.kind === 'listen'), on.some((s) => s.ex.kind === 'mcq' || s.ex.kind === 'match')];
+    }),
+    !hasEarlier || list.some((s) => checkedPhrases(s.ex).some((id) => !itemIds.has(id))),
+  ];
+  const start = holds(steps);
+  /** Nothing that holds for the full lesson may be lost by a trim. */
+  const feasible = (list: WordStep[]) => holds(list).every((v, i) => v || !start[i]);
+  const fits = () => steps.length + N <= cap;
+  const order: ((s: WordStep) => boolean)[] = [
     (s) => s.tag === 'exB',
-    (s) => s.tag === 'hear' && s.w === N - 2,
-    (s) => s.tag === 'hear' && s.w === N - 3,
+    (s) => s.tag === 'review',
     (s) => s.tag === 'tap',
     (s) => s.tag === 'callback',
-    'say',
-    (s) => s.tag === 'review',
+    (s) => s.tag === 'recall',
+    (s) => s.tag === 'picture',
+    (s) => s.tag === 'tip',
   ];
-  for (const force of guarded ? [false, true] : [true]) {
-    for (const rule of order) {
-      if (fits()) break;
-      if (rule === 'say') {
-        if (says > 1 && (force || feasible(steps, says - 1))) says--;
-        continue;
+  for (const rule of order) {
+    // A rule may match several steps (the picture questions of a relaxed lesson): the last goes first.
+    for (let guard = 0; guard < N + 2 && !fits(); guard++) {
+      let k = -1;
+      for (let j = steps.length - 1; j >= 0; j--) {
+        if (rule(steps[j]) && feasible(steps.filter((_, x) => x !== j))) {
+          k = j;
+          break;
+        }
       }
-      const k = findLast(steps, rule);
-      if (k < 0) continue;
-      const without = steps.filter((_, j) => j !== k);
-      if (force || feasible(without, says)) steps = without;
+      if (k < 0) break;
+      steps.splice(k, 1);
     }
   }
-  // An unusually small cap: drop hear-and-picks from the last.
-  while (!fits()) {
-    const k = findLast(steps, (s) => s.tag === 'hear');
-    if (k < 0) break;
-    steps.splice(k, 1);
+  // A cap smaller than the lesson's own shape (only when a caller asks for one): the same steps
+  // go without the guarantees, then hear-and-picks, the middle words first.
+  if (!fits()) {
+    for (const rule of order) {
+      while (!fits()) {
+        const k = findLast(steps, rule);
+        if (k < 0) break;
+        steps.splice(k, 1);
+      }
+    }
+    for (const w of [N - 2, N - 3]) {
+      if (fits()) break;
+      const k = findLast(steps, (s) => s.tag === 'hear' && s.w === w);
+      if (k >= 0) steps.splice(k, 1);
+    }
+    while (!fits()) {
+      const k = findLast(steps, (s) => s.tag === 'hear');
+      if (k < 0) break;
+      steps.splice(k, 1);
+    }
   }
 
-  // 8. Say the words with the fewest checks so far (ties: the later word first).
+  // 9. Every new word is said: the ones with the fewest checks so far first (ties: the later word first).
   const counts = checkCounts(steps, items);
-  const sayWords = items
-    .map((w, i) => ({ w, i, c: counts.get(w.id) ?? 0 }))
-    .sort((a, b) => a.c - b.c || b.i - a.i)
-    .slice(0, says);
+  const sayWords = items.map((w, i) => ({ w, i, c: counts.get(w.id) ?? 0 })).sort((a, b) => a.c - b.c || b.i - a.i);
   for (const { w } of sayWords) steps.push({ ex: sayFor(w, nid('final'), rand, gender, name), tag: 'core' });
   return steps.map((s) => s.ex);
 }
@@ -1055,10 +1556,6 @@ function checkCounts(steps: { ex: Exercise }[], words: Phrase[]): Map<string, nu
   const m = new Map(words.map((w) => [w.id, 0]));
   for (const s of steps) for (const id of checkedPhrases(s.ex)) if (m.has(id)) m.set(id, m.get(id)! + 1);
   return m;
-}
-
-function minChecks(steps: { ex: Exercise }[], words: Phrase[]): number {
-  return Math.min(...checkCounts(steps, words).values());
 }
 
 /**
@@ -1195,6 +1692,223 @@ export function buildOrderExercises(phrases: Phrase[], opts: BuildOptions): Exer
     const f = displayForm(p, opts.gender, opts.name);
     return orderFor(`order:${p.id}:${i}`, p.en, f.roman, f.urdu, [], rand, [p.id]);
   });
+}
+
+// ---------- Today's review ----------
+
+/** A review session never has more steps than this (two sets of pairs and ten single steps). */
+export const REVIEW_STEPS = 12;
+
+/**
+ * Today's review: one short session over up to REVIEW_MAX_ITEMS items, the most urgent first in
+ * `items`. The least urgent short items go into tap the pairs (two sets of five when there are
+ * enough, asked first); every other item gets one step of its own:
+ *  - a word: hear and pick, "how do you say", or say it (a word never said before is said);
+ *  - a sentence the learner built: say it, with hint tiles;
+ *  - a phrase from a situation lesson: pick its meaning by ear, "how do you say", say it, or type
+ *    it - typing only when `allowTyping` (the learner has done a situation sitting) and only for a
+ *    phrase of three words or fewer.
+ * Ids start with 'review:'. Never more than REVIEW_STEPS steps.
+ */
+export function buildDueReview(
+  items: Phrase[],
+  idx: CourseIndexes,
+  opts: BuildOptions & {
+    /** Phrase ids the learner has a speaking record for. */
+    spoken?: Set<string>;
+    allowTyping?: boolean;
+    /** Phrases the learner has met (course order), for wrong options. */
+    met?: Phrase[];
+  },
+): Exercise[] {
+  const rand = rng(opts.seed ?? Date.now());
+  const { gender, name } = opts;
+  const list = [...new Map(items.map((p) => [p.id, p])).values()].slice(0, REVIEW_MAX_ITEMS);
+  if (!list.length) return [];
+  const kindOf = (p: Phrase): 'build' | 'word' | 'situation' => {
+    if (idx.buildIds.has(p.id)) return 'build';
+    const k = idx.lessonByPhrase.get(p.id)?.kind;
+    return k === 'words' || k === 'build' ? 'word' : 'situation';
+  };
+  const pairable = (p: Phrase) => kindOf(p) !== 'build' && !p.slot && wordCount(p.roman) <= 4;
+  const out: Exercise[] = [];
+
+  // Tap the pairs first: the least urgent short items.
+  const groupCount = list.length >= 14 ? 2 : list.length >= 8 ? 1 : 0;
+  let rest = [...list];
+  for (let g = 0; g < groupCount; g++) {
+    const group = topUp([], [...rest].reverse().filter(pairable), 5);
+    if (group.length < 3) break;
+    out.push(matchOf(group, `review:pairs:${g}`, gender, name));
+    rest = rest.filter((p) => !group.includes(p));
+  }
+
+  const met = (opts.met ?? []).slice(-60).reverse();
+  let wordTurn = 0;
+  let sitTurn = 0;
+  let firstSays = 0;
+  let typedYet = false;
+  rest.slice(0, REVIEW_STEPS - out.length).forEach((p, i) => {
+    const id = `review:${p.id}:${i}`;
+    const lesson = idx.lessonByPhrase.get(p.id);
+    const groups = [list, met, lesson ? distractorPool(lesson, idx) : [], idx.allPhrases];
+    const kind = kindOf(p);
+    if (kind === 'build') {
+      // A sentence the learner built: said from memory, with the words it needs showing.
+      out.push(sayFor(p, id, rand, gender, name, true));
+      return;
+    }
+    if (kind === 'word') {
+      const neverSaid = !!opts.spoken && !opts.spoken.has(p.id) && firstSays < 4;
+      if (neverSaid) firstSays++;
+      const form = neverSaid ? 'say' : (['hear', 'assist', 'say'] as const)[wordTurn++ % 3];
+      if (form === 'say') out.push(sayFor(p, id, rand, gender, name));
+      else if (form === 'hear' || sameInEnglish(p, name)) out.push(hearFor(p, groups, rand, gender, name, id) ?? listenFor(p, groups, rand, name, id, gender));
+      else out.push(mcqFor(p, groups, rand, gender, name, id));
+      return;
+    }
+    const form = (['listen', 'assist', 'type', 'say'] as const)[sitTurn++ % 4];
+    const typable = !!opts.allowTyping && opts.pace !== 'relaxed' && !p.slot && wordCount(p.roman) <= (typedYet ? 3 : 2);
+    if (form === 'type' && typable) {
+      typedYet = true;
+      out.push({ kind: 'translate', id, phrase: p, accepted: acceptedRoman(p), phraseIds: [p.id] });
+    } else if (form === 'listen' || form === 'type') out.push(listenFor(p, groups, rand, name, id, gender));
+    else if (form === 'assist') out.push(mcqFor(p, groups, rand, gender, name, id));
+    else out.push(sayFor(p, id, rand, gender, name));
+  });
+  return out;
+}
+
+/** Phrases the learner has met (has a review card for), in course order. */
+function metPhrases(state: Pick<ProgressState, 'cards'>, idx: CourseIndexes): Phrase[] {
+  return idx.allPhrases.filter((p) => !!state.cards[p.id]);
+}
+
+/**
+ * Today's review for this learner: the items that are due (one per item, most urgent first, at
+ * most REVIEW_MAX_ITEMS), topped up to a full session with the items reviewed longest ago when
+ * little is due. Empty when the learner has met fewer than three items.
+ */
+export function planReview(state: ProgressState, idx: CourseIndexes, o: { name: string; seed: number; today: DateKey }): Exercise[] {
+  const met = metPhrases(state, idx);
+  let items = duePhrases(state, idx, o.today).slice(0, REVIEW_MAX_ITEMS);
+  if (items.length < REVIEW_STEPS) {
+    const have = new Set(items.map(sameItemKey));
+    const more = leastRecentlyReviewed(state, idx, met).filter((p) => !have.has(sameItemKey(p)));
+    items = [...items, ...more.slice(0, REVIEW_STEPS - items.length)];
+  }
+  if (items.length < 3) return [];
+  const sat = (l: Lesson) => !l.kind && (!!state.lessons[l.id] || !!state.lessonParts?.[l.id]);
+  return buildDueReview(items, idx, {
+    gender: state.settings.learnerGender,
+    name: o.name,
+    seed: o.seed,
+    pace: lessonPace(state),
+    spoken: new Set(Object.keys(state.speaking?.byPhrase ?? {})),
+    allowTyping: idx.lessons.some(sat),
+    met,
+  });
+}
+
+/**
+ * A unit review for this learner: the unit's finished word lessons, with its words that are due
+ * asked first, then the ones missed lately.
+ */
+export function planUnitReview(unit: Unit, state: ProgressState, idx: CourseIndexes, o: { name: string; seed: number; today: DateKey }): Exercise[] {
+  const lessonIds = unit.lessons.filter((l) => state.lessons[l.id]).map((l) => l.id);
+  const words = unit.lessons.filter((l) => lessonIds.includes(l.id)).flatMap((l) => l.phrases);
+  const byKey = new Map<string, Phrase>();
+  for (const w of words) if (!byKey.has(sameItemKey(w))) byKey.set(sameItemKey(w), w);
+  const due = duePhrases(state, idx, o.today)
+    .map((p) => byKey.get(sameItemKey(p)))
+    .filter((p): p is Phrase => !!p);
+  const misses = (w: Phrase) => (state.cards[w.id]?.recent ?? []).filter((r) => r === 'x').length;
+  const missed = words.filter((w) => misses(w) > 0).sort((a, b) => misses(b) - misses(a));
+  return buildUnitReview(unit, { gender: state.settings.learnerGender, name: o.name, seed: o.seed, lessonIds, warmup: [...new Set([...due, ...missed])] });
+}
+
+// ---------- One sitting of a lesson, for this learner ----------
+
+export interface SittingPlan {
+  exercises: Exercise[];
+  /** The part this sitting is (1-based) and how many parts the lesson has for this learner. */
+  part: number;
+  of: number;
+  pace: Pace;
+}
+
+/**
+ * The next sitting of a lesson for this learner, built from their saved progress: the pace, the
+ * items they already know (no card for those), what is due (warm-ups, old friends), the word that
+ * was hard last time, and which part of the lesson they are on (state.lessonParts; `part` asks
+ * for one, e.g. 1 for "Redo lesson"). Pure: the lesson page and the course proof test share it.
+ */
+export function planSitting(
+  lesson: Lesson,
+  state: ProgressState,
+  course: Course,
+  idx: CourseIndexes,
+  o: { name: string; seed: number; today: DateKey; gentle?: boolean; callback?: Phrase; part?: number },
+): SittingPlan {
+  const pace: Pace = o.gentle ? 'relaxed' : lessonPace(state);
+  const known = knownKeys(state, idx);
+  const own = new Set([...lesson.phrases, ...(lesson.builds ?? [])].map(sameItemKey));
+  const callback = o.callback && !own.has(sameItemKey(o.callback)) ? o.callback : undefined;
+  const cbKey = callback ? sameItemKey(callback) : '';
+  const due = duePhrases(state, idx, o.today).filter((p) => !own.has(sameItemKey(p)) && sameItemKey(p) !== cbKey);
+  const base = { gender: state.settings.learnerGender, name: o.name, seed: o.seed, pace, weakSkill: weakestSkill(state) };
+  const at = idx.lessons.indexOf(lesson);
+  const before = at > 0 ? idx.lessons.slice(0, at) : [];
+  const stored = state.lessonParts?.[lesson.id];
+  const partOf = (of: number) => {
+    const next = stored && stored.of === of && stored.done >= 1 && stored.done < of ? stored.done + 1 : 1;
+    return Math.min(of, Math.max(1, Math.floor(o.part ?? next) || 1));
+  };
+
+  if (lesson.kind === 'words') {
+    // Earlier words are wrong options and review; due or missed ones come first.
+    const earlierLessons = before.filter((l) => l.kind === 'words');
+    const earlier = earlierLessons.flatMap((l) => l.phrases);
+    const byKey = new Map<string, Phrase>();
+    for (const p of earlier) if (!byKey.has(sameItemKey(p))) byKey.set(sameItemKey(p), p);
+    const dueWords = [...new Set(due.map((p) => byKey.get(sameItemKey(p))).filter((p): p is Phrase => !!p))];
+    // Only words the learner has met (or tested out of) come back as old friends.
+    const metWords = earlier.filter((p) => !!state.cards[p.id] || known.has(sameItemKey(p)) || !!state.lessons[idx.lessonByPhrase.get(p.id)?.id ?? '']);
+    const rest = leastRecentlyReviewed(state, idx, metWords).filter((p) => !dueWords.includes(p) && sameItemKey(p) !== cbKey);
+    const exercises = buildWordLesson(lesson, {
+      ...base,
+      earlier,
+      review: [...dueWords, ...rest],
+      callback,
+      // The learner's very first lesson is the shortest one.
+      ...(Object.keys(state.lessons).length === 0 ? { cap: FIRST_LESSON_CAP } : {}),
+    });
+    return { exercises, part: 1, of: 1, pace };
+  }
+
+  const earlier = before.flatMap((l) => l.phrases);
+  if (lesson.kind === 'build') {
+    // Warm-up: the phrase missed last time, then earlier sentences that are due, then the previous lesson's.
+    const earlierBuilds = before.filter((l) => l.kind === 'build');
+    const dueBuilds = due.filter((p) => idx.buildIds.has(p.id));
+    const prevBuilds = earlierBuilds.length ? (earlierBuilds[earlierBuilds.length - 1].builds ?? []) : [];
+    const previousBuilds = [...(callback ? [callback] : []), ...dueBuilds, ...prevBuilds.filter((b) => !b.slot && !dueBuilds.includes(b))];
+    // Decided when the lesson starts; a part already done keeps the count it was done under.
+    const midway = !!stored && stored.of > 1 && stored.done >= 1 && stored.done < stored.of;
+    const of = midway ? stored.of : o.part !== undefined && o.part > 1 ? Math.max(2, Math.floor(o.part)) : lessonSittings(lesson, { known, name: o.name });
+    const part = partOf(of);
+    const doneBuilds = new Set(idx.allPhrases.filter((p) => idx.buildIds.has(p.id) && !!state.cards[p.id]).map((p) => p.id));
+    const prev = lesson.phrases
+      .filter((w) => !!state.cards[w.id])
+      .sort((a, b) => (state.cards[b.id].introducedOn > state.cards[a.id].introducedOn ? 1 : state.cards[b.id].introducedOn < state.cards[a.id].introducedOn ? -1 : 0));
+    const exercises = buildPatternLesson(lesson, idx, { ...base, previousBuilds, known, part, parts: of, prev, doneBuilds, earlier });
+    return { exercises, part, of, pace };
+  }
+
+  const of = lessonSittings(lesson);
+  const part = partOf(of);
+  const exercises = buildLessonExercises(lesson, course, idx, { ...base, warmup: [...(callback ? [callback] : []), ...due], known, part, earlier });
+  return { exercises, part, of, pace };
 }
 
 // ---------- Mistakes are teaching moments ----------

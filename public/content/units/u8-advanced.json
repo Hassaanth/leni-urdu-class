@@ -187,9 +187,9 @@
           },
           {
             "who": "you",
-            "roman": "Haha, kyun?",
-            "urdu": "ہاہا، کیوں؟",
-            "en": "Haha, why?"
+            "roman": "Acha? Kyun?",
+            "urdu": "اچھا؟ کیوں؟",
+            "en": "Really? Why?"
           },
           {
             "who": "them",
@@ -199,9 +199,9 @@
           },
           {
             "who": "you",
-            "roman": "Lekin tum to unki aankhon ka tara ho!",
-            "urdu": "لیکن تم تو ان کی آنکھوں کا تارا ہو!",
-            "en": "But you're the apple of his eye!"
+            "roman": "Lekin tum Bilal bhai ki aankhon ka tara ho!",
+            "urdu": "لیکن تم بلال بھائی کی آنکھوں کا تارا ہو!",
+            "en": "But you're the apple of Bilal bhai's eye!"
           },
           {
             "who": "them",
@@ -238,7 +238,8 @@
           "roman": "phir",
           "urdu": "پھر",
           "accept": [
-            "fir"
+            "fir",
+            "pher"
           ],
           "kind": "word"
         },
@@ -340,15 +341,27 @@
             "mazay ki baat ye hai ki"
           ],
           "kind": "sentence"
+        },
+        {
+          "id": "p-maine-kaha",
+          "en": "I said...",
+          "roman": "Maine kaha...",
+          "urdu": "میں نے کہا...",
+          "accept": [
+            "main ne kaha",
+            "mene kaha"
+          ],
+          "note": "For someone else: \"Bilal ne kaha...\" = Bilal said... Uncle ne kaha = uncle said.",
+          "kind": "phrase"
         }
       ],
       "exercises": [
         {
           "type": "fill",
           "id": "x-story-fill-1",
-          "roman": "Main ghar ja raha tha. ___ barish shuru ho gayi!",
-          "urdu": "میں گھر جا رہا تھا۔ ___ بارش شروع ہو گئی!",
-          "en": "I was going home. Suddenly it started raining!",
+          "roman": "Main ghar ja raha tha. ___ barish ho gayi!",
+          "urdu": "میں گھر جا رہا تھا۔ ___ بارش ہو گئی!",
+          "en": "I was going home. Suddenly it rained!",
           "options": [
             "Achanak",
             "Lekin",
@@ -540,9 +553,9 @@
           "context": [
             {
               "speaker": "Uncle",
-              "roman": "Aaj kal ke bachche phone ke bina reh hi nahi sakte. Phone bilkul bure hain!",
-              "urdu": "آج کل کے بچے فون کے بغیر رہ ہی نہیں سکتے۔ فون بالکل برے ہیں!",
-              "en": "Kids these days can't live without phones. Phones are completely bad!"
+              "roman": "Aaj kal ke bachche phone ke baghair reh hi nahi sakte. Phone bohat buri cheez hai!",
+              "urdu": "آج کل کے بچے فون کے بغیر رہ ہی نہیں سکتے۔ فون بہت بری چیز ہے!",
+              "en": "Kids these days can't live without phones. Phones are a really bad thing!"
             }
           ],
           "prompt": "Disagree respectfully with an elder.",
@@ -558,9 +571,9 @@
               "en": "Absolutely not, you're wrong."
             },
             {
-              "roman": "Aap ki baat kisi had tak theek hai, lekin phone se bachche seekhte bhi hain.",
-              "urdu": "آپ کی بات کسی حد تک ٹھیک ہے، لیکن فون سے بچے سیکھتے بھی ہیں۔",
-              "en": "You're right to some extent, but children also learn from phones."
+              "roman": "Aap ki baat kisi had tak theek hai, lekin phone se hum Urdu bhi seekh sakte hain.",
+              "urdu": "آپ کی بات کسی حد تک ٹھیک ہے، لیکن فون سے ہم اردو بھی سیکھ سکتے ہیں۔",
+              "en": "You're right to some extent, but we can also learn Urdu from a phone."
             }
           ],
           "answer": 2,
@@ -599,18 +612,23 @@
           },
           {
             "who": "you",
-            "roman": "Baat yeh hai ke ek taraf mushkil hai, doosri taraf bohat mauqe hain.",
-            "urdu": "بات یہ ہے کہ ایک طرف مشکل ہے، دوسری طرف بہت موقعے ہیں۔",
-            "en": "The thing is, on one hand it's hard, on the other there are lots of opportunities."
+            "roman": "Baat yeh hai ke ek taraf mushkil hai, doosri taraf sab kuch qareeb hai.",
+            "urdu": "بات یہ ہے کہ ایک طرف مشکل ہے، دوسری طرف سب کچھ قریب ہے۔",
+            "en": "The thing is, on one hand it's hard, on the other everything is close by."
           },
           {
             "who": "them",
-            "roman": "Hmm, is par sochna parega. Shayad aap theek hain.",
-            "urdu": "ہمم، اس پر سوچنا پڑے گا۔ شاید آپ ٹھیک ہیں۔",
-            "en": "Hmm, I'll have to think about that. Maybe you're right."
+            "roman": "Hmm, is par sochna parega. Shayad aap theek keh rahe hain.",
+            "urdu": "ہمم، اس پر سوچنا پڑے گا۔ شاید آپ ٹھیک کہہ رہے ہیں۔",
+            "en": "Hmm, I'll have to think about that. Maybe you're right.",
+            "f": {
+              "roman": "Hmm, is par sochna parega. Shayad aap theek keh rahi hain.",
+              "urdu": "ہمم، اس پر سوچنا پڑے گا۔ شاید آپ ٹھیک کہہ رہی ہیں۔"
+            }
           }
         ]
-      }
+      },
+      "roleplayId": "c-story"
     }
   ],
   "host": "dada",

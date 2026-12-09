@@ -1,5 +1,714 @@
 [
   {
+    "id": "c-level1",
+    "level": 1,
+    "title": "Tea at Khala's",
+    "emoji": "🍵",
+    "context": "You drop in at Khala's house. She will not let you leave without tea and something to eat.",
+    "goal": "Answer Khala, accept tea, say how much sugar, choose your food, stop her filling your plate and say goodbye.",
+    "partner": {
+      "name": "Khala",
+      "role": "your aunt, your mum's sister",
+      "character": "khala"
+    },
+    "start": "n1",
+    "nodes": [
+      {
+        "id": "n1",
+        "line": {
+          "roman": "Beta!",
+          "urdu": "بیٹا!",
+          "en": "Dear!"
+        },
+        "choices": [
+          {
+            "roman": "Ji, Khala?",
+            "urdu": "جی، خالہ؟",
+            "en": "Yes, Khala?",
+            "quality": "best",
+            "feedback": "Just right. \"Ji\" is the polite way to answer when an elder calls you.",
+            "next": "n2"
+          },
+          {
+            "roman": "Ji?",
+            "urdu": "جی؟",
+            "en": "Yes?",
+            "quality": "ok",
+            "feedback": "Good. Adding her name, \"Ji, Khala?\", sounds warmer.",
+            "next": "n2"
+          },
+          {
+            "roman": "Khuda hafiz, Khala!",
+            "urdu": "خدا حافظ، خالہ!",
+            "en": "Goodbye, Khala!",
+            "quality": "wrong",
+            "feedback": "That is goodbye, and she has only just called you! Answer with \"Ji, Khala?\"."
+          }
+        ]
+      },
+      {
+        "id": "n2",
+        "line": {
+          "roman": "Chai? Garam chai?",
+          "urdu": "چائے؟ گرم چائے؟",
+          "en": "Tea? Hot tea?"
+        },
+        "choices": [
+          {
+            "roman": "Ji, zaroor! Shukriya.",
+            "urdu": "جی، ضرور! شکریہ۔",
+            "en": "Yes, definitely! Thank you.",
+            "quality": "best",
+            "feedback": "A warm yes. \"Zaroor\" = definitely.",
+            "next": "n3"
+          },
+          {
+            "roman": "Ji, chai.",
+            "urdu": "جی، چائے۔",
+            "en": "Yes, tea.",
+            "quality": "ok",
+            "feedback": "She understood. \"Ji, zaroor! Shukriya.\" is the warmer way to accept.",
+            "next": "n3"
+          },
+          {
+            "roman": "Koi baat nahi.",
+            "urdu": "کوئی بات نہیں۔",
+            "en": "No problem.",
+            "quality": "wrong",
+            "feedback": "\"Koi baat nahi\" means no problem. It does not answer an offer. To accept, say \"Ji, zaroor!\"."
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "line": {
+          "roman": "Cheeni?",
+          "urdu": "چینی؟",
+          "en": "Sugar?"
+        },
+        "choices": [
+          {
+            "roman": "Ji, kam cheeni, please.",
+            "urdu": "جی، کم چینی، پلیز۔",
+            "en": "Yes, a little sugar, please.",
+            "quality": "best",
+            "feedback": "\"Kam cheeni\" = less sugar. Just how to ask for it.",
+            "next": "n4"
+          },
+          {
+            "roman": "Cheeni nahi, shukriya.",
+            "urdu": "چینی نہیں، شکریہ۔",
+            "en": "No sugar, thank you.",
+            "quality": "ok",
+            "feedback": "Fine: no sugar for you. For just a little, say \"kam cheeni\".",
+            "next": "n4"
+          },
+          {
+            "roman": "Ji, mirch.",
+            "urdu": "جی، مرچ۔",
+            "en": "Yes, chilli.",
+            "quality": "wrong",
+            "feedback": "Mirch is chilli! In tea you want cheeni (sugar): \"Ji, kam cheeni.\""
+          }
+        ]
+      },
+      {
+        "id": "n4",
+        "line": {
+          "roman": "Beta, khaana? Biryani? Daal?",
+          "urdu": "بیٹا، کھانا؟ بریانی؟ دال؟",
+          "en": "Dear, some food? Biryani? Lentils?"
+        },
+        "choices": [
+          {
+            "roman": "Biryani, please. Shukriya!",
+            "urdu": "بریانی، پلیز۔ شکریہ!",
+            "en": "Biryani, please. Thank you!",
+            "quality": "best",
+            "feedback": "Clear and polite.",
+            "next": "n5"
+          },
+          {
+            "roman": "Daal.",
+            "urdu": "دال۔",
+            "en": "Lentils.",
+            "quality": "ok",
+            "feedback": "She understood. With an elder, add \"please\" or \"shukriya\".",
+            "next": "n5"
+          },
+          {
+            "roman": "Bill, please.",
+            "urdu": "بل، پلیز۔",
+            "en": "The bill, please.",
+            "quality": "wrong",
+            "feedback": "You are at your aunt's home, not in a restaurant! Choose a dish: \"Biryani, please.\""
+          }
+        ]
+      },
+      {
+        "id": "n5",
+        "line": {
+          "roman": "Yeh biryani... yeh roti... yeh daal...",
+          "urdu": "یہ بریانی... یہ روٹی... یہ دال...",
+          "en": "This biryani... this roti... these lentils..."
+        },
+        "note": "Khala keeps filling your plate. Hosts always do! You have had enough.",
+        "choices": [
+          {
+            "roman": "Bas, Khala, shukriya. Khaana mazedaar!",
+            "urdu": "بس، خالہ، شکریہ۔ کھانا مزیدار!",
+            "en": "That's enough, Khala, thank you. The food is tasty!",
+            "quality": "best",
+            "feedback": "\"Bas, shukriya\" stops her kindly, and every cook loves to hear \"mazedaar\".",
+            "next": "n6"
+          },
+          {
+            "roman": "Bas, bas!",
+            "urdu": "بس، بس!",
+            "en": "Enough, enough!",
+            "quality": "ok",
+            "feedback": "That works. \"Bas, shukriya\" is a little softer.",
+            "next": "n6"
+          },
+          {
+            "roman": "Ji, zaroor!",
+            "urdu": "جی، ضرور!",
+            "en": "Yes, definitely!",
+            "quality": "wrong",
+            "feedback": "That says yes, definitely, so she will keep serving! To stop her politely: \"Bas, shukriya.\""
+          }
+        ]
+      },
+      {
+        "id": "n6",
+        "line": {
+          "roman": "Acha, beta. Ghar?",
+          "urdu": "اچھا، بیٹا۔ گھر؟",
+          "en": "All right, dear. Off home?"
+        },
+        "note": "You get up to leave.",
+        "choices": [
+          {
+            "roman": "Ji, ghar. Shukriya, Khala! Khuda hafiz!",
+            "urdu": "جی، گھر۔ شکریہ، خالہ! خدا حافظ!",
+            "en": "Yes, home. Thank you, Khala! Goodbye!",
+            "quality": "best",
+            "feedback": "A lovely way to leave: thanks first, then \"Khuda hafiz\".",
+            "next": "end"
+          },
+          {
+            "roman": "Ji. Khuda hafiz!",
+            "urdu": "جی۔ خدا حافظ!",
+            "en": "Yes. Goodbye!",
+            "quality": "ok",
+            "feedback": "Good. Thanking her first is warmer: \"Shukriya, Khala!\"",
+            "next": "end"
+          },
+          {
+            "roman": "Suniye!",
+            "urdu": "سنیے!",
+            "en": "Excuse me!",
+            "quality": "wrong",
+            "feedback": "\"Suniye\" gets someone's attention. To leave, say \"Khuda hafiz\"."
+          }
+        ]
+      },
+      {
+        "id": "end",
+        "line": {
+          "roman": "Khuda hafiz, beta!",
+          "urdu": "خدا حافظ، بیٹا!",
+          "en": "Goodbye, dear!"
+        },
+        "end": "You got through tea at Khala's with single words: yes, thank you, a little sugar, enough, and goodbye."
+      }
+    ]
+  },
+  {
+    "id": "c-level2",
+    "level": 2,
+    "title": "At Chacha Rashid's shop",
+    "emoji": "🏪",
+    "context": "You walk into the corner shop. Chacha Rashid has something new to show you.",
+    "goal": "Answer his welcome, ask what it is and how much, bargain, pay and say goodbye.",
+    "partner": {
+      "name": "Chacha Rashid",
+      "role": "the shopkeeper on the corner",
+      "character": "rashid"
+    },
+    "start": "n1",
+    "nodes": [
+      {
+        "id": "n1",
+        "line": {
+          "roman": "Aaiye, aaiye!",
+          "urdu": "آئیے، آئیے!",
+          "en": "Come in, come in!"
+        },
+        "choices": [
+          {
+            "roman": "Ji, shukriya, uncle.",
+            "urdu": "جی، شکریہ، انکل۔",
+            "en": "Yes, thank you, uncle.",
+            "quality": "best",
+            "feedback": "Just right. \"Uncle\" is the polite way to speak to an older man.",
+            "next": "n2"
+          },
+          {
+            "roman": "Ji.",
+            "urdu": "جی۔",
+            "en": "Yes.",
+            "quality": "ok",
+            "feedback": "Fine. \"Ji, shukriya\" is friendlier.",
+            "next": "n2"
+          },
+          {
+            "roman": "Chaliye!",
+            "urdu": "چلیے!",
+            "en": "Let's go!",
+            "quality": "wrong",
+            "feedback": "\"Chaliye\" means let's go, and you have only just arrived! Thank him: \"Ji, shukriya.\""
+          }
+        ]
+      },
+      {
+        "id": "n2",
+        "line": {
+          "roman": "Yeh naya hai. Bohat acha hai!",
+          "urdu": "یہ نیا ہے۔ بہت اچھا ہے!",
+          "en": "This is new. It's very good!"
+        },
+        "note": "He holds up a box.",
+        "choices": [
+          {
+            "roman": "Yeh kya hai?",
+            "urdu": "یہ کیا ہے؟",
+            "en": "What is this?",
+            "quality": "best",
+            "feedback": "The question you will ask most in any shop.",
+            "next": "n3"
+          },
+          {
+            "roman": "Kya?",
+            "urdu": "کیا؟",
+            "en": "What?",
+            "quality": "ok",
+            "feedback": "He understood. The full question is \"Yeh kya hai?\"",
+            "next": "n3"
+          },
+          {
+            "roman": "Yeh kaun hai?",
+            "urdu": "یہ کون ہے؟",
+            "en": "Who is this?",
+            "quality": "wrong",
+            "feedback": "Kaun (who) is for people. For a thing, ask \"Yeh kya hai?\""
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "line": {
+          "roman": "Yeh pankha hai. Chhota hai, lekin bohat acha hai!",
+          "urdu": "یہ پنکھا ہے۔ چھوٹا ہے، لیکن بہت اچھا ہے!",
+          "en": "It's a fan. It's small, but it's very good!"
+        },
+        "choices": [
+          {
+            "roman": "Yeh kitne ka hai?",
+            "urdu": "یہ کتنے کا ہے؟",
+            "en": "How much is this?",
+            "quality": "best",
+            "feedback": "The way to ask a price.",
+            "next": "n4"
+          },
+          {
+            "roman": "Kitne rupay?",
+            "urdu": "کتنے روپے؟",
+            "en": "How many rupees?",
+            "quality": "ok",
+            "feedback": "Clear enough. \"Yeh kitne ka hai?\" is the usual way to ask.",
+            "next": "n4"
+          },
+          {
+            "roman": "Yeh kahan hai?",
+            "urdu": "یہ کہاں ہے؟",
+            "en": "Where is this?",
+            "quality": "wrong",
+            "feedback": "Kahan = where. You want the price: \"Yeh kitne ka hai?\""
+          }
+        ]
+      },
+      {
+        "id": "n4",
+        "line": {
+          "roman": "Sirf saadhe teen sau rupay.",
+          "urdu": "صرف ساڑھے تین سو روپے۔",
+          "en": "Only three hundred and fifty rupees."
+        },
+        "choices": [
+          {
+            "roman": "Saadhe teen sau? Bohat mehenga hai!",
+            "urdu": "ساڑھے تین سو؟ بہت مہنگا ہے!",
+            "en": "Three hundred and fifty? That's very expensive!",
+            "quality": "best",
+            "feedback": "You caught the price and started bargaining.",
+            "next": "n5"
+          },
+          {
+            "roman": "Mehenga hai.",
+            "urdu": "مہنگا ہے۔",
+            "en": "It's expensive.",
+            "quality": "ok",
+            "feedback": "That works. Saying the price back shows you understood it: \"Saadhe teen sau?\"",
+            "next": "n5"
+          },
+          {
+            "roman": "Bohat sasta hai!",
+            "urdu": "بہت سستا ہے!",
+            "en": "That's very cheap!",
+            "quality": "wrong",
+            "feedback": "Sasta = cheap. He will never lower the price now! Say \"Bohat mehenga hai!\""
+          }
+        ]
+      },
+      {
+        "id": "n5",
+        "line": {
+          "roman": "Acha, acha. Dhai sau. Theek hai?",
+          "urdu": "اچھا، اچھا۔ ڈھائی سو۔ ٹھیک ہے؟",
+          "en": "All right, all right. Two hundred and fifty. Okay?"
+        },
+        "choices": [
+          {
+            "roman": "Theek hai. Yeh lijiye.",
+            "urdu": "ٹھیک ہے۔ یہ لیجیے۔",
+            "en": "Okay. Here you are.",
+            "quality": "best",
+            "feedback": "\"Yeh lijiye\" is what you say as you hand over the money.",
+            "next": "n6"
+          },
+          {
+            "roman": "Ji, theek hai.",
+            "urdu": "جی، ٹھیک ہے۔",
+            "en": "Yes, okay.",
+            "quality": "ok",
+            "feedback": "Agreed. As you pay, say \"Yeh lijiye\".",
+            "next": "n6"
+          },
+          {
+            "roman": "Dedh sau? Theek hai.",
+            "urdu": "ڈیڑھ سو؟ ٹھیک ہے۔",
+            "en": "A hundred and fifty? Okay.",
+            "quality": "wrong",
+            "feedback": "Dedh sau is 150. He said dhai sau: 250."
+          }
+        ]
+      },
+      {
+        "id": "n6",
+        "line": {
+          "roman": "Shukriya! Aur kuch?",
+          "urdu": "شکریہ! اور کچھ؟",
+          "en": "Thank you! Anything else?"
+        },
+        "choices": [
+          {
+            "roman": "Nahi, bas. Shukriya, uncle. Khuda hafiz!",
+            "urdu": "نہیں، بس۔ شکریہ، انکل۔ خدا حافظ!",
+            "en": "No, that's all. Thank you, uncle. Goodbye!",
+            "quality": "best",
+            "feedback": "A polite finish.",
+            "next": "end"
+          },
+          {
+            "roman": "Bas. Khuda hafiz!",
+            "urdu": "بس۔ خدا حافظ!",
+            "en": "That's all. Goodbye!",
+            "quality": "ok",
+            "feedback": "Fine. A \"shukriya\" on the way out is friendlier.",
+            "next": "end"
+          },
+          {
+            "roman": "Aaiye, baithiye!",
+            "urdu": "آئیے، بیٹھیے!",
+            "en": "Come in, sit down!",
+            "quality": "wrong",
+            "feedback": "That is what a host says to a guest. To finish: \"Nahi, bas. Shukriya.\""
+          }
+        ]
+      },
+      {
+        "id": "end",
+        "line": {
+          "roman": "Khuda hafiz! Phir aaiye!",
+          "urdu": "خدا حافظ! پھر آئیے!",
+          "en": "Goodbye! Come again!"
+        },
+        "end": "You asked what something was, caught the price, bargained it down and paid."
+      }
+    ]
+  },
+  {
+    "id": "c-level3",
+    "level": 3,
+    "title": "Meeting a neighbour",
+    "emoji": "🏘️",
+    "context": "Outside Khala's house, her neighbour stops to talk. He is friendly and he talks fast.",
+    "goal": "Say who you are and where you live, ask him to repeat, say where you need to go, where you were yesterday and what you will do tomorrow.",
+    "partner": {
+      "name": "Tariq",
+      "role": "Khala's neighbour",
+      "character": "townman"
+    },
+    "start": "n1",
+    "nodes": [
+      {
+        "id": "n1",
+        "line": {
+          "roman": "Suniye! Main Tariq hoon. Aap kaise hain? Aap ka naam kya hai?",
+          "urdu": "سنیے! میں طارق ہوں۔ آپ کیسے ہیں؟ آپ کا نام کیا ہے؟",
+          "en": "Excuse me! I'm Tariq. How are you? What is your name?",
+          "f": {
+            "roman": "Suniye! Main Tariq hoon. Aap kaisi hain? Aap ka naam kya hai?",
+            "urdu": "سنیے! میں طارق ہوں۔ آپ کیسی ہیں؟ آپ کا نام کیا ہے؟"
+          }
+        },
+        "choices": [
+          {
+            "roman": "Main theek hoon, shukriya. Mera naam {name} hai.",
+            "urdu": "میں ٹھیک ہوں، شکریہ۔ میرا نام {name} ہے۔",
+            "en": "I'm fine, thank you. My name is {name}.",
+            "quality": "best",
+            "feedback": "You answered both of his questions.",
+            "next": "n2"
+          },
+          {
+            "roman": "Mera naam {name} hai.",
+            "urdu": "میرا نام {name} ہے۔",
+            "en": "My name is {name}.",
+            "quality": "ok",
+            "feedback": "Good. He also asked how you are: \"Main theek hoon.\"",
+            "next": "n2"
+          },
+          {
+            "roman": "Aap ka naam {name} hai.",
+            "urdu": "آپ کا نام {name} ہے۔",
+            "en": "Your name is {name}.",
+            "quality": "wrong",
+            "feedback": "\"Aap ka naam\" is your name, said to him. For your own name: \"Mera naam ... hai.\""
+          }
+        ]
+      },
+      {
+        "id": "n2",
+        "line": {
+          "roman": "Bohat acha! Aap kahan se hain? Aur kahan rehte hain?",
+          "urdu": "بہت اچھا! آپ کہاں سے ہیں؟ اور کہاں رہتے ہیں؟",
+          "en": "Very good! Where are you from? And where do you live?",
+          "f": {
+            "roman": "Bohat acha! Aap kahan se hain? Aur kahan rehti hain?",
+            "urdu": "بہت اچھا! آپ کہاں سے ہیں؟ اور کہاں رہتی ہیں؟"
+          }
+        },
+        "choices": [
+          {
+            "roman": "Main London se hoon, lekin abhi Lahore mein rehta hoon.",
+            "urdu": "میں لندن سے ہوں، لیکن ابھی لاہور میں رہتا ہوں۔",
+            "en": "I'm from London, but right now I live in Lahore.",
+            "f": {
+              "roman": "Main London se hoon, lekin abhi Lahore mein rehti hoon.",
+              "urdu": "میں لندن سے ہوں، لیکن ابھی لاہور میں رہتی ہوں۔"
+            },
+            "quality": "best",
+            "feedback": "Two answers joined with \"lekin\". Swap in your own cities any time.",
+            "next": "n3"
+          },
+          {
+            "roman": "Main London se hoon.",
+            "urdu": "میں لندن سے ہوں۔",
+            "en": "I'm from London.",
+            "quality": "ok",
+            "feedback": "Good. He also asked where you live: \"Main Lahore mein rehta hoon\" (a woman says \"rehti hoon\").",
+            "next": "n3"
+          },
+          {
+            "roman": "Main London mein hoon.",
+            "urdu": "میں لندن میں ہوں۔",
+            "en": "I'm in London.",
+            "quality": "wrong",
+            "feedback": "Mein = in. He asked where you are from: \"Main London se hoon.\""
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "line": {
+          "roman": "Acha, London! Aap abhi kahan ja rahe hain? Aap ko kahan jaana hai? Dukaan, bazaar ya bank?",
+          "urdu": "اچھا، لندن! آپ ابھی کہاں جا رہے ہیں؟ آپ کو کہاں جانا ہے؟ دکان، بازار یا بینک؟",
+          "en": "Oh, London! Where are you going right now? Where do you need to go? The shop, the market or the bank?",
+          "f": {
+            "roman": "Acha, London! Aap abhi kahan ja rahi hain? Aap ko kahan jaana hai? Dukaan, bazaar ya bank?",
+            "urdu": "اچھا، لندن! آپ ابھی کہاں جا رہی ہیں؟ آپ کو کہاں جانا ہے؟ دکان، بازار یا بینک؟"
+          }
+        },
+        "note": "He says all of this very fast.",
+        "choices": [
+          {
+            "roman": "Mujhe samajh nahi aaya. Dobara boliye, please.",
+            "urdu": "مجھے سمجھ نہیں آیا۔ دوبارہ بولیے، پلیز۔",
+            "en": "I didn't understand. Please say it again.",
+            "quality": "best",
+            "feedback": "Honest and polite: the most useful thing you can say.",
+            "next": "n4"
+          },
+          {
+            "roman": "Aahista boliye.",
+            "urdu": "آہستہ بولیے۔",
+            "en": "Please speak slowly.",
+            "quality": "ok",
+            "feedback": "That works. Adding \"Mujhe samajh nahi aaya\" tells him why.",
+            "next": "n4"
+          },
+          {
+            "roman": "Ji haan.",
+            "urdu": "جی ہاں۔",
+            "en": "Yes.",
+            "quality": "wrong",
+            "feedback": "He asked where, so \"yes\" does not answer it. If it was too fast, say \"Mujhe samajh nahi aaya.\""
+          }
+        ]
+      },
+      {
+        "id": "n4",
+        "line": {
+          "roman": "Aap... ko... kahan... jaana... hai?",
+          "urdu": "آپ... کو... کہاں... جانا... ہے؟",
+          "en": "Where... do... you... need... to go?"
+        },
+        "choices": [
+          {
+            "roman": "Mujhe bazaar jaana hai. Bazaar kahan hai?",
+            "urdu": "مجھے بازار جانا ہے۔ بازار کہاں ہے؟",
+            "en": "I need to go to the market. Where is the market?",
+            "quality": "best",
+            "feedback": "You answered, and asked your own question back.",
+            "next": "n5"
+          },
+          {
+            "roman": "Mujhe bazaar jaana hai.",
+            "urdu": "مجھے بازار جانا ہے۔",
+            "en": "I need to go to the market.",
+            "quality": "ok",
+            "feedback": "Correct. You can also ask him the way: \"Bazaar kahan hai?\"",
+            "next": "n5"
+          },
+          {
+            "roman": "Mujhe bazaar pasand hai.",
+            "urdu": "مجھے بازار پسند ہے۔",
+            "en": "I like the market.",
+            "quality": "wrong",
+            "feedback": "\"Pasand hai\" = I like it. To say where you need to go: \"Mujhe bazaar jaana hai.\""
+          }
+        ]
+      },
+      {
+        "id": "n5",
+        "line": {
+          "roman": "Bazaar wahan hai. Main kal wahan tha. Kya aap bhi kal bazaar mein the?",
+          "urdu": "بازار وہاں ہے۔ میں کل وہاں تھا۔ کیا آپ بھی کل بازار میں تھے؟",
+          "en": "The market is over there. I was there yesterday. Were you at the market yesterday too?",
+          "f": {
+            "roman": "Bazaar wahan hai. Main kal wahan tha. Kya aap bhi kal bazaar mein thin?",
+            "urdu": "بازار وہاں ہے۔ میں کل وہاں تھا۔ کیا آپ بھی کل بازار میں تھیں؟"
+          }
+        },
+        "choices": [
+          {
+            "roman": "Ji nahi, main kal ghar mein tha.",
+            "urdu": "جی نہیں، میں کل گھر میں تھا۔",
+            "en": "No, I was at home yesterday.",
+            "f": {
+              "roman": "Ji nahi, main kal ghar mein thi.",
+              "urdu": "جی نہیں، میں کل گھر میں تھی۔"
+            },
+            "quality": "best",
+            "feedback": "\"Tha\" puts it in the past (a woman says \"thi\").",
+            "next": "n6"
+          },
+          {
+            "roman": "Ji nahi.",
+            "urdu": "جی نہیں۔",
+            "en": "No.",
+            "quality": "ok",
+            "feedback": "Fine. You can add where you were: \"Main kal ghar mein tha\" (a woman says \"thi\").",
+            "next": "n6"
+          },
+          {
+            "roman": "Ji nahi, main kal ghar mein hoon.",
+            "urdu": "جی نہیں، میں کل گھر میں ہوں۔",
+            "en": "No, I am at home yesterday.",
+            "quality": "wrong",
+            "feedback": "Hoon is for now. For yesterday use tha (a woman says thi): \"Main kal ghar mein tha.\""
+          }
+        ]
+      },
+      {
+        "id": "n6",
+        "line": {
+          "roman": "Kal hum sab bazaar jayenge. Mere paas gaari hai. Kya aap bhi aayenge?",
+          "urdu": "کل ہم سب بازار جائیں گے۔ میرے پاس گاڑی ہے۔ کیا آپ بھی آئیں گے؟",
+          "en": "Tomorrow we are all going to the market. I have a car. Will you come too?",
+          "f": {
+            "roman": "Kal hum sab bazaar jayenge. Mere paas gaari hai. Kya aap bhi aayengi?",
+            "urdu": "کل ہم سب بازار جائیں گے۔ میرے پاس گاڑی ہے۔ کیا آپ بھی آئیں گی؟"
+          }
+        },
+        "choices": [
+          {
+            "roman": "Ji haan, zaroor aaunga. Phir milenge, Khuda hafiz!",
+            "urdu": "جی ہاں، ضرور آؤں گا۔ پھر ملیں گے، خدا حافظ!",
+            "en": "Yes, I'll definitely come. See you again, goodbye!",
+            "f": {
+              "roman": "Ji haan, zaroor aaungi. Phir milenge, Khuda hafiz!",
+              "urdu": "جی ہاں، ضرور آؤں گی۔ پھر ملیں گے، خدا حافظ!"
+            },
+            "quality": "best",
+            "feedback": "A promise for tomorrow and a warm goodbye.",
+            "next": "end"
+          },
+          {
+            "roman": "Zaroor! Khuda hafiz!",
+            "urdu": "ضرور! خدا حافظ!",
+            "en": "Definitely! Goodbye!",
+            "quality": "ok",
+            "feedback": "Good. The full promise is \"Zaroor aaunga\" (a woman says \"aaungi\").",
+            "next": "end"
+          },
+          {
+            "roman": "Ji haan, main kal bazaar gaya.",
+            "urdu": "جی ہاں، میں کل بازار گیا۔",
+            "en": "Yes, I went to the market yesterday.",
+            "f": {
+              "roman": "Ji haan, main kal bazaar gayi.",
+              "urdu": "جی ہاں، میں کل بازار گئی۔"
+            },
+            "quality": "wrong",
+            "feedback": "Gaya is the past: I went. For tomorrow say \"aaunga\" (a woman says \"aaungi\")."
+          }
+        ]
+      },
+      {
+        "id": "end",
+        "line": {
+          "roman": "Bohat acha! Kal milenge. Khuda hafiz!",
+          "urdu": "بہت اچھا! کل ملیں گے۔ خدا حافظ!",
+          "en": "Very good! See you tomorrow. Goodbye!"
+        },
+        "end": "You held a whole conversation in sentences: who you are, where you live, where you need to go, yesterday and tomorrow."
+      }
+    ]
+  },
+  {
     "id": "c-first-meeting",
     "level": 4,
     "title": "Meeting someone new",
@@ -344,6 +1053,11 @@
             "roman": "garam",
             "urdu": "گرم",
             "en": "hot"
+          },
+          {
+            "roman": "mazay ki",
+            "urdu": "مزے کی",
+            "en": "delicious (for chai)"
           }
         ],
         "choices": [
@@ -573,6 +1287,11 @@
             "roman": "laana",
             "urdu": "لانا",
             "en": "to bring"
+          },
+          {
+            "roman": "karahi",
+            "urdu": "کڑاہی",
+            "en": "karahi (a curry dish)"
           }
         ],
         "choices": [
@@ -626,6 +1345,18 @@
           "urdu": "جی۔ اور کچھ؟ پینے کے لیے؟",
           "en": "Sure. Anything else? Something to drink?"
         },
+        "newWords": [
+          {
+            "roman": "paani ki bottle",
+            "urdu": "پانی کی بوتل",
+            "en": "a bottle of water"
+          },
+          {
+            "roman": "khaane ke baad",
+            "urdu": "کھانے کے بعد",
+            "en": "after the meal"
+          }
+        ],
         "choices": [
           {
             "roman": "Ek paani ki bottle, aur khaane ke baad chai.",
@@ -636,9 +1367,9 @@
             "next": "n3"
           },
           {
-            "roman": "Bas, itna hi.",
-            "urdu": "بس، اتنا ہی۔",
-            "en": "That's all.",
+            "roman": "Nahi, bas. Shukriya.",
+            "urdu": "نہیں، بس۔ شکریہ۔",
+            "en": "No, that's all. Thank you.",
             "quality": "ok",
             "feedback": "Perfectly fine.",
             "next": "n3"
@@ -704,6 +1435,13 @@
           "urdu": "جی، بل آٹھ سو روپے ہے۔",
           "en": "The bill is eight hundred rupees."
         },
+        "newWords": [
+          {
+            "roman": "chalta hai",
+            "urdu": "چلتا ہے",
+            "en": "works / is accepted"
+          }
+        ],
         "choices": [
           {
             "roman": "Yeh lijiye. Bohat shukriya!",
@@ -714,11 +1452,11 @@
             "next": "end"
           },
           {
-            "roman": "Kya aap card lete hain?",
-            "urdu": "کیا آپ کارڈ لیتے ہیں؟",
-            "en": "Do you take card?",
+            "roman": "Kya card chalta hai?",
+            "urdu": "کیا کارڈ چلتا ہے؟",
+            "en": "Can I pay by card?",
             "quality": "best",
-            "feedback": "Good practical question.",
+            "feedback": "Good practical question. \"Chalta hai\" = it works, it is accepted.",
             "next": "n6"
           }
         ]
@@ -776,7 +1514,7 @@
         "choices": [
           {
             "roman": "Mujhe ek kurta chahiye.",
-            "urdu": "مجھے ایک کرتا چاہیے۔",
+            "urdu": "مجھے ایک کُرتا چاہیے۔",
             "en": "I need a kurta.",
             "quality": "best",
             "feedback": "Clear and direct.",
@@ -795,7 +1533,7 @@
         "id": "n2",
         "line": {
           "roman": "Yeh dekhiye, bohat acha kurta hai.",
-          "urdu": "یہ دیکھیے، بہت اچھا کرتا ہے۔",
+          "urdu": "یہ دیکھیے، بہت اچھا کُرتا ہے۔",
           "en": "Look at this one, it's a very nice kurta."
         },
         "choices": [
@@ -1163,24 +1901,20 @@
         ],
         "choices": [
           {
-            "roman": "Nahi, bilkul nahi. Raasta aasaan tha.",
-            "urdu": "نہیں، بالکل نہیں۔ راستہ آسان تھا۔",
-            "en": "No, not at all. The way was easy.",
+            "roman": "Ji nahi, koi mushkil nahi hui.",
+            "urdu": "جی نہیں، کوئی مشکل نہیں ہوئی۔",
+            "en": "No, no trouble at all.",
             "quality": "best",
-            "feedback": "Smooth answer.",
+            "feedback": "Smooth answer: you used her own word, mushkil.",
             "next": "n3"
           },
           {
-            "roman": "Thori si. Pehle main ghalat gali mein chala gaya!",
-            "urdu": "تھوڑی سی۔ پہلے میں غلط گلی میں چلا گیا!",
-            "en": "A little. At first I went into the wrong street!",
+            "roman": "Thori mushkil hui, lekin koi baat nahi.",
+            "urdu": "تھوڑی مشکل ہوئی، لیکن کوئی بات نہیں۔",
+            "en": "A little trouble, but never mind.",
             "quality": "best",
             "feedback": "A friendly, honest answer.",
-            "next": "n3",
-            "f": {
-              "roman": "Thori si. Pehle main ghalat gali mein chali gayi!",
-              "urdu": "تھوڑی سی۔ پہلے میں غلط گلی میں چلی گئی!"
-            }
+            "next": "n3"
           },
           {
             "roman": "Mubarak ho!",
@@ -1256,9 +1990,9 @@
         },
         "choices": [
           {
-            "roman": "Wah, bohat mazay ke hain!",
-            "urdu": "واہ، بہت مزے کے ہیں!",
-            "en": "Wonderful, they're delicious!",
+            "roman": "Bohat mazay ke hain! Shukriya.",
+            "urdu": "بہت مزے کے ہیں! شکریہ۔",
+            "en": "They're delicious! Thank you.",
             "quality": "best",
             "feedback": "\"Mazay ke\" — plural, to match samosay.",
             "next": "n5"
@@ -1358,11 +2092,11 @@
         },
         "choices": [
           {
-            "roman": "Abhi koi plan nahi. Tum batao?",
-            "urdu": "ابھی کوئی پلان نہیں۔ تم بتاؤ؟",
+            "roman": "Abhi koi plan nahi. Tum sunao?",
+            "urdu": "ابھی کوئی پلان نہیں۔ تم سناؤ؟",
             "en": "No plans yet. What about you?",
             "quality": "best",
-            "feedback": "\"Tum batao\" — informal, right for a friend.",
+            "feedback": "\"Tum sunao\" — informal, right for a friend.",
             "next": "n2"
           },
           {
@@ -1387,6 +2121,11 @@
             "roman": "bahar",
             "urdu": "باہر",
             "en": "outside / out"
+          },
+          {
+            "roman": "zabardast",
+            "urdu": "زبردست",
+            "en": "awesome"
           }
         ],
         "choices": [
@@ -1447,21 +2186,21 @@
         },
         "choices": [
           {
-            "roman": "Perfect! Main intezaar karunga.",
-            "urdu": "پرفیکٹ! میں انتظار کروں گا۔",
-            "en": "Perfect! I'll wait for you.",
+            "roman": "Theek hai! Main intezaar karunga.",
+            "urdu": "ٹھیک ہے! میں انتظار کروں گا۔",
+            "en": "Okay! I'll wait for you.",
             "quality": "best",
             "feedback": "Friendly and clear.",
             "next": "n4",
             "f": {
-              "roman": "Perfect! Main intezaar karungi.",
-              "urdu": "پرفیکٹ! میں انتظار کروں گی۔"
+              "roman": "Theek hai! Main intezaar karungi.",
+              "urdu": "ٹھیک ہے! میں انتظار کروں گی۔"
             }
           },
           {
-            "roman": "Paanch baje? Thora late, chhe baje?",
-            "urdu": "پانچ بجے؟ تھوڑا لیٹ، چھ بجے؟",
-            "en": "Five? A bit later, six?",
+            "roman": "Paanch baje? Chhe baje theek hai?",
+            "urdu": "پانچ بجے؟ چھ بجے ٹھیک ہے؟",
+            "en": "Five? Is six okay?",
             "quality": "best",
             "feedback": "Good negotiation.",
             "next": "n4"
@@ -1581,6 +2320,11 @@
             "roman": "aaj kal",
             "urdu": "آج کل",
             "en": "these days"
+          },
+          {
+            "roman": "chal raha hai",
+            "urdu": "چل رہا ہے",
+            "en": "is going"
           }
         ],
         "choices": [
@@ -1610,9 +2354,9 @@
         },
         "choices": [
           {
-            "roman": "Haha, sach mein? Kya hua?",
-            "urdu": "ہاہا، سچ میں؟ کیا ہوا؟",
-            "en": "Haha, really? What happened?",
+            "roman": "Acha, sach mein? Kya hua?",
+            "urdu": "اچھا، سچ میں؟ کیا ہوا؟",
+            "en": "Oh, really? What happened?",
             "quality": "best",
             "feedback": "Showing interest keeps her talking — great listening practice.",
             "next": "n4"
@@ -1639,6 +2383,11 @@
             "roman": "khair",
             "urdu": "خیر",
             "en": "anyway"
+          },
+          {
+            "roman": "practice karna",
+            "urdu": "پریکٹس کرنا",
+            "en": "to practise"
           }
         ],
         "choices": [
@@ -1673,12 +2422,16 @@
         },
         "choices": [
           {
-            "roman": "Haan, zaroor! Mazaa aayega.",
-            "urdu": "ہاں، ضرور! مزہ آئے گا۔",
-            "en": "Yes, definitely! It'll be fun.",
+            "roman": "Haan, zaroor aaunga!",
+            "urdu": "ہاں، ضرور آؤں گا!",
+            "en": "Yes, I'll definitely come!",
             "quality": "best",
             "feedback": "Perfect.",
-            "next": "end"
+            "next": "end",
+            "f": {
+              "roman": "Haan, zaroor aaungi!",
+              "urdu": "ہاں، ضرور آؤں گی!"
+            }
           }
         ]
       },
@@ -1797,6 +2550,16 @@
             "roman": "chhorna",
             "urdu": "چھوڑنا",
             "en": "to leave"
+          },
+          {
+            "roman": "unse",
+            "urdu": "ان سے",
+            "en": "to him / to her (respectful)"
+          },
+          {
+            "roman": "kar lein",
+            "urdu": "کر لیں",
+            "en": "please do (polite)"
           }
         ],
         "choices": [
@@ -1866,6 +2629,13 @@
           "urdu": "جی، آپ کا نمبر؟",
           "en": "And your number?"
         },
+        "newWords": [
+          {
+            "roman": "unke paas",
+            "urdu": "ان کے پاس",
+            "en": "he / she has (respectful)"
+          }
+        ],
         "choices": [
           {
             "roman": "Unke paas mera number hai. Shukriya!",
@@ -1941,6 +2711,13 @@
           "urdu": "اچھا؟ آپ نے تو مارکیٹ کہا تھا!",
           "en": "Really? You said market!"
         },
+        "newWords": [
+          {
+            "roman": "le jaana",
+            "urdu": "لے جانا",
+            "en": "to take (someone somewhere)"
+          }
+        ],
         "choices": [
           {
             "roman": "Galti ho gayi, maazrat. Kya aap mujhe hotel le ja sakte hain?",
@@ -2111,9 +2888,9 @@
         },
         "choices": [
           {
-            "roman": "Acha, suno. Pata hai kya hua?",
-            "urdu": "اچھا، سنو۔ پتا ہے کیا ہوا؟",
-            "en": "Okay, listen. You know what happened?",
+            "roman": "Acha, acha. Pata hai kya hua?",
+            "urdu": "اچھا، اچھا۔ پتا ہے کیا ہوا؟",
+            "en": "Okay, okay. You know what happened?",
             "quality": "best",
             "feedback": "Here we go.",
             "next": "n2"
@@ -2132,6 +2909,16 @@
             "roman": "kharab",
             "urdu": "خراب",
             "en": "broken / bad"
+          },
+          {
+            "roman": "nikle",
+            "urdu": "نکلے",
+            "en": "set off"
+          },
+          {
+            "roman": "raaste mein",
+            "urdu": "راستے میں",
+            "en": "on the way"
           }
         ],
         "choices": [
@@ -2148,10 +2935,27 @@
       {
         "id": "n3",
         "line": {
-          "roman": "Oh no! Phir?",
-          "urdu": "اوہ نو! پھر؟",
-          "en": "Oh no! Then what?"
+          "roman": "Oh! Phir?",
+          "urdu": "اوہ! پھر؟",
+          "en": "Oh! Then what?"
         },
+        "newWords": [
+          {
+            "roman": "shuru",
+            "urdu": "شروع",
+            "en": "start"
+          },
+          {
+            "roman": "do ghante",
+            "urdu": "دو گھنٹے",
+            "en": "two hours"
+          },
+          {
+            "roman": "wapas",
+            "urdu": "واپس",
+            "en": "back"
+          }
+        ],
         "choices": [
           {
             "roman": "Phir achanak barish shuru ho gayi, aur hum do ghante intezaar karte rahe.",
@@ -2183,6 +2987,21 @@
             "roman": "muft",
             "urdu": "مفت",
             "en": "free (no cost)"
+          },
+          {
+            "roman": "chai wale",
+            "urdu": "چائے والے",
+            "en": "tea seller"
+          },
+          {
+            "roman": "hamein",
+            "urdu": "ہمیں",
+            "en": "us / to us"
+          },
+          {
+            "roman": "pilayi",
+            "urdu": "پلائی",
+            "en": "gave to drink"
           }
         ],
         "choices": [

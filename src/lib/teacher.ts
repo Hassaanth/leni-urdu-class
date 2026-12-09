@@ -48,11 +48,26 @@ export function pick<T>(lines: readonly T[], seed: number, key: string): T {
   return lines[hash(`${seed}|${key}`) % lines.length];
 }
 
-/** Fills {name}/{word}/{en}/{n}/{partner}/{chosen}/{chosenEn}. With no name, ", {name}" simply drops out. */
+/** A word or phrase as it sits inside one of Leni's sentences: without its own closing . ! ? or dots. */
+export function bare(s: string): string {
+  return s.replace(/[\s.!?…]+$/u, '');
+}
+
+/** The slots that hold a word, a phrase or a meaning: they lose their closing punctuation. */
+const BARE_SLOTS = new Set(['word', 'chosen', 'chosenEn', 'en']);
+
+/**
+ * Fills {name}/{word}/{en}/{n}/{partner}/{chosen}/{chosenEn}. With no name, ", {name}" simply
+ * drops out. A phrase goes in without its own closing punctuation, so a line never reads
+ * "kya hai?. Say it with me."
+ */
 export function fill(t: string, vars: Record<string, string | number | undefined>): string {
   let out = t;
   if (!vars.name) out = out.replace(/,? ?\{name\}/g, '');
-  return out.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ''));
+  return out.replace(/\{(\w+)\}/g, (_, k: string) => {
+    const v = vars[k] ?? '';
+    return BARE_SLOTS.has(k) && typeof v === 'string' ? bare(v) : String(v);
+  });
 }
 
 // ---------- Line bank ----------
@@ -160,6 +175,16 @@ export const LINES = {
     'Stretch time: put the Urdu together from the tiles.',
     'This one is a step up. Take your time with it.',
   ],
+  /** Tap the pairs with words from earlier lessons (in every word lesson). */
+  old: 'Old friends. Match them before we go on.',
+  /** The first step of part 2 or later of a lesson. */
+  partOpen: 'Part {n}. First a quick check of last time.',
+  /** On the results screen after a part that is not the last. */
+  partDone: 'Part {n} done. Part {next} picks up where we stopped.',
+  /** A tip inside a word lesson. */
+  tipWords: 'One quick thing before the next word.',
+  /** The first step of today's review. */
+  reviewOpen: "Today's review. Match the ones you know, then a few on their own.",
   /** The first step of a unit review. */
   unitReview: [
     "Unit review. Let's see what has stuck.",
@@ -169,6 +194,9 @@ export const LINES = {
 } as const;
 
 const has = (id: string, key: string) => id.includes(`:${key}:`) || id.endsWith(`:${key}`);
+/** The part of a lesson a step belongs to (ids of part 2 and later carry ':p2:'). */
+const PART_RE = /:p(\d+):/;
+const partOfId = (id: string) => Number(PART_RE.exec(id)?.[1] ?? 1);
 const VERB_LAST = new Set(['hoon', 'hai', 'hain']);
 
 /** What Leni says before a step. */
@@ -197,12 +225,16 @@ export function teacherLine(ex: Exercise, ctx: TeacherCtx): string {
       if (has(k, 'review')) return LINES.review;
       return ex.optionsAreRoman ? LINES.mcqRoman : LINES.mcqMeaning;
     case 'listen':
+      if (has(k, 'prev')) return fill(LINES.partOpen, { n: partOfId(k) });
       if (has(k, 'known')) return LINES.known;
       if (has(k, 'warm')) return LINES.warm;
       if (has(k, 'review')) return LINES.review;
       if (has(k, 'hear') || ex.optionEmoji) return pick(LINES.hear, ctx.seed, k);
       return pick(LINES.listen, ctx.seed, k);
     case 'match':
+      if (has(k, 'old')) return LINES.old;
+      if (has(k, 'prev')) return fill(LINES.partOpen, { n: partOfId(k) });
+      if (k.startsWith('review:pairs:0')) return LINES.reviewOpen;
       if (has(k, 'known')) return LINES.known;
       return ctx.lessonKind === 'words' ? LINES.matchWords : LINES.match;
     case 'order': {
@@ -216,7 +248,7 @@ export function teacherLine(ex: Exercise, ctx: TeacherCtx): string {
       return pick(LINES.complete, ctx.seed, k);
     case 'say':
       if (has(k, 'warm')) return LINES.warm;
-      if (has(k, 'final') || has(k, 'recall')) return LINES.sayRecall;
+      if (has(k, 'final') || has(k, 'recall') || has(k, 'known-say')) return LINES.sayRecall;
       return LINES.say;
     case 'translate':
       return LINES.translate;
@@ -231,7 +263,7 @@ export function teacherLine(ex: Exercise, ctx: TeacherCtx): string {
     case 'readAloud':
       return LINES.readAloud;
     case 'tip':
-      return LINES.tip;
+      return ctx.lessonKind === 'words' ? LINES.tipWords : LINES.tip;
     case 'pattern':
       return LINES.pattern;
     case 'dialogue':
@@ -298,6 +330,11 @@ export function mistakeLine(m: { word?: string; en?: string; chosen?: { roman?: 
   if (c?.roman && c.en && c.roman.toLowerCase() !== m.word.toLowerCase())
     return fill(LINES.mistakeChosen, { word: m.word, chosen: c.roman, chosenEn: c.en });
   return fill(pick(LINES.mistake, m.seed, key), { word: m.word });
+}
+
+/** Leni's line on the results screen after a part of a lesson that is not its last. */
+export function partDoneLine(part: number): string {
+  return fill(LINES.partDone, { n: part, next: part + 1 });
 }
 
 /** Spoken-praise moments: a streak of 3, 5, 8, then every 5th. */

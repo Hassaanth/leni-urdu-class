@@ -45,7 +45,9 @@
           "urdu": "میں چائے پی رہا ہوں۔",
           "accept": [
             "main chai pi raha hoon",
-            "main chai pee raha hun"
+            "main chai pee raha hun",
+            "main chay pee raha hoon",
+            "main chae pee raha hoon"
           ],
           "genderVariants": {
             "masculine": {
@@ -91,7 +93,9 @@
           "urdu": "میں روز چائے پیتا ہوں۔",
           "accept": [
             "main roz chai pita hoon",
-            "main rozana chai peeta hoon"
+            "main rozana chai peeta hoon",
+            "main roz chay peeta hoon",
+            "main roz chae peeta hoon"
           ],
           "genderVariants": {
             "masculine": {
@@ -299,7 +303,8 @@
             "explain": "\"Gaya tha\" for men, \"gayi thi\" for women.",
             "by": "speaker"
           },
-          "kind": "sentence"
+          "kind": "sentence",
+          "note": "Gaya = went. Gaya tha = had gone / went (and came back). Both are fine for yesterday."
         },
         {
           "id": "p-maine-khaya",
@@ -321,7 +326,9 @@
           "urdu": "میں نے چائے پی۔",
           "accept": [
             "maine chai pee",
-            "main ne chai pi"
+            "main ne chai pi",
+            "maine chay pi",
+            "maine chae pi"
           ],
           "note": "\"Pi\" agrees with \"chai\" (feminine), not with the speaker.",
           "kind": "sentence"
@@ -416,9 +423,24 @@
           "urdu": "کیا ہوا؟",
           "accept": [
             "kia hua",
-            "kya hoa"
+            "kya hoa",
+            "kya huwa"
           ],
           "kind": "phrase"
+        },
+        {
+          "id": "p-kal-kya-kiya",
+          "en": "What did you do yesterday?",
+          "roman": "Aap ne kal kya kiya?",
+          "urdu": "آپ نے کل کیا کیا؟",
+          "accept": [
+            "aap ne kal kia kiya",
+            "ap ne kal kya kiya",
+            "aapne kal kya kiya",
+            "aap ne kal kya kia"
+          ],
+          "note": "Kiya = did. In Urdu script kya (what) and kiya (did) are spelled the same: کیا کیا. Answer with \"Maine ... kiya\": \"Maine kaam kiya.\"",
+          "kind": "sentence"
         }
       ],
       "exercises": [
@@ -437,9 +459,9 @@
         {
           "type": "fill",
           "id": "x-pf-fill-1",
-          "roman": "Main kal ___. (male speaker)",
+          "roman": "Main kal ___.",
           "urdu": "میں کل ___۔",
-          "en": "I will come tomorrow.",
+          "en": "I will come tomorrow. (a man speaking)",
           "options": [
             "aaunga",
             "aaungi",
@@ -615,7 +637,7 @@
           "urdu": "ضرور",
           "accept": [
             "zarur",
-            "zaroor"
+            "zarour"
           ],
           "kind": "word"
         },

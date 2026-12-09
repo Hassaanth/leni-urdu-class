@@ -129,6 +129,10 @@ export interface ProgressState {
   recent?: RecentLesson[];
   /** The word or phrase missed most in the last lesson; the next lesson starts with it. */
   lastHardest?: { phraseId: string; on: DateKey };
+  /** Lessons taught in several short sittings: how many parts are done, out of how many. Cleared when the lesson is finished. */
+  lessonParts?: Record<string, { done: number; of: number }>;
+  /** Word units whose unit review has been finished, and when. */
+  unitReviews?: Record<string, DateKey>;
 }
 
 export interface RecentLesson {
@@ -187,6 +191,8 @@ export const XP = {
   correctFirstTry: 10,
   correctRetry: 5,
   lessonComplete: 20,
+  /** A part of a lesson that is not its last part. */
+  sittingComplete: 10,
   perfectLesson: 10,
   speakAttempt: 3,
   speakRecognizedBonus: 2,
@@ -260,8 +266,14 @@ export function completeLesson(
   const first = !prev;
   let earned = first ? XP.lessonComplete : Math.round(XP.lessonComplete / 2);
   if (accuracy >= 1) earned += XP.perfectLesson;
+  let lessonParts = s.lessonParts;
+  if (lessonParts && lessonId in lessonParts) {
+    lessonParts = { ...lessonParts };
+    delete lessonParts[lessonId];
+  }
   let next: ProgressState = {
     ...s,
+    ...(lessonParts !== s.lessonParts ? { lessonParts } : {}),
     lessons: {
       ...s.lessons,
       [lessonId]: { completedOn: today, bestAccuracy: Math.max(prev?.bestAccuracy ?? 0, accuracy), times: (prev?.times ?? 0) + 1 },
@@ -277,12 +289,37 @@ export function completeLesson(
 }
 
 /**
+ * Record a finished part of a lesson that is not its last part (the last one is completeLesson):
+ * the learner's place in the lesson is kept, the lesson is not marked done.
+ */
+export function completeSitting(s: ProgressState, lessonId: string, of: number, today: DateKey): { state: ProgressState; xpEarned: number } {
+  const total = Math.max(1, Math.floor(of) || 1);
+  const prev = s.lessonParts?.[lessonId];
+  const done = Math.min(total, (prev && prev.of === total ? prev.done : 0) + 1);
+  const next: ProgressState = { ...s, lessonParts: { ...(s.lessonParts ?? {}), [lessonId]: { done, of: total } } };
+  return { state: addXp(next, XP.sittingComplete, today), xpEarned: XP.sittingComplete };
+}
+
+/** Forget how far a lesson's parts had got (Redo lesson starts at part 1). */
+export function resetSittings(s: ProgressState, lessonId: string): ProgressState {
+  if (!s.lessonParts || !(lessonId in s.lessonParts)) return s;
+  const lessonParts = { ...s.lessonParts };
+  delete lessonParts[lessonId];
+  return { ...s, lessonParts };
+}
+
+/** A unit review was finished today. */
+export function completeUnitReview(s: ProgressState, unitId: string, today: DateKey): ProgressState {
+  return { ...s, unitReviews: { ...(s.unitReviews ?? {}), [unitId]: today } };
+}
+
+/**
  * Record a speaking attempt. Rewards genuine attempts (capped per phrase per day) — never requires
  * a perfect transcription. Recognition problems are counted separately and never touch mastery.
  */
 export function recordSpeaking(
   s: ProgressState,
-  attempt: { key: string; label: string; outcome: SpeechOutcome; transcript?: string; usedRecognition: boolean; /** A self-rating of an attempt already logged. */ ratingOnly?: boolean },
+  attempt: { key: string; label: string; outcome: SpeechOutcome; transcript?: string; usedRecognition: boolean; /** A self-rating of an attempt already logged. */ ratingOnly?: boolean; /** Counted and logged, but earns no XP (the step it belongs to already did). */ noXp?: boolean },
   today: DateKey,
   now: Date = new Date(),
 ): { state: ProgressState; xpEarned: number } {
@@ -337,7 +374,7 @@ export function recordSpeaking(
     spoken: d.spoken.includes(attempt.key) ? d.spoken : [...d.spoken, attempt.key],
   }));
   let earned = 0;
-  if (todayCount <= XP.speakDailyCapPerPhrase) earned = XP.speakAttempt + (recognized ? XP.speakRecognizedBonus : 0);
+  if (!attempt.noXp && todayCount <= XP.speakDailyCapPerPhrase) earned = XP.speakAttempt + (recognized ? XP.speakRecognizedBonus : 0);
   next = addXp(next, earned, today);
   return { state: next, xpEarned: earned };
 }
@@ -437,19 +474,79 @@ export function migrate(raw: unknown): ProgressState {
   if (typeof raw !== 'object' || raw === null) return base;
   const r = raw as Partial<ProgressState>;
   if (r.version !== 1) return base;
-  const settings: Settings = { ...base.settings, ...(r.settings ?? {}) };
+  const settings: Settings = { ...base.settings, ...(isPlainObject(r.settings) ? r.settings : {}) };
   // Learners who finished the old onboarding already chose their verb endings there.
   if (settings.onboarded && settings.genderAsked === undefined) settings.genderAsked = true;
+  // A damaged save (a record that is null, an array or a string) must never crash the app: every
+  // record that is not a plain object falls back to its default.
+  const rec = <T,>(v: unknown, fallback: Record<string, T>): Record<string, T> => {
+    if (!isPlainObject(v)) return fallback;
+    const out: Record<string, T> = {};
+    for (const [k, x] of Object.entries(v)) if (x !== null && x !== undefined) out[k] = x as T;
+    return out;
+  };
+  const objects = <T,>(v: unknown): Record<string, T> => {
+    const out: Record<string, T> = {};
+    for (const [k, x] of Object.entries(rec<T>(v, {}))) if (isPlainObject(x)) out[k] = x;
+    return out;
+  };
+  const sp = isPlainObject(r.speaking) ? (r.speaking as Partial<ProgressState['speaking']>) : {};
+  const num = (v: unknown, fallback: number) => (typeof v === 'number' && Number.isFinite(v) ? v : fallback);
+  const skills = { ...base.skills };
+  if (isPlainObject(r.skills)) {
+    for (const k of Object.keys(skills) as Skill[]) {
+      const v = (r.skills as Record<string, unknown>)[k];
+      if (isPlainObject(v)) skills[k] = { right: num(v.right, 0), total: num(v.total, 0) };
+    }
+  }
+  const cards: Record<string, SrsCard> = {};
+  for (const [k, c] of Object.entries(objects<SrsCard>(r.cards))) {
+    if (typeof c.due !== 'string') continue;
+    cards[k] = { ...newCard(k, c.due), ...c, id: k, recent: Array.isArray(c.recent) ? c.recent : [] };
+  }
+  const days: Record<DateKey, DayStats> = {};
+  for (const [k, d] of Object.entries(objects<DayStats>(r.days))) days[k] = { ...emptyDay(), ...d, spoken: Array.isArray(d.spoken) ? d.spoken : [] };
+  const lessonParts: NonNullable<ProgressState['lessonParts']> = {};
+  for (const [k, v] of Object.entries(objects<{ done: number; of: number }>(r.lessonParts))) {
+    if (Number.isInteger(v.done) && Number.isInteger(v.of) && v.of > 1 && v.done >= 1 && v.done < v.of) lessonParts[k] = { done: v.done, of: v.of };
+  }
+  const dailyChallenge: Record<DateKey, string[]> = {};
+  for (const [k, v] of Object.entries(rec<unknown>(r.dailyChallenge, {}))) if (Array.isArray(v)) dailyChallenge[k] = v.filter((x): x is string => typeof x === 'string');
+  const strings = (v: unknown) => {
+    const out: Record<string, string> = {};
+    for (const [k, x] of Object.entries(rec<unknown>(v, {}))) if (typeof x === 'string') out[k] = x;
+    return out;
+  };
   return {
     ...base,
     ...r,
     version: 1,
     settings,
-    speaking: { ...base.speaking, ...(r.speaking ?? {}) },
-    skills: { ...base.skills, ...(r.skills ?? {}) },
-    tests: { ...(r.tests ?? {}) },
+    xp: num(r.xp, 0),
+    lessons: objects(r.lessons),
+    days,
+    cards,
+    achievements: strings(r.achievements),
+    conversations: objects(r.conversations),
+    dailyChallenge,
+    speaking: {
+      ...base.speaking,
+      ...sp,
+      byPhrase: objects(sp.byPhrase),
+      log: Array.isArray(sp.log) ? sp.log.filter((x) => isPlainObject(x)) : [],
+    },
+    skills,
+    tests: objects(r.tests),
+    lessonParts,
+    unitReviews: strings(r.unitReviews),
+    placement: isPlainObject(r.placement) && typeof r.placement.level === 'number' ? r.placement : undefined,
+    lastHardest: isPlainObject(r.lastHardest) && typeof r.lastHardest.phraseId === 'string' ? r.lastHardest : undefined,
     recent: Array.isArray(r.recent) ? r.recent.filter((x) => x && typeof x.acc === 'number').slice(-RECENT_LESSONS) : [],
   } as ProgressState;
+}
+
+function isPlainObject(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
 
 /**

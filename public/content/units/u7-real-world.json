@@ -170,7 +170,6 @@
           "questionId": "q-kahan-jaana"
         }
       ],
-      "roleplayId": "c-misunderstanding",
       "dialogue": {
         "title": "A taxi to the airport",
         "partner": {
@@ -301,10 +300,21 @@
           "urdu": "کیا میں احمد صاحب سے بات کر سکتا ہوں؟",
           "accept": [
             "kya main ahmed sahib se baat kar sakta hoon",
-            "kya main ahmed sahab se baat kar sakti hoon"
+            "kya main ahmed sahib se baat kar sakti hoon"
           ],
-          "note": "Women say \"kar sakti hoon\".",
-          "kind": "sentence"
+          "kind": "sentence",
+          "genderVariants": {
+            "masculine": {
+              "roman": "Kya main Ahmed sahab se baat kar sakta hoon?",
+              "urdu": "کیا میں احمد صاحب سے بات کر سکتا ہوں؟"
+            },
+            "feminine": {
+              "roman": "Kya main Ahmed sahab se baat kar sakti hoon?",
+              "urdu": "کیا میں احمد صاحب سے بات کر سکتی ہوں؟"
+            },
+            "explain": "\"Sakta\" for men, \"sakti\" for women.",
+            "by": "speaker"
+          }
         },
         {
           "id": "p-meeting-mein",
@@ -372,6 +382,20 @@
             "explain": "\"Jaunga\" for men, \"jaungi\" for women.",
             "by": "speaker"
           },
+          "kind": "sentence"
+        },
+        {
+          "id": "p-meeting-khatam",
+          "en": "What time will the meeting end?",
+          "roman": "Meeting kitne baje khatam hogi?",
+          "urdu": "میٹنگ کتنے بجے ختم ہوگی؟",
+          "accept": [
+            "meeting kitne baje khatm hogi",
+            "meeting kitne bajay khatam hogi",
+            "meeting kitne baje khatam ho gi",
+            "meeting kab khatam hogi"
+          ],
+          "note": "Khatam hogi = will end. Hogi (not hoga) because meeting is a feminine word.",
           "kind": "sentence"
         }
       ],
@@ -626,6 +650,20 @@
             "kya aap likh sakti hain",
             "kya aap likh denge"
           ],
+          "kind": "sentence"
+        },
+        {
+          "id": "p-kharab",
+          "en": "It's broken.",
+          "roman": "Yeh kharab hai.",
+          "urdu": "یہ خراب ہے۔",
+          "accept": [
+            "ye kharab hai",
+            "yeh kharaab hai",
+            "yeh kharab he",
+            "yeh kharab ho gaya hai"
+          ],
+          "note": "Kharab = broken, or gone bad. \"Gaari kharab ho gayi\" = the car broke down.",
           "kind": "sentence"
         }
       ],

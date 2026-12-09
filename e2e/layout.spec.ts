@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { answerCurrentExercise, currentExercise, installFakeRecognition, seedSettings, seedState } from './helpers';
+import { answerCurrentExercise, courseUnits, currentExercise, installFakeRecognition, seedSettings, seedState } from './helpers';
 
 const ROUTES = [
   '/learn',
@@ -94,7 +94,8 @@ test('short iPhone screens: new-word, hear-and-pick, picture and pairs steps fit
     await page.reload();
     await page.getByRole('button', { name: 'Start lesson' }).click();
     const first = await measureLesson(page);
-    expect(first.find((s) => s.step === 'picture'), `${where} w1: has a picture step`).toBeTruthy();
+    // Its picture questions are the "New word" steps: every word after the first is worked out from pictures.
+    expect(first.filter((s) => s.step === 'discover').length, `${where} w1: picture (new word) steps`).toBe(courseUnits()[0].lessons[0].phrases.length - 1);
     expect(first.find((s) => s.step === 'match')?.pairs, `${where} w1 pairs`).toBe(4);
     expectFits(first, `${where} w1`);
 
