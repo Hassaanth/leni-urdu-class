@@ -1,16 +1,16 @@
 :root {
-  --bg: #fdf2f6;
+  --bg: #fcf8f7;
   --surface: #ffffff;
   --surface-2: #f6eff0;
-  --text: #120d0f;
+  --text: #231a1d;
   --muted: #6e6266;
-  --border: #f2d8e2;
+  --border: #ece2e4;
   --primary: #d92d6b;
   --primary-strong: #b0244f;
   --primary-edge: #a81f4c;
   --primary-ink: #ffffff;
-  --primary-soft: #fbdce8;
-  --hero: #141012;
+  --primary-soft: #fdeaf1;
+  --hero: #d92d6b;
   --hero-ink: #ffffff;
   --danger-ink: #ffffff;
   --danger-edge: #a32b1f;
@@ -40,8 +40,8 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0b090a;
-    --surface: #181214;
+    --bg: #151012;
+    --surface: #1f191b;
     --surface-2: #2a2225;
     --text: #f6eef0;
     --muted: #ad9fa4;
@@ -51,7 +51,7 @@
     --primary-edge: #c23a6c;
     --primary-ink: #2b0714;
     --primary-soft: #3d1b28;
-    --hero: #000000;
+    --hero: #a3244f;
     --hero-ink: #fff4f7;
     --danger-ink: #2a0a06;
     --danger-edge: #c04a3b;
@@ -375,9 +375,9 @@ p {
   padding: 20px;
 }
 .card.hero .btn.accent {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: var(--primary-ink);
+  background: var(--surface);
+  border-color: var(--surface);
+  color: var(--primary-strong);
   box-shadow: 0 3px 0 rgb(0 0 0 / 18%);
 }
 .card.hero .btn.accent:active {
