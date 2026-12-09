@@ -1,0 +1,811 @@
+{
+  "id": "wu6",
+  "level": 2,
+  "host": "hamza",
+  "title": "Small words & actions",
+  "chapter": "Chapter 9 · Out with Hamza",
+  "story": "Hamza takes you around Lahore. Learn the small words that hold sentences together, and the action words.",
+  "description": "am, is, are, also, to me, need, like, or, but, only, with — eat, drink, go, come, do, see, speak, learn — the words a host says (Aaiye, Baithiye, Lijiye) — plus places.",
+  "lessons": [
+    {
+      "id": "w16",
+      "kind": "words",
+      "title": "Am, is, are",
+      "objective": "The small words that end almost every sentence.",
+      "phrases": [
+        {
+          "id": "v-hoon",
+          "emoji": "🧍",
+          "roman": "hoon",
+          "urdu": "ہوں",
+          "en": "am",
+          "kind": "word",
+          "note": "Only used with main (I)."
+        },
+        {
+          "id": "v-hai",
+          "emoji": "🟰",
+          "roman": "hai",
+          "urdu": "ہے",
+          "en": "is",
+          "kind": "word"
+        },
+        {
+          "id": "v-hain",
+          "emoji": "👥",
+          "roman": "hain",
+          "urdu": "ہیں",
+          "en": "are",
+          "kind": "word",
+          "note": "Also used with aap (you), to be polite."
+        },
+        {
+          "id": "v-bhi",
+          "emoji": "🔁",
+          "roman": "bhi",
+          "urdu": "بھی",
+          "en": "also / too",
+          "kind": "word"
+        }
+      ],
+      "tips": [
+        "In Urdu these little words come at the END of a sentence. You'll see that soon."
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w16-1",
+          "context": [
+            {
+              "speaker": "Hamza",
+              "roman": "Aap kaise hain?",
+              "urdu": "آپ کیسے ہیں؟",
+              "en": "How are you?",
+              "f": {
+                "roman": "Aap kaisi hain?",
+                "urdu": "آپ کیسی ہیں؟"
+              }
+            }
+          ],
+          "prompt": "Hamza, Bilal's best friend, meets you for the first time.",
+          "options": [
+            {
+              "roman": "Main theek hoon, shukriya.",
+              "urdu": "میں ٹھیک ہوں، شکریہ۔",
+              "en": "I'm fine, thank you."
+            },
+            {
+              "roman": "Aap theek hain.",
+              "urdu": "آپ ٹھیک ہیں۔",
+              "en": "You're fine."
+            },
+            {
+              "roman": "Woh theek hai.",
+              "urdu": "وہ ٹھیک ہے۔",
+              "en": "He's fine."
+            }
+          ],
+          "answer": 0,
+          "explain": "Hoon goes with main: \"Main theek hoon.\" Hain goes with aap, and hai with woh."
+        },
+        {
+          "type": "complete",
+          "id": "x-w16-2",
+          "context": [
+            {
+              "speaker": "Hamza",
+              "roman": "Main bohat khush hoon!",
+              "urdu": "میں بہت خوش ہوں!",
+              "en": "I'm so happy!"
+            }
+          ],
+          "prompt": "Hamza is thrilled to finally meet you. So are you.",
+          "options": [
+            {
+              "roman": "Aap bhi!",
+              "urdu": "آپ بھی!",
+              "en": "You too!"
+            },
+            {
+              "roman": "Main beemar hoon.",
+              "urdu": "میں بیمار ہوں۔",
+              "en": "I'm sick."
+            },
+            {
+              "roman": "Main bhi!",
+              "urdu": "میں بھی!",
+              "en": "Me too!"
+            }
+          ],
+          "answer": 2,
+          "explain": "bhi = too, also. It comes right after the word: \"Main bhi!\" = me too!"
+        }
+      ]
+    },
+    {
+      "id": "w17",
+      "kind": "words",
+      "title": "Want & like",
+      "objective": "The words for needing and liking.",
+      "phrases": [
+        {
+          "id": "v-mujhe",
+          "emoji": "🫵",
+          "roman": "mujhe",
+          "urdu": "مجھے",
+          "en": "to me / me",
+          "kind": "word"
+        },
+        {
+          "id": "v-chahiye",
+          "emoji": "🛒",
+          "roman": "chahiye",
+          "urdu": "چاہیے",
+          "en": "need / want (lit. is needed)",
+          "kind": "word",
+          "accept": [
+            "chaiye"
+          ]
+        },
+        {
+          "id": "v-pasand",
+          "emoji": "❤️",
+          "roman": "pasand",
+          "urdu": "پسند",
+          "en": "like",
+          "kind": "word",
+          "note": "Literally pleasing: mujhe ... pasand hai = I like ..."
+        },
+        {
+          "id": "v-nahiwala",
+          "emoji": "🙅",
+          "roman": "nahi chahiye",
+          "urdu": "نہیں چاہیے",
+          "en": "don't want / no thanks",
+          "kind": "phrase",
+          "note": "Two words you know: nahi (no) + chahiye (want)."
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w17-1",
+          "context": [
+            {
+              "speaker": "Hamza",
+              "roman": "Chai chahiye?",
+              "urdu": "چائے چاہیے؟",
+              "en": "Want some tea?"
+            }
+          ],
+          "prompt": "You'd rather have water.",
+          "options": [
+            {
+              "roman": "Ji, mujhe chai chahiye.",
+              "urdu": "جی، مجھے چائے چاہیے۔",
+              "en": "Yes, I want tea."
+            },
+            {
+              "roman": "Mujhe khaana chahiye.",
+              "urdu": "مجھے کھانا چاہیے۔",
+              "en": "I want food."
+            },
+            {
+              "roman": "Nahi, mujhe paani chahiye.",
+              "urdu": "نہیں، مجھے پانی چاہیے۔",
+              "en": "No, I want water."
+            }
+          ],
+          "answer": 2,
+          "explain": "\"Mujhe … chahiye\" = I want / need … (literally \"to me … is needed\")."
+        },
+        {
+          "type": "complete",
+          "id": "x-w17-2",
+          "context": [
+            {
+              "speaker": "Hamza",
+              "roman": "Lassi pasand hai?",
+              "urdu": "لسی پسند ہے؟",
+              "en": "Do you like lassi?"
+            }
+          ],
+          "prompt": "Tell Hamza you really like it.",
+          "options": [
+            {
+              "roman": "Haan, mujhe lassi bohat pasand hai!",
+              "urdu": "ہاں، مجھے لسی بہت پسند ہے!",
+              "en": "Yes, I really like lassi!"
+            },
+            {
+              "roman": "Nahi chahiye, shukriya.",
+              "urdu": "نہیں چاہیے، شکریہ۔",
+              "en": "I don't want any, thanks."
+            },
+            {
+              "roman": "Mujhe paani chahiye.",
+              "urdu": "مجھے پانی چاہیے۔",
+              "en": "I want water."
+            }
+          ],
+          "answer": 0,
+          "explain": "\"Mujhe … pasand hai\" = I like … Add bohat for \"really\"."
+        }
+      ]
+    },
+    {
+      "id": "w29",
+      "kind": "words",
+      "title": "Joining words",
+      "objective": "Small words that join your words together.",
+      "phrases": [
+        {
+          "id": "v-ya",
+          "emoji": "🔀",
+          "roman": "ya",
+          "urdu": "یا",
+          "en": "or",
+          "kind": "word",
+          "note": "\"Chai ya paani?\" = tea or water?",
+          "accept": [
+            "yaa"
+          ]
+        },
+        {
+          "id": "v-lekin",
+          "emoji": "↪️",
+          "roman": "lekin",
+          "urdu": "لیکن",
+          "en": "but",
+          "kind": "word",
+          "note": "Joins two ideas, like \"but\": \"Mehenga, lekin mazedaar\" = expensive, but tasty.",
+          "accept": [
+            "lekan",
+            "laikin"
+          ]
+        },
+        {
+          "id": "v-sirf",
+          "emoji": "🎯",
+          "roman": "sirf",
+          "urdu": "صرف",
+          "en": "only",
+          "kind": "word",
+          "note": "\"Sirf paani\" = only water.",
+          "accept": [
+            "serf"
+          ]
+        },
+        {
+          "id": "v-saath",
+          "emoji": "👫",
+          "roman": "saath",
+          "urdu": "ساتھ",
+          "en": "with / together",
+          "kind": "word",
+          "note": "Careful: saath (with) ends in a breathy \"th\"; saat (seven) does not.",
+          "accept": [
+            "sath"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w29-1",
+          "context": [
+            {
+              "speaker": "Hamza",
+              "roman": "Chai ya lassi?",
+              "urdu": "چائے یا لسی؟",
+              "en": "Tea or lassi?"
+            }
+          ],
+          "prompt": "You only want water.",
+          "options": [
+            {
+              "roman": "Chai aur lassi, please.",
+              "urdu": "چائے اور لسی، پلیز۔",
+              "en": "Tea and lassi, please."
+            },
+            {
+              "roman": "Sirf paani, please.",
+              "urdu": "صرف پانی، پلیز۔",
+              "en": "Just water, please."
+            },
+            {
+              "roman": "Lassi, please.",
+              "urdu": "لسی، پلیز۔",
+              "en": "Lassi, please."
+            }
+          ],
+          "answer": 1,
+          "explain": "ya = or, sirf = only. \"Sirf paani\" = just water."
+        },
+        {
+          "type": "complete",
+          "id": "x-w29-2",
+          "context": [
+            {
+              "speaker": "Hamza",
+              "roman": "Khaana mehenga hai?",
+              "urdu": "کھانا مہنگا ہے؟",
+              "en": "Is the food expensive?"
+            }
+          ],
+          "prompt": "You tell Hamza about a restaurant you love. It's pricey, but worth it.",
+          "options": [
+            {
+              "roman": "Haan, lekin bohat mazedaar hai!",
+              "urdu": "ہاں، لیکن بہت مزیدار ہے!",
+              "en": "Yes, but it's really tasty!"
+            },
+            {
+              "roman": "Nahi, sirf das rupay.",
+              "urdu": "نہیں، صرف دس روپے۔",
+              "en": "No, only ten rupees."
+            },
+            {
+              "roman": "Nahi, bohat sasta hai.",
+              "urdu": "نہیں، بہت سستا ہے۔",
+              "en": "No, it's very cheap."
+            }
+          ],
+          "answer": 0,
+          "explain": "lekin = but. It joins two ideas: expensive, but tasty."
+        }
+      ]
+    },
+    {
+      "id": "w18",
+      "kind": "words",
+      "title": "Action words 1",
+      "objective": "Eat, drink, go, come.",
+      "phrases": [
+        {
+          "id": "v-kha",
+          "emoji": "🍽️",
+          "roman": "kha",
+          "urdu": "کھا",
+          "en": "eat (root)",
+          "kind": "word",
+          "note": "This is the root. Said on its own (\"Kha!\", \"Ja!\") it is a blunt order, like talking to a small child. To ask politely add -iye: khaiye, jaiye, boliye."
+        },
+        {
+          "id": "v-pee",
+          "emoji": "🚰",
+          "roman": "pee",
+          "urdu": "پی",
+          "en": "drink (root)",
+          "kind": "word",
+          "note": "Root. Politely: pijiye."
+        },
+        {
+          "id": "v-ja",
+          "emoji": "🚶",
+          "roman": "ja",
+          "urdu": "جا",
+          "en": "go (root)",
+          "kind": "word",
+          "note": "Root. Politely: jaiye."
+        },
+        {
+          "id": "v-aa",
+          "emoji": "🏃",
+          "roman": "aa",
+          "urdu": "آ",
+          "en": "come (root)",
+          "kind": "word",
+          "note": "Root. Politely: aaiye."
+        }
+      ],
+      "tips": [
+        "These are the \"root\" of each action. Later you'll add endings to them, like English adds -ing or -ed."
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w18-1",
+          "context": [
+            {
+              "speaker": "Hamza",
+              "roman": "Khaana?",
+              "urdu": "کھانا؟",
+              "en": "Food? (Hungry?)"
+            }
+          ],
+          "prompt": "Hamza mimes eating and points at a food stall.",
+          "options": [
+            {
+              "roman": "Woh kaun hai?",
+              "urdu": "وہ کون ہے؟",
+              "en": "Who is that?"
+            },
+            {
+              "roman": "Koi baat nahi.",
+              "urdu": "کوئی بات نہیں۔",
+              "en": "No problem."
+            },
+            {
+              "roman": "Haan, zaroor!",
+              "urdu": "ہاں، ضرور!",
+              "en": "Yes, definitely!"
+            }
+          ],
+          "answer": 2,
+          "explain": "\"Haan, zaroor!\" = yes, definitely! Soon you will hear the full question, \"Khaana khayenge?\": kha (eat) with an ending added."
+        }
+      ]
+    },
+    {
+      "id": "w19",
+      "kind": "words",
+      "title": "Action words 2",
+      "objective": "Do, see, speak, learn.",
+      "phrases": [
+        {
+          "id": "v-kar",
+          "emoji": "🛠️",
+          "roman": "kar",
+          "urdu": "کر",
+          "en": "do (root)",
+          "kind": "word",
+          "note": "This is the root. Said on its own (\"Kha!\", \"Ja!\") it is a blunt order, like talking to a small child. To ask politely add -iye: khaiye, jaiye, boliye. Kar is the exception: its polite form is kijiye (people also say kariye)."
+        },
+        {
+          "id": "v-dekh",
+          "emoji": "👀",
+          "roman": "dekh",
+          "urdu": "دیکھ",
+          "en": "see / look (root)",
+          "kind": "word",
+          "note": "Root. Politely: dekhiye."
+        },
+        {
+          "id": "v-bol",
+          "emoji": "🗣️",
+          "roman": "bol",
+          "urdu": "بول",
+          "en": "speak (root)",
+          "kind": "word",
+          "note": "Root. Politely: boliye."
+        },
+        {
+          "id": "v-seekh",
+          "emoji": "📚",
+          "roman": "seekh",
+          "urdu": "سیکھ",
+          "en": "learn (root)",
+          "kind": "word",
+          "note": "Root. Politely: seekhiye."
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w19-1",
+          "context": [
+            {
+              "speaker": "Hamza",
+              "roman": "Yeh mera ghar hai!",
+              "urdu": "یہ میرا گھر ہے!",
+              "en": "This is my home!"
+            }
+          ],
+          "prompt": "Hamza proudly shows you his house.",
+          "options": [
+            {
+              "roman": "Bohat mehenga hai.",
+              "urdu": "بہت مہنگا ہے۔",
+              "en": "It's very expensive."
+            },
+            {
+              "roman": "Bohat acha hai!",
+              "urdu": "بہت اچھا ہے!",
+              "en": "It's really nice!"
+            },
+            {
+              "roman": "Mujhe chai chahiye.",
+              "urdu": "مجھے چائے چاہیے۔",
+              "en": "I want tea."
+            }
+          ],
+          "answer": 1,
+          "explain": "\"Bohat acha hai!\" = it's really nice! Hosts love to hear it. Later you will hear \"Dekhiye!\" (please look), made from dekh."
+        }
+      ]
+    },
+    {
+      "id": "w48",
+      "kind": "words",
+      "title": "Come in, sit down",
+      "objective": "Understand the polite words every host says.",
+      "tips": [
+        "These are action roots with -iye added, the polite \"please do\": aa becomes aaiye, baith becomes baithiye. You say them to anyone you call aap."
+      ],
+      "phrases": [
+        {
+          "id": "v-aaiye",
+          "emoji": "🤗",
+          "roman": "Aaiye",
+          "urdu": "آئیے",
+          "en": "please come in",
+          "kind": "word",
+          "accept": [
+            "aiye",
+            "aaiyay",
+            "aaie"
+          ],
+          "note": "Aa (come) with -iye. Hosts say it twice at the door: \"Aaiye, aaiye!\""
+        },
+        {
+          "id": "v-baithiye",
+          "emoji": "💺",
+          "roman": "Baithiye",
+          "urdu": "بیٹھیے",
+          "en": "please sit",
+          "kind": "word",
+          "accept": [
+            "bethiye",
+            "baithiyay",
+            "baithie"
+          ],
+          "note": "Baith (sit) with -iye. The first thing a host says after \"Aaiye\"."
+        },
+        {
+          "id": "v-lijiye",
+          "emoji": "🤲",
+          "roman": "Lijiye",
+          "urdu": "لیجیے",
+          "en": "please take / here you are",
+          "kind": "word",
+          "accept": [
+            "leejiye",
+            "lijiyay",
+            "lijie"
+          ],
+          "note": "From le (take). \"Yeh lijiye\" = here you are: say it when you hand something over."
+        },
+        {
+          "id": "v-chaliye",
+          "emoji": "👣",
+          "roman": "Chaliye",
+          "urdu": "چلیے",
+          "en": "let's go / go ahead",
+          "kind": "word",
+          "accept": [
+            "chaliyay",
+            "chalie"
+          ],
+          "note": "Chal (move) with -iye. \"Chaliye!\" = let's go, or go ahead."
+        },
+        {
+          "id": "v-rukiye",
+          "emoji": "🛑",
+          "roman": "Rukiye",
+          "urdu": "رُکیے",
+          "en": "please wait",
+          "kind": "word",
+          "accept": [
+            "rukiyay",
+            "rukie",
+            "rukiye ji"
+          ],
+          "note": "Ruk (stop) with -iye. \"Rukiye!\" = please wait, or please stop."
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w48-1",
+          "context": [
+            {
+              "speaker": "Hamza",
+              "roman": "Aaiye, baithiye!",
+              "urdu": "آئیے، بیٹھیے!",
+              "en": "Come in, sit down!"
+            }
+          ],
+          "prompt": "You arrive at Hamza's house. He opens the door and points to the sofa.",
+          "options": [
+            {
+              "roman": "Rukiye!",
+              "urdu": "رُکیے!",
+              "en": "Please wait!"
+            },
+            {
+              "roman": "Ji, shukriya.",
+              "urdu": "جی، شکریہ۔",
+              "en": "Yes, thank you."
+            },
+            {
+              "roman": "Chaliye!",
+              "urdu": "چلیے!",
+              "en": "Let's go!"
+            }
+          ],
+          "answer": 1,
+          "explain": "\"Aaiye\" = please come in, \"baithiye\" = please sit. Thank your host: \"Ji, shukriya.\""
+        },
+        {
+          "type": "complete",
+          "id": "x-w48-2",
+          "context": [
+            {
+              "speaker": "Hamza",
+              "roman": "Cheeni?",
+              "urdu": "چینی؟",
+              "en": "The sugar?"
+            }
+          ],
+          "prompt": "Hamza is making tea and needs the sugar. You pass him the jar.",
+          "options": [
+            {
+              "roman": "Yeh lijiye.",
+              "urdu": "یہ لیجیے۔",
+              "en": "Here you are."
+            },
+            {
+              "roman": "Baithiye.",
+              "urdu": "بیٹھیے۔",
+              "en": "Please sit."
+            },
+            {
+              "roman": "Cheeni nahi, shukriya.",
+              "urdu": "چینی نہیں، شکریہ۔",
+              "en": "No sugar, thank you."
+            }
+          ],
+          "answer": 0,
+          "explain": "\"Yeh lijiye\" = here you are. Say it whenever you hand something to someone: money, a cup, the sugar."
+        }
+      ]
+    },
+    {
+      "id": "w20",
+      "kind": "words",
+      "title": "Places",
+      "objective": "Places you will go.",
+      "phrases": [
+        {
+          "id": "v-dukaan",
+          "emoji": "🏪",
+          "roman": "dukaan",
+          "urdu": "دکان",
+          "accept": [
+            "dukan"
+          ],
+          "en": "shop",
+          "kind": "word"
+        },
+        {
+          "id": "v-bazaar",
+          "emoji": "🛍️",
+          "roman": "bazaar",
+          "urdu": "بازار",
+          "en": "market",
+          "kind": "word"
+        },
+        {
+          "id": "v-masjid",
+          "emoji": "🕌",
+          "roman": "masjid",
+          "urdu": "مسجد",
+          "en": "mosque",
+          "kind": "word"
+        },
+        {
+          "id": "v-daftar",
+          "emoji": "🏢",
+          "roman": "daftar",
+          "urdu": "دفتر",
+          "en": "office",
+          "kind": "word"
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w20-1",
+          "context": [],
+          "prompt": "You're looking for the market. Ask Hamza where it is.",
+          "options": [
+            {
+              "roman": "Bazaar kab hai?",
+              "urdu": "بازار کب ہے؟",
+              "en": "When is the market?"
+            },
+            {
+              "roman": "Bazaar kahan hai?",
+              "urdu": "بازار کہاں ہے؟",
+              "en": "Where is the market?"
+            },
+            {
+              "roman": "Bazaar mehenga hai?",
+              "urdu": "بازار مہنگا ہے؟",
+              "en": "Is the market expensive?"
+            }
+          ],
+          "answer": 1,
+          "explain": "kahan = where. It goes just before hai: \"Bazaar kahan hai?\""
+        },
+        {
+          "type": "complete",
+          "id": "x-w20-2",
+          "context": [
+            {
+              "speaker": "Hamza",
+              "roman": "Dukaan ya bazaar?",
+              "urdu": "دکان یا بازار؟",
+              "en": "The shop or the market?"
+            }
+          ],
+          "prompt": "You want lots of cheap mangoes.",
+          "options": [
+            {
+              "roman": "Bazaar! Woh sasta hai.",
+              "urdu": "بازار! وہ سستا ہے۔",
+              "en": "The market! It's cheap."
+            },
+            {
+              "roman": "Daftar, please.",
+              "urdu": "دفتر، پلیز۔",
+              "en": "The office, please."
+            },
+            {
+              "roman": "Mera ghar.",
+              "urdu": "میرا گھر۔",
+              "en": "My house."
+            }
+          ],
+          "answer": 0,
+          "explain": "dukaan = shop, bazaar = market, daftar = office."
+        }
+      ]
+    }
+  ],
+  "guide": [
+    {
+      "title": "Endings come last",
+      "body": "hoon (am), hai (is), hain (are) go at the END: \"I happy am\". You'll start building these sentences in the next level.",
+      "examples": [
+        "v-hoon",
+        "v-hai"
+      ]
+    },
+    {
+      "title": "Mujhe + chahiye",
+      "body": "Urdu says \"to me, water is needed\" instead of \"I want water\". mujhe = to me, chahiye = needed.",
+      "examples": [
+        "v-mujhe",
+        "v-chahiye"
+      ]
+    },
+    {
+      "title": "Action roots",
+      "body": "kha (eat), pee (drink), ja (go), aa (come), kar (do), bol (speak), seekh (learn) are roots. Endings are added for \"I'm eating\", \"I ate\", \"I will eat\". A root said on its own (\"Kha!\", \"Ja!\") is a blunt order, like talking to a small child. To ask politely add -iye: khaiye, jaiye, boliye.",
+      "examples": [
+        "v-kha",
+        "v-ja",
+        "v-bol"
+      ]
+    },
+    {
+      "title": "Joining words",
+      "body": "ya (or), lekin (but), sirf (only) and saath (with) join your words into longer thoughts.",
+      "examples": [
+        "v-ya",
+        "v-lekin"
+      ]
+    },
+    {
+      "title": "Aaiye, baithiye",
+      "body": "Add -iye to an action root and it becomes a polite request: aa becomes aaiye (please come in), baith becomes baithiye (please sit). Lijiye (please take) is a little irregular. \"Yeh lijiye\" = here you are.",
+      "examples": [
+        "v-aaiye",
+        "v-baithiye",
+        "v-lijiye"
+      ]
+    }
+  ]
+}

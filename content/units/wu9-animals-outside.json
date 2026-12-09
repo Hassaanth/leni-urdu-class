@@ -1,0 +1,402 @@
+{
+  "id": "wu9",
+  "level": 1,
+  "host": "zara",
+  "title": "Animals and outside",
+  "chapter": "Chapter 6 · Zara's animals",
+  "story": "Zara loves animals. She shows you the cat on the wall, the hens and goats in the village, and the hills on the drive home.",
+  "description": "Cat, dog, bird, fish, cow, goat, hen, horse — and flower, tree, grass and mountain.",
+  "lessons": [
+    {
+      "id": "w36",
+      "kind": "words",
+      "title": "Cats and dogs",
+      "objective": "Name the animals around the house.",
+      "phrases": [
+        {
+          "id": "v-billi",
+          "emoji": "🐈",
+          "roman": "billi",
+          "urdu": "بلی",
+          "en": "cat",
+          "kind": "word",
+          "accept": [
+            "bili"
+          ]
+        },
+        {
+          "id": "v-kutta",
+          "emoji": "🐕",
+          "roman": "kutta",
+          "urdu": "کتا",
+          "en": "dog",
+          "kind": "word",
+          "accept": [
+            "kuta"
+          ]
+        },
+        {
+          "id": "v-chiriya",
+          "emoji": "🐦",
+          "roman": "chiriya",
+          "urdu": "چڑیا",
+          "en": "small bird",
+          "kind": "word",
+          "accept": [
+            "chirya",
+            "chidiya",
+            "chiria"
+          ]
+        },
+        {
+          "id": "v-machhli",
+          "emoji": "🐟",
+          "roman": "machhli",
+          "urdu": "مچھلی",
+          "en": "fish",
+          "kind": "word",
+          "accept": [
+            "machli"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w36-1",
+          "context": [
+            {
+              "speaker": "Zara",
+              "roman": "Billi?",
+              "urdu": "بلی؟",
+              "en": "A cat?"
+            }
+          ],
+          "prompt": "Something is barking behind the gate. Zara asks if it's a cat.",
+          "options": [
+            {
+              "roman": "Ji, billi.",
+              "urdu": "جی، بلی۔",
+              "en": "Yes, a cat."
+            },
+            {
+              "roman": "Nahi, chiriya.",
+              "urdu": "نہیں، چڑیا۔",
+              "en": "No, a bird."
+            },
+            {
+              "roman": "Nahi, kutta.",
+              "urdu": "نہیں، کتا۔",
+              "en": "No, a dog."
+            }
+          ],
+          "answer": 2,
+          "explain": "\"Kutta\" = dog. A cat is billi."
+        },
+        {
+          "type": "complete",
+          "id": "x-w36-2",
+          "context": [
+            {
+              "speaker": "Zara",
+              "roman": "Yeh chiriya?",
+              "urdu": "یہ چڑیا؟",
+              "en": "Is this a bird?"
+            }
+          ],
+          "prompt": "Zara is testing you. She points at the little orange goldfish in its bowl.",
+          "options": [
+            {
+              "roman": "Nahi, yeh machhli.",
+              "urdu": "نہیں، یہ مچھلی۔",
+              "en": "No, it's a fish."
+            },
+            {
+              "roman": "Ji, yeh chiriya.",
+              "urdu": "جی، یہ چڑیا۔",
+              "en": "Yes, it's a bird."
+            },
+            {
+              "roman": "Nahi, yeh billi.",
+              "urdu": "نہیں، یہ بلی۔",
+              "en": "No, it's a cat."
+            }
+          ],
+          "answer": 0,
+          "explain": "\"Machhli\" = fish. Chiriya is a small bird, like a sparrow."
+        }
+      ]
+    },
+    {
+      "id": "w37",
+      "kind": "words",
+      "title": "On the farm",
+      "objective": "Name the animals in the village.",
+      "phrases": [
+        {
+          "id": "v-gaaye",
+          "emoji": "🐄",
+          "roman": "gaaye",
+          "urdu": "گائے",
+          "en": "cow",
+          "kind": "word",
+          "accept": [
+            "gaye",
+            "gai"
+          ]
+        },
+        {
+          "id": "v-bakri",
+          "emoji": "🐐",
+          "roman": "bakri",
+          "urdu": "بکری",
+          "en": "goat",
+          "kind": "word"
+        },
+        {
+          "id": "v-murghi",
+          "emoji": "🐔",
+          "roman": "murghi",
+          "urdu": "مرغی",
+          "en": "hen",
+          "kind": "word",
+          "note": "Murghi is the bird. On your plate it is usually called chicken.",
+          "accept": [
+            "murgi"
+          ]
+        },
+        {
+          "id": "v-ghora",
+          "emoji": "🐎",
+          "roman": "ghora",
+          "urdu": "گھوڑا",
+          "en": "horse",
+          "kind": "word",
+          "accept": [
+            "ghoda"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w37-1",
+          "context": [
+            {
+              "speaker": "Zara",
+              "roman": "Ghora?",
+              "urdu": "گھوڑا؟",
+              "en": "A horse?"
+            }
+          ],
+          "prompt": "In the village, Zara points at a big animal that says \"moo\" and asks if it's a horse.",
+          "options": [
+            {
+              "roman": "Ji, ghora.",
+              "urdu": "جی، گھوڑا۔",
+              "en": "Yes, a horse."
+            },
+            {
+              "roman": "Nahi, gaaye.",
+              "urdu": "نہیں، گائے۔",
+              "en": "No, a cow."
+            },
+            {
+              "roman": "Nahi, murghi.",
+              "urdu": "نہیں، مرغی۔",
+              "en": "No, a hen."
+            }
+          ],
+          "answer": 1,
+          "explain": "\"Gaaye\" = cow. A horse is ghora."
+        },
+        {
+          "type": "complete",
+          "id": "x-w37-2",
+          "context": [
+            {
+              "speaker": "Zara",
+              "roman": "Anda! Gaaye? Bakri?",
+              "urdu": "انڈا! گائے؟ بکری؟",
+              "en": "An egg! The cow? The goat?"
+            }
+          ],
+          "prompt": "Zara finds an egg in the straw and asks which animal it came from.",
+          "options": [
+            {
+              "roman": "Nahi, murghi!",
+              "urdu": "نہیں، مرغی!",
+              "en": "No, the hen!"
+            },
+            {
+              "roman": "Ji, bakri.",
+              "urdu": "جی، بکری۔",
+              "en": "Yes, the goat."
+            },
+            {
+              "roman": "Ji, gaaye.",
+              "urdu": "جی، گائے۔",
+              "en": "Yes, the cow."
+            }
+          ],
+          "answer": 0,
+          "explain": "\"Murghi\" = hen. Eggs come from the murghi!"
+        }
+      ]
+    },
+    {
+      "id": "w38",
+      "kind": "words",
+      "title": "Outside",
+      "objective": "Name what you see outdoors.",
+      "phrases": [
+        {
+          "id": "v-phool",
+          "emoji": "🌸",
+          "roman": "phool",
+          "urdu": "پھول",
+          "en": "flower",
+          "kind": "word",
+          "note": "The ph is p with a puff of air, not an f.",
+          "accept": [
+            "phul"
+          ]
+        },
+        {
+          "id": "v-darakht",
+          "emoji": "🌳",
+          "roman": "darakht",
+          "urdu": "درخت",
+          "en": "tree",
+          "kind": "word"
+        },
+        {
+          "id": "v-ghaas",
+          "emoji": "🌱",
+          "roman": "ghaas",
+          "urdu": "گھاس",
+          "en": "grass",
+          "kind": "word",
+          "accept": [
+            "ghas"
+          ]
+        },
+        {
+          "id": "v-pahaar",
+          "emoji": "⛰️",
+          "roman": "pahaar",
+          "urdu": "پہاڑ",
+          "en": "mountain",
+          "kind": "word",
+          "accept": [
+            "pahar",
+            "pahad"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w38-1",
+          "context": [
+            {
+              "speaker": "Zara",
+              "roman": "Darakht?",
+              "urdu": "درخت؟",
+              "en": "A tree?"
+            }
+          ],
+          "prompt": "On a drive out of the city, Zara points at a huge rocky hill on the horizon.",
+          "options": [
+            {
+              "roman": "Ji, darakht.",
+              "urdu": "جی، درخت۔",
+              "en": "Yes, a tree."
+            },
+            {
+              "roman": "Nahi, ghaas.",
+              "urdu": "نہیں، گھاس۔",
+              "en": "No, grass."
+            },
+            {
+              "roman": "Nahi, pahaar.",
+              "urdu": "نہیں، پہاڑ۔",
+              "en": "No, a mountain."
+            }
+          ],
+          "answer": 2,
+          "explain": "\"Pahaar\" = mountain. Darakht is a tree."
+        },
+        {
+          "type": "complete",
+          "id": "x-w38-2",
+          "context": [
+            {
+              "speaker": "Zara",
+              "roman": "Phool? Darakht?",
+              "urdu": "پھول؟ درخت؟",
+              "en": "A flower? A tree?"
+            }
+          ],
+          "prompt": "Zara is drawing a picture for you and asks what to draw. You would like a tree.",
+          "options": [
+            {
+              "roman": "Phool, please!",
+              "urdu": "پھول، پلیز!",
+              "en": "A flower, please!"
+            },
+            {
+              "roman": "Darakht, please!",
+              "urdu": "درخت، پلیز!",
+              "en": "A tree, please!"
+            },
+            {
+              "roman": "Nahi, ghaas.",
+              "urdu": "نہیں، گھاس۔",
+              "en": "No, grass."
+            }
+          ],
+          "answer": 1,
+          "explain": "\"Darakht\" = tree. A flower is phool."
+        }
+      ],
+      "roleplayId": "c-level1"
+    }
+  ],
+  "guide": [
+    {
+      "title": "No word for \"a\" or \"the\"",
+      "body": "Urdu has no word for \"a\" or \"the\". Billi can mean a cat or the cat; the situation tells you which.",
+      "examples": [
+        "v-billi",
+        "v-kutta"
+      ]
+    },
+    {
+      "title": "A puff of air",
+      "body": "The ph in phool, the gh in ghora and the chh in machhli are said with a little puff of air. Phool is not \"fool\"!",
+      "examples": [
+        "v-phool",
+        "v-ghora",
+        "v-machhli"
+      ]
+    },
+    {
+      "title": "In the village",
+      "body": "Gaaye (cow), bakri (goat), murghi (hen) and ghora (horse) are the animals you see in any Pakistani village.",
+      "examples": [
+        "v-gaaye",
+        "v-bakri",
+        "v-murghi"
+      ]
+    },
+    {
+      "title": "Out of the city",
+      "body": "Darakht (tree) and ghaas (grass) are everywhere; the pahaar (mountains) are up north.",
+      "examples": [
+        "v-darakht",
+        "v-pahaar"
+      ]
+    }
+  ]
+}

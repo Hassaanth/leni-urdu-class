@@ -1,0 +1,423 @@
+{
+  "id": "wu8",
+  "level": 1,
+  "host": "khala",
+  "title": "Meals at home",
+  "chapter": "Chapter 5 · Khala's breakfast table",
+  "story": "Khala's table is never empty: paratha in the morning, daal and biryani later. Learn what's on it, and how to ask for less chilli.",
+  "description": "Breakfast, egg, paratha, sliced bread, lentils, vegetables, chicken, meat, biryani — and salt, sugar, chilli, less and more.",
+  "lessons": [
+    {
+      "id": "w33",
+      "kind": "words",
+      "title": "Breakfast",
+      "objective": "Name what is on the breakfast table.",
+      "phrases": [
+        {
+          "id": "v-naashta",
+          "emoji": "🥣",
+          "roman": "naashta",
+          "urdu": "ناشتہ",
+          "en": "breakfast",
+          "kind": "word",
+          "note": "A Pakistani naashta is often paratha, egg and chai.",
+          "accept": [
+            "nashta",
+            "nashtha"
+          ]
+        },
+        {
+          "id": "v-anda",
+          "emoji": "🥚",
+          "roman": "anda",
+          "urdu": "انڈا",
+          "en": "egg",
+          "kind": "word"
+        },
+        {
+          "id": "v-paratha",
+          "emoji": "🥞",
+          "roman": "paratha",
+          "urdu": "پراٹھا",
+          "en": "paratha (fried flatbread)",
+          "kind": "word",
+          "accept": [
+            "parata"
+          ]
+        },
+        {
+          "id": "v-doubleroti",
+          "emoji": "🍞",
+          "roman": "double roti",
+          "urdu": "ڈبل روٹی",
+          "en": "sliced bread",
+          "kind": "word",
+          "note": "Double roti is shop-bought sliced bread. Roti is the flatbread made at home.",
+          "accept": [
+            "dabal roti"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w33-1",
+          "context": [
+            {
+              "speaker": "Khala",
+              "roman": "Paratha? Double roti?",
+              "urdu": "پراٹھا؟ ڈبل روٹی؟",
+              "en": "Paratha? Sliced bread?"
+            }
+          ],
+          "prompt": "It's breakfast time. You would love one of Khala's hot parathas.",
+          "options": [
+            {
+              "roman": "Ji, paratha. Shukriya.",
+              "urdu": "جی، پراٹھا۔ شکریہ۔",
+              "en": "Yes, a paratha. Thank you."
+            },
+            {
+              "roman": "Double roti, please.",
+              "urdu": "ڈبل روٹی، پلیز۔",
+              "en": "Sliced bread, please."
+            },
+            {
+              "roman": "Nahi, bas chai.",
+              "urdu": "نہیں، بس چائے۔",
+              "en": "No, just tea."
+            }
+          ],
+          "answer": 0,
+          "explain": "A paratha is flatbread fried in butter or ghee: the classic Pakistani breakfast."
+        },
+        {
+          "type": "complete",
+          "id": "x-w33-2",
+          "context": [
+            {
+              "speaker": "Khala",
+              "roman": "Naashta! Anda?",
+              "urdu": "ناشتہ! انڈا؟",
+              "en": "Breakfast! An egg?"
+            }
+          ],
+          "prompt": "Khala calls you for breakfast. You would like an egg.",
+          "options": [
+            {
+              "roman": "Nahi, bas doodh.",
+              "urdu": "نہیں، بس دودھ۔",
+              "en": "No, just milk."
+            },
+            {
+              "roman": "Ji, ek anda, please.",
+              "urdu": "جی، ایک انڈا، پلیز۔",
+              "en": "Yes, one egg, please."
+            },
+            {
+              "roman": "Ji, garam chawal.",
+              "urdu": "جی، گرم چاول۔",
+              "en": "Yes, hot rice."
+            }
+          ],
+          "answer": 1,
+          "explain": "\"Ek anda\" = one egg. \"Naashta!\" is how you call everyone to breakfast."
+        }
+      ]
+    },
+    {
+      "id": "w34",
+      "kind": "words",
+      "title": "Lunch and dinner",
+      "objective": "Name the everyday dishes at lunch and dinner.",
+      "phrases": [
+        {
+          "id": "v-daal",
+          "emoji": "🍲",
+          "roman": "daal",
+          "urdu": "دال",
+          "en": "lentils",
+          "kind": "word",
+          "accept": [
+            "dal"
+          ]
+        },
+        {
+          "id": "v-sabzi",
+          "emoji": "🥦",
+          "roman": "sabzi",
+          "urdu": "سبزی",
+          "en": "vegetables",
+          "kind": "word",
+          "accept": [
+            "subzi",
+            "sabzee"
+          ]
+        },
+        {
+          "id": "v-chicken",
+          "emoji": "🍗",
+          "roman": "chicken",
+          "urdu": "چکن",
+          "en": "chicken",
+          "kind": "word",
+          "note": "Chicken is what is on your plate. The bird itself is murghi."
+        },
+        {
+          "id": "v-gosht",
+          "emoji": "🥩",
+          "roman": "gosht",
+          "urdu": "گوشت",
+          "en": "meat",
+          "kind": "word",
+          "note": "Gosht usually means mutton or beef."
+        },
+        {
+          "id": "v-biryani",
+          "emoji": "🥘",
+          "roman": "biryani",
+          "urdu": "بریانی",
+          "en": "biryani",
+          "kind": "word",
+          "accept": [
+            "biriyani",
+            "biryaani"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w34-1",
+          "context": [
+            {
+              "speaker": "Khala",
+              "roman": "Biryani? Daal?",
+              "urdu": "بریانی؟ دال؟",
+              "en": "Biryani? Lentils?"
+            }
+          ],
+          "prompt": "Lunch is ready, and you have been dreaming of Khala's biryani.",
+          "options": [
+            {
+              "roman": "Daal, please.",
+              "urdu": "دال، پلیز۔",
+              "en": "Lentils, please."
+            },
+            {
+              "roman": "Biryani, please!",
+              "urdu": "بریانی، پلیز!",
+              "en": "Biryani, please!"
+            },
+            {
+              "roman": "Bas, shukriya.",
+              "urdu": "بس، شکریہ۔",
+              "en": "That's enough, thank you."
+            }
+          ],
+          "answer": 1,
+          "explain": "Biryani is spiced rice with meat, a favourite when guests come."
+        },
+        {
+          "type": "complete",
+          "id": "x-w34-2",
+          "context": [
+            {
+              "speaker": "Khala",
+              "roman": "Gosht? Chicken?",
+              "urdu": "گوشت؟ چکن؟",
+              "en": "Meat? Chicken?"
+            }
+          ],
+          "prompt": "You don't eat meat. Khala offers you some anyway.",
+          "options": [
+            {
+              "roman": "Ji, chicken. Shukriya.",
+              "urdu": "جی، چکن۔ شکریہ۔",
+              "en": "Yes, chicken. Thank you."
+            },
+            {
+              "roman": "Ji, gosht, please.",
+              "urdu": "جی، گوشت، پلیز۔",
+              "en": "Yes, meat, please."
+            },
+            {
+              "roman": "Nahi, shukriya. Bas sabzi.",
+              "urdu": "نہیں، شکریہ۔ بس سبزی۔",
+              "en": "No, thank you. Just vegetables."
+            }
+          ],
+          "answer": 2,
+          "explain": "\"Bas sabzi\" = just vegetables. \"Nahi, shukriya\" says no politely first."
+        }
+      ]
+    },
+    {
+      "id": "w35",
+      "kind": "words",
+      "title": "Salt, sugar, chilli",
+      "objective": "Ask for less or more salt, sugar and chilli.",
+      "phrases": [
+        {
+          "id": "v-namak",
+          "emoji": "🧂",
+          "roman": "namak",
+          "urdu": "نمک",
+          "en": "salt",
+          "kind": "word"
+        },
+        {
+          "id": "v-cheeni",
+          "emoji": "🥄",
+          "roman": "cheeni",
+          "urdu": "چینی",
+          "en": "sugar",
+          "kind": "word",
+          "accept": [
+            "chini"
+          ]
+        },
+        {
+          "id": "v-mirch",
+          "emoji": "🌶️",
+          "roman": "mirch",
+          "urdu": "مرچ",
+          "en": "chilli",
+          "kind": "word",
+          "accept": [
+            "mirchi"
+          ]
+        },
+        {
+          "id": "v-kam",
+          "emoji": "➖",
+          "roman": "kam",
+          "urdu": "کم",
+          "en": "less",
+          "kind": "word",
+          "note": "Kam and zyada go before the thing: kam mirch = less chilli.",
+          "accept": [
+            "kum"
+          ]
+        },
+        {
+          "id": "v-zyada",
+          "emoji": "📈",
+          "roman": "zyada",
+          "urdu": "زیادہ",
+          "en": "more / too much",
+          "kind": "word",
+          "accept": [
+            "ziyada",
+            "ziada",
+            "zayada"
+          ],
+          "note": "Aur chai = more tea (another one). Zyada cheeni = more sugar than usual, or too much."
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w35-1",
+          "context": [
+            {
+              "speaker": "Khala",
+              "roman": "Mirch?",
+              "urdu": "مرچ؟",
+              "en": "Chilli?"
+            }
+          ],
+          "prompt": "Khala is cooking and reaches for the chilli. You can't take much spice.",
+          "options": [
+            {
+              "roman": "Zyada mirch, please!",
+              "urdu": "زیادہ مرچ، پلیز!",
+              "en": "More chilli, please!"
+            },
+            {
+              "roman": "Namak, shukriya.",
+              "urdu": "نمک، شکریہ۔",
+              "en": "Salt, thank you."
+            },
+            {
+              "roman": "Kam mirch, please.",
+              "urdu": "کم مرچ، پلیز۔",
+              "en": "Less chilli, please."
+            }
+          ],
+          "answer": 2,
+          "explain": "\"Kam mirch\" = less chilli. Kam and zyada go before the thing."
+        },
+        {
+          "type": "complete",
+          "id": "x-w35-2",
+          "context": [
+            {
+              "speaker": "Khala",
+              "roman": "Chai! Cheeni?",
+              "urdu": "چائے! چینی؟",
+              "en": "Tea! Sugar?"
+            }
+          ],
+          "prompt": "Khala pours your tea and picks up the sugar. You take your tea without sugar.",
+          "options": [
+            {
+              "roman": "Cheeni nahi, shukriya.",
+              "urdu": "چینی نہیں، شکریہ۔",
+              "en": "No sugar, thank you."
+            },
+            {
+              "roman": "Zyada cheeni, please.",
+              "urdu": "زیادہ چینی، پلیز۔",
+              "en": "More sugar, please."
+            },
+            {
+              "roman": "Ji, namak, please.",
+              "urdu": "جی، نمک، پلیز۔",
+              "en": "Yes, salt, please."
+            }
+          ],
+          "answer": 0,
+          "explain": "\"Cheeni nahi\" = no sugar. Pakistani chai is usually sweet, so say it early!"
+        }
+      ]
+    }
+  ],
+  "guide": [
+    {
+      "title": "Breakfast, Pakistani style",
+      "body": "Naashta is breakfast. In most homes it means a hot paratha, an anda (egg) and a cup of chai.",
+      "examples": [
+        "v-naashta",
+        "v-paratha",
+        "v-anda"
+      ]
+    },
+    {
+      "title": "English words at the table",
+      "body": "Chicken and double roti are what everyone says. Chicken is the food on your plate; the bird itself is murghi.",
+      "examples": [
+        "v-chicken",
+        "v-doubleroti"
+      ]
+    },
+    {
+      "title": "Less and more",
+      "body": "Kam (less) and zyada (more) go before the thing, just like English: kam mirch = less chilli, zyada cheeni = more sugar.",
+      "examples": [
+        "v-kam",
+        "v-zyada",
+        "v-mirch"
+      ]
+    },
+    {
+      "title": "Everyday meals",
+      "body": "Daal (lentils) and sabzi (vegetables) are on the table most days. Gosht (meat) usually means mutton or beef.",
+      "examples": [
+        "v-daal",
+        "v-sabzi",
+        "v-gosht"
+      ]
+    }
+  ]
+}

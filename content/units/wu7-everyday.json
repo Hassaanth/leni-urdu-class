@@ -1,0 +1,1029 @@
+{
+  "id": "wu7",
+  "level": 2,
+  "host": "ayesha",
+  "title": "Everyday keywords",
+  "chapter": "Chapter 10 · Everyday keywords",
+  "story": "Ayesha fills in the everyday words you'll hear all day long — time, size, colours, directions and things at home.",
+  "description": "Today, now, morning · numbers to fifty and real prices · big, small, new, old · colours · car, road, left, right · room, door, chair, book.",
+  "lessons": [
+    {
+      "id": "w21",
+      "kind": "words",
+      "title": "Time words",
+      "objective": "Say when something happens.",
+      "phrases": [
+        {
+          "id": "v-aaj",
+          "emoji": "☀️",
+          "roman": "aaj",
+          "urdu": "آج",
+          "accept": [
+            "aj"
+          ],
+          "en": "today",
+          "kind": "word"
+        },
+        {
+          "id": "v-kal",
+          "emoji": "📅",
+          "roman": "kal",
+          "urdu": "کل",
+          "en": "yesterday / tomorrow",
+          "kind": "word",
+          "note": "Kal means BOTH! The rest of the sentence tells you which."
+        },
+        {
+          "id": "v-abhi",
+          "emoji": "⏱️",
+          "roman": "abhi",
+          "urdu": "ابھی",
+          "en": "right now",
+          "kind": "word",
+          "accept": [
+            "abi"
+          ]
+        },
+        {
+          "id": "v-subah",
+          "emoji": "🌅",
+          "roman": "subah",
+          "urdu": "صبح",
+          "en": "morning",
+          "kind": "word",
+          "accept": [
+            "subha",
+            "subeh"
+          ]
+        },
+        {
+          "id": "v-raat",
+          "emoji": "🌙",
+          "roman": "raat",
+          "urdu": "رات",
+          "accept": [
+            "rat"
+          ],
+          "en": "night",
+          "kind": "word"
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w21-1",
+          "context": [
+            {
+              "speaker": "Ayesha",
+              "roman": "Chai?",
+              "urdu": "چائے؟",
+              "en": "Tea?"
+            }
+          ],
+          "prompt": "You have just had a cup. Say \"Not right now, thanks.\"",
+          "options": [
+            {
+              "roman": "Aaj subah.",
+              "urdu": "آج صبح۔",
+              "en": "This morning."
+            },
+            {
+              "roman": "Ji, abhi!",
+              "urdu": "جی، ابھی!",
+              "en": "Yes, right now!"
+            },
+            {
+              "roman": "Abhi nahi, shukriya.",
+              "urdu": "ابھی نہیں، شکریہ۔",
+              "en": "Not right now, thanks."
+            }
+          ],
+          "answer": 2,
+          "explain": "abhi = right now. \"Abhi nahi\" = not right now, a soft no."
+        },
+        {
+          "type": "complete",
+          "id": "x-w21-2",
+          "context": [
+            {
+              "speaker": "Ayesha",
+              "roman": "Bazaar aaj ya kal?",
+              "urdu": "بازار آج یا کل؟",
+              "en": "The market: today or tomorrow?"
+            }
+          ],
+          "prompt": "You're busy today, but free tomorrow morning.",
+          "options": [
+            {
+              "roman": "Aaj raat!",
+              "urdu": "آج رات!",
+              "en": "Tonight!"
+            },
+            {
+              "roman": "Abhi!",
+              "urdu": "ابھی!",
+              "en": "Right now!"
+            },
+            {
+              "roman": "Kal subah!",
+              "urdu": "کل صبح!",
+              "en": "Tomorrow morning!"
+            }
+          ],
+          "answer": 2,
+          "explain": "kal = tomorrow (or yesterday), subah = morning: kal subah = tomorrow morning."
+        }
+      ]
+    },
+    {
+      "id": "w49",
+      "kind": "words",
+      "title": "Eleven to twenty",
+      "objective": "Count past ten and ask \"how many?\".",
+      "tips": [
+        "From eleven up, each number is its own word. Start with the four you will hear most: 11, 12, 15 and 20."
+      ],
+      "phrases": [
+        {
+          "id": "v-gyarah",
+          "emoji": "1️⃣1️⃣",
+          "roman": "gyarah",
+          "urdu": "گیارہ",
+          "en": "eleven",
+          "kind": "word",
+          "accept": [
+            "gyara",
+            "giyarah",
+            "gyaarah",
+            "giyara"
+          ],
+          "note": "Say it: GYAA-rah."
+        },
+        {
+          "id": "v-barah",
+          "emoji": "1️⃣2️⃣",
+          "roman": "barah",
+          "urdu": "بارہ",
+          "en": "twelve",
+          "kind": "word",
+          "accept": [
+            "baarah",
+            "baara"
+          ],
+          "note": "Say it: BAA-rah, with a long aa. Not the same word as bara (big)."
+        },
+        {
+          "id": "v-pandrah",
+          "emoji": "1️⃣5️⃣",
+          "roman": "pandrah",
+          "urdu": "پندرہ",
+          "en": "fifteen",
+          "kind": "word",
+          "accept": [
+            "pandra",
+            "pandara",
+            "pandarah"
+          ]
+        },
+        {
+          "id": "v-bees",
+          "emoji": "2️⃣0️⃣",
+          "roman": "bees",
+          "urdu": "بیس",
+          "en": "twenty",
+          "kind": "word",
+          "accept": [
+            "bis",
+            "beess"
+          ]
+        },
+        {
+          "id": "v-kitne",
+          "emoji": "🔢",
+          "roman": "kitne",
+          "urdu": "کتنے",
+          "en": "how many",
+          "kind": "word",
+          "accept": [
+            "kitnay",
+            "kitna",
+            "kitni"
+          ],
+          "note": "Kitna becomes kitne when you count things or ask a price: \"Kitne aam?\" = how many mangoes? \"Yeh kitne ka hai?\" = how much is this?"
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w49-1",
+          "context": [
+            {
+              "speaker": "Ayesha",
+              "roman": "Kitne aam? Das?",
+              "urdu": "کتنے آم؟ دس؟",
+              "en": "How many mangoes? Ten?"
+            }
+          ],
+          "prompt": "You are buying mangoes for the whole family: a dozen.",
+          "options": [
+            {
+              "roman": "Ji, das aam.",
+              "urdu": "جی، دس آم۔",
+              "en": "Yes, ten mangoes."
+            },
+            {
+              "roman": "Nahi, bees aam.",
+              "urdu": "نہیں، بیس آم۔",
+              "en": "No, twenty mangoes."
+            },
+            {
+              "roman": "Nahi, barah aam.",
+              "urdu": "نہیں، بارہ آم۔",
+              "en": "No, twelve mangoes."
+            }
+          ],
+          "answer": 2,
+          "explain": "barah = 12. \"Kitne aam?\" = how many mangoes?"
+        },
+        {
+          "type": "complete",
+          "id": "x-w49-2",
+          "context": [
+            {
+              "speaker": "Ayesha",
+              "roman": "Yeh kitne ka hai?",
+              "urdu": "یہ کتنے کا ہے؟",
+              "en": "How much is this?"
+            }
+          ],
+          "prompt": "Ayesha holds up a bunch of bananas. The price tag says Rs 20.",
+          "options": [
+            {
+              "roman": "Bees rupay.",
+              "urdu": "بیس روپے۔",
+              "en": "Twenty rupees."
+            },
+            {
+              "roman": "Barah rupay.",
+              "urdu": "بارہ روپے۔",
+              "en": "Twelve rupees."
+            },
+            {
+              "roman": "Pandrah rupay.",
+              "urdu": "پندرہ روپے۔",
+              "en": "Fifteen rupees."
+            }
+          ],
+          "answer": 0,
+          "explain": "bees = 20. \"Yeh kitne ka hai?\" = how much is this? You will use it at every shop."
+        }
+      ]
+    },
+    {
+      "id": "w22",
+      "kind": "words",
+      "title": "Big & small",
+      "objective": "Describe things.",
+      "phrases": [
+        {
+          "id": "v-bara",
+          "emoji": "🐘",
+          "roman": "bara",
+          "urdu": "بڑا",
+          "en": "big",
+          "kind": "word",
+          "note": "The r is a quick flap with the tongue curled back."
+        },
+        {
+          "id": "v-chhota",
+          "emoji": "🐭",
+          "roman": "chhota",
+          "urdu": "چھوٹا",
+          "en": "small",
+          "kind": "word"
+        },
+        {
+          "id": "v-naya",
+          "emoji": "✨",
+          "roman": "naya",
+          "urdu": "نیا",
+          "en": "new",
+          "kind": "word"
+        },
+        {
+          "id": "v-purana",
+          "emoji": "🏚️",
+          "roman": "purana",
+          "urdu": "پرانا",
+          "en": "old (things)",
+          "kind": "word"
+        },
+        {
+          "id": "v-bura",
+          "emoji": "👎",
+          "roman": "bura",
+          "urdu": "برا",
+          "en": "bad",
+          "kind": "word"
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w22-1",
+          "context": [
+            {
+              "speaker": "Ayesha",
+              "roman": "Bara ya chhota?",
+              "urdu": "بڑا یا چھوٹا؟",
+              "en": "The big one or the small one?"
+            }
+          ],
+          "prompt": "Ayesha is buying you a bag at the market. You want the small one.",
+          "options": [
+            {
+              "roman": "Chhota, please.",
+              "urdu": "چھوٹا، پلیز۔",
+              "en": "The small one, please."
+            },
+            {
+              "roman": "Bara, please.",
+              "urdu": "بڑا، پلیز۔",
+              "en": "The big one, please."
+            },
+            {
+              "roman": "Purana, please.",
+              "urdu": "پرانا، پلیز۔",
+              "en": "The old one, please."
+            }
+          ],
+          "answer": 0,
+          "explain": "bara = big, chhota = small."
+        },
+        {
+          "type": "complete",
+          "id": "x-w22-2",
+          "context": [
+            {
+              "speaker": "Ayesha",
+              "roman": "Aap ka ghar naya hai?",
+              "urdu": "آپ کا گھر نیا ہے؟",
+              "en": "Is your house new?"
+            }
+          ],
+          "prompt": "Your house is old, but you love it.",
+          "options": [
+            {
+              "roman": "Ji, naya hai.",
+              "urdu": "جی، نیا ہے۔",
+              "en": "Yes, it's new."
+            },
+            {
+              "roman": "Nahi, purana hai, lekin bohat acha hai.",
+              "urdu": "نہیں، پرانا ہے، لیکن بہت اچھا ہے۔",
+              "en": "No, it's old, but it's really nice."
+            },
+            {
+              "roman": "Nahi, bura hai.",
+              "urdu": "نہیں، برا ہے۔",
+              "en": "No, it's bad."
+            }
+          ],
+          "answer": 1,
+          "explain": "naya = new, purana = old (for things), bura = bad."
+        }
+      ]
+    },
+    {
+      "id": "w50",
+      "kind": "words",
+      "title": "Twenty-five to fifty",
+      "objective": "Count in the numbers prices are made of.",
+      "phrases": [
+        {
+          "id": "v-pachees",
+          "emoji": "2️⃣5️⃣",
+          "roman": "pachees",
+          "urdu": "پچیس",
+          "en": "twenty-five",
+          "kind": "word",
+          "accept": [
+            "pachis",
+            "pachchees",
+            "pacchees"
+          ],
+          "note": "Pachees = 25, pachaas = 50. Listen for the long aa in pachaas."
+        },
+        {
+          "id": "v-tees",
+          "emoji": "3️⃣0️⃣",
+          "roman": "tees",
+          "urdu": "تیس",
+          "en": "thirty",
+          "kind": "word",
+          "accept": [
+            "tis"
+          ]
+        },
+        {
+          "id": "v-chalees",
+          "emoji": "4️⃣0️⃣",
+          "roman": "chalees",
+          "urdu": "چالیس",
+          "en": "forty",
+          "kind": "word",
+          "accept": [
+            "chalis",
+            "chaalees",
+            "chaalis"
+          ]
+        },
+        {
+          "id": "v-pachaas",
+          "emoji": "5️⃣0️⃣",
+          "roman": "pachaas",
+          "urdu": "پچاس",
+          "en": "fifty",
+          "kind": "word",
+          "accept": [
+            "pachas",
+            "pachass"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w50-1",
+          "context": [
+            {
+              "speaker": "Ayesha",
+              "roman": "Kitne rupay? Pachees?",
+              "urdu": "کتنے روپے؟ پچیس؟",
+              "en": "How many rupees? Twenty-five?"
+            }
+          ],
+          "prompt": "Ayesha is paying for two cold drinks and did not hear the price. The shopkeeper said fifty.",
+          "options": [
+            {
+              "roman": "Ji, pachees rupay.",
+              "urdu": "جی، پچیس روپے۔",
+              "en": "Yes, twenty-five rupees."
+            },
+            {
+              "roman": "Nahi, pachaas rupay.",
+              "urdu": "نہیں، پچاس روپے۔",
+              "en": "No, fifty rupees."
+            },
+            {
+              "roman": "Nahi, tees rupay.",
+              "urdu": "نہیں، تیس روپے۔",
+              "en": "No, thirty rupees."
+            }
+          ],
+          "answer": 1,
+          "explain": "pachaas = 50, pachees = 25, tees = 30."
+        },
+        {
+          "type": "complete",
+          "id": "x-w50-2",
+          "context": [
+            {
+              "speaker": "Ayesha",
+              "roman": "Tees aur das?",
+              "urdu": "تیس اور دس؟",
+              "en": "Thirty and ten?"
+            }
+          ],
+          "prompt": "Ayesha is adding up the bill out loud. Give her the answer.",
+          "options": [
+            {
+              "roman": "Chalees!",
+              "urdu": "چالیس!",
+              "en": "Forty!"
+            },
+            {
+              "roman": "Pachees!",
+              "urdu": "پچیس!",
+              "en": "Twenty-five!"
+            },
+            {
+              "roman": "Pachaas!",
+              "urdu": "پچاس!",
+              "en": "Fifty!"
+            }
+          ],
+          "answer": 0,
+          "explain": "tees (30) aur das (10) = chalees (40)."
+        }
+      ]
+    },
+    {
+      "id": "w23",
+      "kind": "words",
+      "title": "Colours",
+      "objective": "Name the colours around you.",
+      "phrases": [
+        {
+          "id": "v-laal",
+          "emoji": "🔴",
+          "roman": "laal",
+          "urdu": "لال",
+          "en": "red",
+          "kind": "word"
+        },
+        {
+          "id": "v-neela",
+          "emoji": "🔵",
+          "roman": "neela",
+          "urdu": "نیلا",
+          "en": "blue",
+          "kind": "word"
+        },
+        {
+          "id": "v-hara",
+          "emoji": "🟢",
+          "roman": "hara",
+          "urdu": "ہرا",
+          "en": "green",
+          "kind": "word",
+          "note": "Green is on Pakistan's flag."
+        },
+        {
+          "id": "v-peela",
+          "emoji": "🟡",
+          "roman": "peela",
+          "urdu": "پیلا",
+          "en": "yellow",
+          "kind": "word"
+        },
+        {
+          "id": "v-safed",
+          "emoji": "⚪",
+          "roman": "safed",
+          "urdu": "سفید",
+          "en": "white",
+          "kind": "word"
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w23-1",
+          "context": [
+            {
+              "speaker": "Ayesha",
+              "roman": "Laal ya neela?",
+              "urdu": "لال یا نیلا؟",
+              "en": "Red or blue?"
+            }
+          ],
+          "prompt": "Ayesha holds up two kurtas. You like the blue one.",
+          "options": [
+            {
+              "roman": "Neela, please.",
+              "urdu": "نیلا، پلیز۔",
+              "en": "The blue one, please."
+            },
+            {
+              "roman": "Laal, please.",
+              "urdu": "لال، پلیز۔",
+              "en": "The red one, please."
+            },
+            {
+              "roman": "Peela, please.",
+              "urdu": "پیلا، پلیز۔",
+              "en": "The yellow one, please."
+            }
+          ],
+          "answer": 0,
+          "explain": "laal = red, neela = blue, peela = yellow."
+        }
+      ]
+    },
+    {
+      "id": "w24",
+      "kind": "words",
+      "title": "Getting around",
+      "objective": "Words for finding your way.",
+      "phrases": [
+        {
+          "id": "v-gaari",
+          "emoji": "🚗",
+          "roman": "gaari",
+          "urdu": "گاڑی",
+          "en": "car",
+          "kind": "word"
+        },
+        {
+          "id": "v-sarak",
+          "emoji": "🛣️",
+          "roman": "sarak",
+          "urdu": "سڑک",
+          "en": "road",
+          "kind": "word"
+        },
+        {
+          "id": "v-seedha",
+          "emoji": "⬆️",
+          "roman": "seedha",
+          "urdu": "سیدھا",
+          "accept": [
+            "sidha",
+            "seedhaa"
+          ],
+          "en": "straight (ahead)",
+          "kind": "word"
+        },
+        {
+          "id": "v-daayen",
+          "emoji": "➡️",
+          "roman": "daayen",
+          "urdu": "دائیں",
+          "en": "right",
+          "kind": "word",
+          "accept": [
+            "dayen",
+            "daein",
+            "dain"
+          ]
+        },
+        {
+          "id": "v-baayen",
+          "emoji": "⬅️",
+          "roman": "baayen",
+          "urdu": "بائیں",
+          "en": "left",
+          "kind": "word",
+          "note": "Many people also just say the English \"left\" and \"right\".",
+          "accept": [
+            "bayen",
+            "baein",
+            "bain"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w24-1",
+          "context": [
+            {
+              "speaker": "Ayesha",
+              "roman": "Daayen ya baayen?",
+              "urdu": "دائیں یا بائیں؟",
+              "en": "Right or left?"
+            }
+          ],
+          "prompt": "Ayesha is driving and you have the map. The turn is on the left.",
+          "options": [
+            {
+              "roman": "Daayen!",
+              "urdu": "دائیں!",
+              "en": "Right!"
+            },
+            {
+              "roman": "Seedha!",
+              "urdu": "سیدھا!",
+              "en": "Straight on!"
+            },
+            {
+              "roman": "Baayen!",
+              "urdu": "بائیں!",
+              "en": "Left!"
+            }
+          ],
+          "answer": 2,
+          "explain": "daayen = right, baayen = left, seedha = straight on."
+        },
+        {
+          "type": "complete",
+          "id": "x-w24-2",
+          "context": [
+            {
+              "speaker": "Ayesha",
+              "roman": "Gaari kahan hai?",
+              "urdu": "گاڑی کہاں ہے؟",
+              "en": "Where's the car?"
+            }
+          ],
+          "prompt": "You parked the red car just over there.",
+          "options": [
+            {
+              "roman": "Kal subah.",
+              "urdu": "کل صبح۔",
+              "en": "Tomorrow morning."
+            },
+            {
+              "roman": "Woh laal gaari.",
+              "urdu": "وہ لال گاڑی۔",
+              "en": "That red car."
+            },
+            {
+              "roman": "Koi baat nahi.",
+              "urdu": "کوئی بات نہیں۔",
+              "en": "No problem."
+            }
+          ],
+          "answer": 1,
+          "explain": "gaari = car. Laal (red) stays the same with every word."
+        }
+      ]
+    },
+    {
+      "id": "w51",
+      "kind": "words",
+      "title": "Prices you will hear",
+      "objective": "Catch the prices shopkeepers really say.",
+      "tips": [
+        "Dedh = one and a half, dhai = two and a half. From three up say saadhe: saadhe teen sau = 350."
+      ],
+      "phrases": [
+        {
+          "id": "v-dedhsau",
+          "emoji": "1️⃣5️⃣0️⃣",
+          "roman": "dedh sau",
+          "urdu": "ڈیڑھ سو",
+          "en": "one hundred and fifty",
+          "kind": "phrase",
+          "accept": [
+            "derh sau",
+            "dedh so",
+            "daidh sau",
+            "dairh sau"
+          ],
+          "note": "Dedh = one and a half, so dedh sau = 150. Nobody says \"ek sau pachaas\"."
+        },
+        {
+          "id": "v-dhaisau",
+          "emoji": "2️⃣5️⃣0️⃣",
+          "roman": "dhai sau",
+          "urdu": "ڈھائی سو",
+          "en": "two hundred and fifty",
+          "kind": "phrase",
+          "accept": [
+            "dhaai sau",
+            "dhai so",
+            "adhai sau",
+            "dhayi sau"
+          ],
+          "note": "Dhai = two and a half, so dhai sau = 250."
+        },
+        {
+          "id": "v-saadheteensau",
+          "emoji": "3️⃣5️⃣0️⃣",
+          "roman": "saadhe teen sau",
+          "urdu": "ساڑھے تین سو",
+          "en": "three hundred and fifty",
+          "kind": "phrase",
+          "accept": [
+            "sadhe teen sau",
+            "saarhe teen sau",
+            "sarhe teen sau",
+            "saadhe tin sau"
+          ],
+          "note": "Saadhe = and a half: saadhe teen = three and a half, saadhe chaar = four and a half."
+        },
+        {
+          "id": "v-paanch-sau",
+          "emoji": "5️⃣0️⃣0️⃣",
+          "roman": "paanch sau",
+          "urdu": "پانچ سو",
+          "en": "five hundred",
+          "kind": "phrase"
+        },
+        {
+          "id": "v-dohazaar",
+          "emoji": "2️⃣0️⃣0️⃣0️⃣",
+          "roman": "do hazaar",
+          "urdu": "دو ہزار",
+          "en": "two thousand",
+          "kind": "phrase",
+          "accept": [
+            "do hazar",
+            "do hazaar rupay"
+          ],
+          "note": "Hazaar = thousand. Ek hazaar = 1,000, das hazaar = 10,000."
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w51-1",
+          "context": [
+            {
+              "speaker": "Ayesha",
+              "roman": "Yeh kitne ka hai?",
+              "urdu": "یہ کتنے کا ہے؟",
+              "en": "How much is this?"
+            }
+          ],
+          "prompt": "The price tag says Rs 150. Tell Ayesha the price.",
+          "options": [
+            {
+              "roman": "Dhai sau rupay.",
+              "urdu": "ڈھائی سو روپے۔",
+              "en": "Two hundred and fifty rupees."
+            },
+            {
+              "roman": "Dedh sau rupay.",
+              "urdu": "ڈیڑھ سو روپے۔",
+              "en": "One hundred and fifty rupees."
+            },
+            {
+              "roman": "Saadhe teen sau rupay.",
+              "urdu": "ساڑھے تین سو روپے۔",
+              "en": "Three hundred and fifty rupees."
+            }
+          ],
+          "answer": 1,
+          "explain": "Dedh = one and a half: dedh sau = 150. Dhai sau = 250, saadhe teen sau = 350."
+        },
+        {
+          "type": "complete",
+          "id": "x-w51-2",
+          "context": [
+            {
+              "speaker": "Ayesha",
+              "roman": "Do hazaar rupay. Theek hai?",
+              "urdu": "دو ہزار روپے۔ ٹھیک ہے؟",
+              "en": "Two thousand rupees. Is that okay?"
+            }
+          ],
+          "prompt": "Ayesha wants to buy a bag. It costs Rs 2,000 and she asks what you think. That is far too much.",
+          "options": [
+            {
+              "roman": "Do hazaar? Bohat sasta hai!",
+              "urdu": "دو ہزار؟ بہت سستا ہے!",
+              "en": "Two thousand? That's very cheap!"
+            },
+            {
+              "roman": "Theek hai, yeh lijiye.",
+              "urdu": "ٹھیک ہے، یہ لیجیے۔",
+              "en": "Okay, here you are."
+            },
+            {
+              "roman": "Do hazaar? Bohat mehenga hai!",
+              "urdu": "دو ہزار؟ بہت مہنگا ہے!",
+              "en": "Two thousand? That's very expensive!"
+            }
+          ],
+          "answer": 2,
+          "explain": "Do hazaar = 2,000. \"Bohat mehenga hai\" = it is very expensive."
+        }
+      ]
+    },
+    {
+      "id": "w25",
+      "kind": "words",
+      "title": "Around the house",
+      "objective": "Things you see at home.",
+      "phrases": [
+        {
+          "id": "v-kamra",
+          "emoji": "🛏️",
+          "roman": "kamra",
+          "urdu": "کمرہ",
+          "en": "room",
+          "kind": "word"
+        },
+        {
+          "id": "v-darwaza",
+          "emoji": "🚪",
+          "roman": "darwaza",
+          "urdu": "دروازہ",
+          "en": "door",
+          "kind": "word"
+        },
+        {
+          "id": "v-kursi",
+          "emoji": "🪑",
+          "roman": "kursi",
+          "urdu": "کرسی",
+          "en": "chair",
+          "kind": "word"
+        },
+        {
+          "id": "v-kitaab",
+          "emoji": "📖",
+          "roman": "kitaab",
+          "urdu": "کتاب",
+          "en": "book",
+          "kind": "word"
+        },
+        {
+          "id": "v-phone",
+          "emoji": "📱",
+          "roman": "phone",
+          "urdu": "فون",
+          "en": "phone",
+          "kind": "word",
+          "note": "Urdu uses lots of English words like phone, bus and TV — easy wins!"
+        }
+      ],
+      "exercises": [
+        {
+          "type": "complete",
+          "id": "x-w25-1",
+          "context": [
+            {
+              "speaker": "Ayesha",
+              "roman": "Yeh kitaab?",
+              "urdu": "یہ کتاب؟",
+              "en": "This book? (Is it yours?)"
+            }
+          ],
+          "prompt": "Ayesha picks up a book from the chair. It is yours.",
+          "options": [
+            {
+              "roman": "Nahi, woh kursi hai.",
+              "urdu": "نہیں، وہ کرسی ہے۔",
+              "en": "No, that's a chair."
+            },
+            {
+              "roman": "Ji, yeh meri kitaab hai. Shukriya!",
+              "urdu": "جی، یہ میری کتاب ہے۔ شکریہ!",
+              "en": "Yes, this is my book. Thanks!"
+            },
+            {
+              "roman": "Ji, yeh mera kamra hai.",
+              "urdu": "جی، یہ میرا کمرہ ہے۔",
+              "en": "Yes, this is my room."
+            }
+          ],
+          "answer": 1,
+          "explain": "Kitaab (book) is a feminine word, so \"my book\" is meri kitaab, like meri behen."
+        },
+        {
+          "type": "complete",
+          "id": "x-w25-2",
+          "context": [
+            {
+              "speaker": "Ayesha",
+              "roman": "Aap ka phone?",
+              "urdu": "آپ کا فون؟",
+              "en": "Your phone?"
+            }
+          ],
+          "prompt": "Ayesha finds a phone on the chair. It is yours.",
+          "options": [
+            {
+              "roman": "Ji, mera phone! Bohat shukriya.",
+              "urdu": "جی، میرا فون! بہت شکریہ۔",
+              "en": "Yes, my phone! Thank you so much."
+            },
+            {
+              "roman": "Nahi, meri kitaab.",
+              "urdu": "نہیں، میری کتاب۔",
+              "en": "No, my book."
+            },
+            {
+              "roman": "Woh darwaza hai.",
+              "urdu": "وہ دروازہ ہے۔",
+              "en": "That's the door."
+            }
+          ],
+          "answer": 0,
+          "explain": "phone is the same in Urdu. \"Mera phone\" = my phone."
+        }
+      ]
+    }
+  ],
+  "guide": [
+    {
+      "title": "Kal — yesterday AND tomorrow",
+      "body": "Kal means both yesterday and tomorrow. The verb shows which one: you'll see this in the sentence lessons.",
+      "examples": [
+        "v-kal",
+        "v-aaj"
+      ]
+    },
+    {
+      "title": "Describing words change a little",
+      "body": "Words ending in -a often change to -i for feminine things: bara → bari, naya → nayi. You'll pick this up by hearing it.",
+      "examples": [
+        "v-bara",
+        "v-naya"
+      ]
+    },
+    {
+      "title": "Directions",
+      "body": "seedha (straight), daayen (right), baayen (left). You'll use them with the question word kahan (where).",
+      "examples": [
+        "v-seedha",
+        "v-daayen",
+        "v-baayen"
+      ]
+    },
+    {
+      "title": "Prices: dedh, dhai, saadhe",
+      "body": "Urdu has its own words for one and a half (dedh) and two and a half (dhai): dedh sau = 150, dhai sau = 250. From three up, say saadhe: saadhe teen sau = 350. To ask a price: \"Yeh kitne ka hai?\"",
+      "examples": [
+        "v-dedhsau",
+        "v-dhaisau",
+        "v-saadheteensau",
+        "v-kitne"
+      ]
+    }
+  ]
+}
