@@ -24,7 +24,7 @@
   color: var(--muted);
 }
 .card.hero .ln-more {
-  color: color-mix(in srgb, var(--primary-ink) 80%, transparent);
+  color: color-mix(in srgb, var(--hero-ink) 80%, transparent);
 }
 
 /* The level's conversation, at the end of each level. */

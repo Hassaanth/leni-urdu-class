@@ -191,7 +191,37 @@
           }
         ]
       },
-      "kind": "build"
+      "kind": "build",
+      "exercises": [
+        {
+          "type": "fill",
+          "id": "x-b5-form-1",
+          "roman": "Mujhe aam bohat pasand ___.",
+          "urdu": "مجھے آم بہت پسند ___۔",
+          "en": "I really like mangoes.",
+          "options": [
+            "hain",
+            "hai",
+            "hoon"
+          ],
+          "answer": 0,
+          "explain": "Mangoes are more than one, so the end is hain. One thing takes hai: Mujhe chai pasand hai. It is never hoon, because the mangoes are doing the pleasing, not you."
+        },
+        {
+          "type": "fill",
+          "id": "x-b5-form-2",
+          "roman": "Aap ___ kya pasand hai?",
+          "urdu": "آپ ___ کیا پسند ہے؟",
+          "en": "What do you like?",
+          "options": [
+            "ka",
+            "ko",
+            "ki"
+          ],
+          "answer": 1,
+          "explain": "Liking works like chahiye: \"to you, what is pleasing?\" So aap ko (to you), not aap ka (your)."
+        }
+      ]
     },
     {
       "id": "b6",
@@ -380,7 +410,43 @@
           }
         ]
       },
-      "kind": "build"
+      "kind": "build",
+      "exercises": [
+        {
+          "type": "fill",
+          "id": "x-b6-form-1",
+          "roman": "Mera ghar ___ hai.",
+          "urdu": "میرا گھر ___ ہے۔",
+          "en": "My house is here.",
+          "options": [
+            "wahan",
+            "kahan",
+            "yahan"
+          ],
+          "answer": 2,
+          "explain": "Yahan = here, wahan = there, kahan = where. The y- word is near you, like yeh (this); the w- word is far, like woh (that).",
+          "phraseIds": [
+            "w-yahan"
+          ]
+        },
+        {
+          "type": "fill",
+          "id": "x-b6-form-2",
+          "roman": "Bazaar kahan ___?",
+          "urdu": "بازار کہاں ___؟",
+          "en": "Where is the market?",
+          "options": [
+            "hai",
+            "hain",
+            "hoon"
+          ],
+          "answer": 0,
+          "explain": "One market, so hai. The question word kahan sits just before it, where the answer will go: Bazaar wahan hai.",
+          "phraseIds": [
+            "w-kahan"
+          ]
+        }
+      ]
     },
     {
       "id": "b7",
@@ -421,16 +487,17 @@
           "id": "w-rehta",
           "roman": "rehta",
           "urdu": "رہتا",
-          "en": "live(s) — man speaking",
+          "en": "live(s) (man / boy)",
           "kind": "word",
-          "note": "A man says Main … rehta hoon; a woman says rehti hoon."
+          "note": "For a man or boy: Mera bhai London mein rehta hai. A man also says it about himself: Main Lahore mein rehta hoon."
         },
         {
           "id": "w-rehti",
           "roman": "rehti",
           "urdu": "رہتی",
-          "en": "live(s) — woman speaking",
-          "kind": "word"
+          "en": "live(s) (woman / girl)",
+          "kind": "word",
+          "note": "For a woman or girl: Meri behen Karachi mein rehti hai. A woman also says it about herself: Main Lahore mein rehti hoon."
         },
         {
           "id": "w-rehte",
@@ -589,7 +656,43 @@
           }
         ]
       },
-      "kind": "build"
+      "kind": "build",
+      "exercises": [
+        {
+          "type": "fill",
+          "id": "x-b7-form-1",
+          "roman": "Main London ___ hoon.",
+          "urdu": "میں لندن ___ ہوں۔",
+          "en": "I'm from London.",
+          "options": [
+            "mein",
+            "se",
+            "ka"
+          ],
+          "answer": 1,
+          "explain": "Se = from, mein = in. Both come AFTER the place: London se = from London, London mein = in London.",
+          "phraseIds": [
+            "w-se"
+          ]
+        },
+        {
+          "type": "fill",
+          "id": "x-b7-form-2",
+          "roman": "Meri behen Karachi mein ___ hai.",
+          "urdu": "میری بہن کراچی میں ___ ہے۔",
+          "en": "My sister lives in Karachi.",
+          "options": [
+            "rehta",
+            "rehte",
+            "rehti"
+          ],
+          "answer": 2,
+          "explain": "A sister is a woman, so rehti. For a brother it is rehta: Mera bhai London mein rehta hai. Rehte goes with aap.",
+          "phraseIds": [
+            "w-rehti"
+          ]
+        }
+      ]
     },
     {
       "id": "b8",
@@ -814,7 +917,40 @@
           }
         ]
       },
-      "kind": "build"
+      "kind": "build",
+      "exercises": [
+        {
+          "type": "fill",
+          "id": "x-b8-form-1",
+          "roman": "Yeh kitne ___ hai?",
+          "urdu": "یہ کتنے ___ ہے؟",
+          "en": "How much is this?",
+          "options": [
+            "ka",
+            "ko",
+            "se"
+          ],
+          "answer": 0,
+          "explain": "Learn it as one block: kitne ka = \"of how much\". Yeh kitne ka hai?",
+          "phraseIds": [
+            "w-kitne"
+          ]
+        },
+        {
+          "type": "fill",
+          "id": "x-b8-form-2",
+          "roman": "Yeh mehenga ___ hai.",
+          "urdu": "یہ مہنگا ___ ہے۔",
+          "en": "This isn't expensive.",
+          "options": [
+            "bohat",
+            "nahi",
+            "bhi"
+          ],
+          "answer": 1,
+          "explain": "Nahi goes just before hai: mehenga nahi hai = is not expensive. Bohat mehenga hai = is very expensive."
+        }
+      ]
     }
   ],
   "level": 3,

@@ -93,6 +93,8 @@ export type AuthoredExercise =
       options: string[];
       answer: number;
       explain: string;
+      /** The words whose form the gap checks (ids of this lesson's phrases): a miss brings them back in review. */
+      phraseIds?: string[];
     }
   | {
       type: 'order';

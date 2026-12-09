@@ -111,7 +111,7 @@
   border-radius: 18px;
   border-bottom-left-radius: 6px;
   background: var(--surface);
-  border: 2px solid var(--border);
+  border: 1.5px solid var(--border);
 }
 .pl-who {
   font-size: 0.75rem;
@@ -139,7 +139,7 @@
   color: var(--primary-ink);
   font: inherit;
   font-weight: 800;
-  box-shadow: 0 3px 0 var(--primary-strong);
+  box-shadow: 0 3px 0 var(--primary-edge);
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -219,7 +219,7 @@
   min-width: 44px;
   padding: 8px 14px;
   border-radius: 12px;
-  border: 2px solid var(--border);
+  border: 1.5px solid var(--border);
   background: var(--surface);
   color: var(--text);
   font: inherit;
@@ -264,8 +264,8 @@
   gap: 2px;
   min-height: 60px;
   padding: 8px 10px;
-  border-radius: 16px;
-  border: 2px solid var(--border);
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
   background: var(--surface);
   color: var(--text);
   font: inherit;
@@ -470,7 +470,7 @@
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
-  box-shadow: var(--shadow);
+  box-shadow: 0 4px 12px rgb(40 10 20 / 8%);
   font-size: 0.9rem;
   font-weight: 600;
   line-height: 1.35;

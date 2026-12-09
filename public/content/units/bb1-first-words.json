@@ -208,7 +208,43 @@
           }
         ]
       },
-      "kind": "build"
+      "kind": "build",
+      "exercises": [
+        {
+          "type": "fill",
+          "id": "x-b1-form-1",
+          "roman": "Main khush ___.",
+          "urdu": "میں خوش ___۔",
+          "en": "I am happy.",
+          "options": [
+            "hai",
+            "hoon",
+            "hain"
+          ],
+          "answer": 1,
+          "explain": "Main always ends with hoon: Main khush hoon. Hai is for he, she or a thing; hain is for aap.",
+          "phraseIds": [
+            "w-hoon"
+          ]
+        },
+        {
+          "type": "fill",
+          "id": "x-b1-form-2",
+          "roman": "Main ___ theek hoon.",
+          "urdu": "میں ___ ٹھیک ہوں۔",
+          "en": "I am fine too.",
+          "options": [
+            "bhi",
+            "bohat",
+            "nahi"
+          ],
+          "answer": 0,
+          "explain": "Bhi = too. It comes straight after the word it belongs to: main bhi = me too.",
+          "phraseIds": [
+            "w-bhi"
+          ]
+        }
+      ]
     },
     {
       "id": "b2",
@@ -436,7 +472,43 @@
           }
         ]
       },
-      "kind": "build"
+      "kind": "build",
+      "exercises": [
+        {
+          "type": "fill",
+          "id": "x-b2-form-1",
+          "roman": "Aap kaise ___?",
+          "urdu": "آپ کیسے ___؟",
+          "en": "How are you?",
+          "options": [
+            "hoon",
+            "hai",
+            "hain"
+          ],
+          "answer": 2,
+          "explain": "Aap always takes hain, even for one person: it is the polite form. Hoon is only for main.",
+          "phraseIds": [
+            "w-hain"
+          ]
+        },
+        {
+          "type": "fill",
+          "id": "x-b2-form-2",
+          "roman": "___ aap khush hain?",
+          "urdu": "___ آپ خوش ہیں؟",
+          "en": "Are you happy?",
+          "options": [
+            "Kaise",
+            "Kya",
+            "Nahi"
+          ],
+          "answer": 1,
+          "explain": "Kya at the start turns a sentence into a yes/no question: Aap khush hain = you are happy; Kya aap khush hain? = are you happy?",
+          "phraseIds": [
+            "w-kya"
+          ]
+        }
+      ]
     },
     {
       "id": "b3",
@@ -656,7 +728,43 @@
           }
         ]
       },
-      "kind": "build"
+      "kind": "build",
+      "exercises": [
+        {
+          "type": "fill",
+          "id": "x-b3-form-1",
+          "roman": "Yeh ___ behen hai.",
+          "urdu": "یہ ___ بہن ہے۔",
+          "en": "This is my sister.",
+          "options": [
+            "mera",
+            "main",
+            "meri"
+          ],
+          "answer": 2,
+          "explain": "Behen is a feminine word, so \"my\" is meri. Mera goes with masculine words: mera bhai, mera ghar.",
+          "phraseIds": [
+            "w-meri"
+          ]
+        },
+        {
+          "type": "fill",
+          "id": "x-b3-form-2",
+          "roman": "Aap ___ naam kya hai?",
+          "urdu": "آپ ___ نام کیا ہے؟",
+          "en": "What is your name?",
+          "options": [
+            "ka",
+            "ki",
+            "ke"
+          ],
+          "answer": 0,
+          "explain": "Naam is a masculine word, so it is aap ka naam. Ki goes before feminine words (aap ki behen), ke before more than one (aap ke bhai).",
+          "phraseIds": [
+            "w-ka"
+          ]
+        }
+      ]
     },
     {
       "id": "b4",
@@ -860,7 +968,43 @@
           }
         ]
       },
-      "kind": "build"
+      "kind": "build",
+      "exercises": [
+        {
+          "type": "fill",
+          "id": "x-b4-form-1",
+          "roman": "___ paani chahiye.",
+          "urdu": "___ پانی چاہیے۔",
+          "en": "I need water.",
+          "options": [
+            "Main",
+            "Mujhe",
+            "Mera"
+          ],
+          "answer": 1,
+          "explain": "With chahiye it is mujhe (to me), never main: \"to me, water is needed\".",
+          "phraseIds": [
+            "w-mujhe"
+          ]
+        },
+        {
+          "type": "fill",
+          "id": "x-b4-form-2",
+          "roman": "Kya aap ___ chai chahiye?",
+          "urdu": "کیا آپ ___ چائے چاہیے؟",
+          "en": "Do you want tea?",
+          "options": [
+            "ka",
+            "hain",
+            "ko"
+          ],
+          "answer": 2,
+          "explain": "Chahiye needs \"to\": mujhe = to me, aap ko = to you. Aap ka means \"your\".",
+          "phraseIds": [
+            "w-ko"
+          ]
+        }
+      ]
     }
   ],
   "level": 3,

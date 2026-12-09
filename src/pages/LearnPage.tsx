@@ -252,7 +252,7 @@ export function LearnPage() {
               </>
             ) : (
               <>
-                <div style={{ fontSize: '1.15rem', fontWeight: 800, margin: '2px 0 12px' }}>You've finished every lesson! 🎉</div>
+                <div style={{ fontSize: '1.15rem', fontWeight: 800, margin: '2px 0 12px' }}>You've finished every lesson!</div>
                 <a className="btn accent block" href={href('/talk')}>
                   Practise conversations
                 </a>
@@ -322,7 +322,7 @@ export function LearnPage() {
                   </h2>
                 </div>
                 <p className="small muted" style={{ marginTop: 0 }}>
-                  🎯 Speaking goal: {lvl.speakingGoal}
+                  <strong>Speaking goal:</strong> {lvl.speakingGoal}
                 </p>
                 {units.map((u) => (
                   <div className="card unit" key={u.id}>
@@ -450,7 +450,7 @@ function ChapterHeader({ unit }: { unit: Unit }) {
           {host.avatar}
         </span>
         <div className="grow">
-          {unit.chapter && <div className="small" style={{ fontWeight: 800, color: 'var(--accent)' }}>{unit.chapter}</div>}
+          {unit.chapter && <div className="small" style={{ fontWeight: 800, color: 'var(--primary-strong)' }}>{unit.chapter}</div>}
           <h3 style={{ margin: 0 }}>{unit.title}</h3>
           <div className="small muted">with {host.name}, {host.role}</div>
         </div>
@@ -461,12 +461,12 @@ function ChapterHeader({ unit }: { unit: Unit }) {
       <div className="row wrap">
         {unit.guide && unit.guide.length > 0 && (
           <a className="btn small" href={href(`/guide/${unit.id}`)}>
-            📖 Guidebook
+            Guidebook
           </a>
         )}
         {(testOffered || test) && (
           <a className="btn small" href={href(`/test/unit/${unit.id}`)}>
-            📝 Unit test{test ? ` · best ${Math.round((test.best ?? test.score) * 100)}%` : ''}
+            Unit test{test ? ` · best ${Math.round((test.best ?? test.score) * 100)}%` : ''}
           </a>
         )}
         {test && (test.best ?? test.score) >= 0.8 && <span className="chip green">Passed</span>}

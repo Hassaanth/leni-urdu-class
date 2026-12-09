@@ -17,7 +17,7 @@ async function render(size, file, { maskable = false, flatten = false } = {}) {
   await page.setViewportSize({ width: size, height: size });
   // Maskable icons need the artwork inside the central safe zone, on a full-bleed background.
   const inner = maskable ? Math.round(size * 0.78) : size;
-  const html = `<html><body style="margin:0;width:${size}px;height:${size}px;display:grid;place-items:center;background:${maskable || flatten ? '#0b7a64' : 'transparent'}">
+  const html = `<html><body style="margin:0;width:${size}px;height:${size}px;display:grid;place-items:center;background:${maskable || flatten ? '#d92d6b' : 'transparent'}">
     <div style="width:${inner}px;height:${inner}px">${svg.replace('<svg ', `<svg width="${inner}" height="${inner}" `)}</div></body></html>`;
   await page.setContent(html);
   const buf = await page.screenshot({ omitBackground: !(maskable || flatten), type: 'png' });

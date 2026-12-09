@@ -267,7 +267,43 @@
           }
         ]
       },
-      "kind": "build"
+      "kind": "build",
+      "exercises": [
+        {
+          "type": "fill",
+          "id": "x-b9-form-1",
+          "roman": "Meri behen Urdu seekh ___ hai.",
+          "urdu": "میری بہن اردو سیکھ ___ ہے۔",
+          "en": "My sister is learning Urdu.",
+          "options": [
+            "raha",
+            "rahe",
+            "rahi"
+          ],
+          "answer": 2,
+          "explain": "A sister is a woman, so rahi. A brother takes raha: Mera bhai kaam kar raha hai. Rahe goes with aap.",
+          "phraseIds": [
+            "w-rahi"
+          ]
+        },
+        {
+          "type": "fill",
+          "id": "x-b9-form-2",
+          "roman": "Mera bhai kaam ___ raha hai.",
+          "urdu": "میرا بھائی کام ___ رہا ہے۔",
+          "en": "My brother is working.",
+          "options": [
+            "kar",
+            "kha",
+            "pee"
+          ],
+          "answer": 0,
+          "explain": "To work is kaam kar (\"do work\"), so \"is working\" is kaam kar raha hai.",
+          "phraseIds": [
+            "w-kar"
+          ]
+        }
+      ]
     },
     {
       "id": "b10",
@@ -491,7 +527,43 @@
           }
         ]
       },
-      "kind": "build"
+      "kind": "build",
+      "exercises": [
+        {
+          "type": "fill",
+          "id": "x-b10-form-1",
+          "roman": "Kya aap meri madad kar ___ hain?",
+          "urdu": "کیا آپ میری مدد کر ___ ہیں؟",
+          "en": "Can you help me?",
+          "options": [
+            "rahe",
+            "sakte",
+            "boliye"
+          ],
+          "answer": 1,
+          "explain": "Sakte = can: kar sakte hain = can do. Kar rahe hain would mean \"are doing\".",
+          "phraseIds": [
+            "w-sakte"
+          ]
+        },
+        {
+          "type": "fill",
+          "id": "x-b10-form-2",
+          "roman": "Mujhe ___ Urdu aati hai.",
+          "urdu": "مجھے ___ اردو آتی ہے۔",
+          "en": "I know a little Urdu.",
+          "options": [
+            "thori",
+            "thora",
+            "dobara"
+          ],
+          "answer": 0,
+          "explain": "Urdu, the language, is a feminine word, so thora becomes thori, just as mera becomes meri.",
+          "phraseIds": [
+            "w-thori"
+          ]
+        }
+      ]
     },
     {
       "id": "b11",
@@ -770,7 +842,43 @@
           }
         ]
       },
-      "kind": "build"
+      "kind": "build",
+      "exercises": [
+        {
+          "type": "fill",
+          "id": "x-b11-form-1",
+          "roman": "Maine chai ___.",
+          "urdu": "میں نے چائے ___۔",
+          "en": "I drank tea.",
+          "options": [
+            "piya",
+            "pi",
+            "khayi"
+          ],
+          "answer": 1,
+          "explain": "With maine the verb matches the THING, not you. Chai is feminine, so pi. Paani is masculine: Maine paani piya.",
+          "phraseIds": [
+            "w-pi"
+          ]
+        },
+        {
+          "type": "fill",
+          "id": "x-b11-form-2",
+          "roman": "___ khaana khaya.",
+          "urdu": "___ کھانا کھایا۔",
+          "en": "I ate.",
+          "options": [
+            "Main",
+            "Mujhe",
+            "Maine"
+          ],
+          "answer": 2,
+          "explain": "Eating, drinking and seeing take maine in the past: Maine khaana khaya. Main stays for going: Main bazaar gaya.",
+          "phraseIds": [
+            "w-maine"
+          ]
+        }
+      ]
     },
     {
       "id": "b13",
@@ -975,7 +1083,43 @@
             "en": "Very good!"
           }
         ]
-      }
+      },
+      "exercises": [
+        {
+          "type": "fill",
+          "id": "x-b13-form-1",
+          "roman": "Chai bohat achi ___.",
+          "urdu": "چائے بہت اچھی ___۔",
+          "en": "The tea was very good.",
+          "options": [
+            "thi",
+            "tha",
+            "the"
+          ],
+          "answer": 0,
+          "explain": "Chai is a feminine word, so \"was\" is thi. Tha is for masculine things: Khaana mazedaar tha.",
+          "phraseIds": [
+            "w-thi"
+          ]
+        },
+        {
+          "type": "fill",
+          "id": "x-b13-form-2",
+          "roman": "Khaana bohat mazedaar ___.",
+          "urdu": "کھانا بہت مزیدار ___۔",
+          "en": "The food was really tasty.",
+          "options": [
+            "hai",
+            "thi",
+            "tha"
+          ],
+          "answer": 2,
+          "explain": "Khaana is a masculine word, so \"was\" is tha. Hai would mean it IS tasty now.",
+          "phraseIds": [
+            "w-tha"
+          ]
+        }
+      ]
     },
     {
       "id": "b12",
@@ -1308,7 +1452,43 @@
           }
         ]
       },
-      "kind": "build"
+      "kind": "build",
+      "exercises": [
+        {
+          "type": "fill",
+          "id": "x-b12-form-1",
+          "roman": "Hum kal ___.",
+          "urdu": "ہم کل ___۔",
+          "en": "We'll meet tomorrow.",
+          "options": [
+            "aaunga",
+            "milenge",
+            "jaunga"
+          ],
+          "answer": 1,
+          "explain": "Hum (we) takes -enge: milenge, jayenge. The -unga ending is only for main: Main kal aaunga.",
+          "phraseIds": [
+            "w-milenge"
+          ]
+        },
+        {
+          "type": "fill",
+          "id": "x-b12-form-2",
+          "roman": "Hum kal bazaar ___.",
+          "urdu": "ہم کل بازار ___۔",
+          "en": "We'll go to the market tomorrow.",
+          "options": [
+            "jayenge",
+            "gaye",
+            "jaunga"
+          ],
+          "answer": 0,
+          "explain": "Kal with a future ending (jayenge) is tomorrow. Kal with the past (gaye) would be yesterday.",
+          "phraseIds": [
+            "w-jayenge"
+          ]
+        }
+      ]
     },
     {
       "id": "b14",
@@ -1454,7 +1634,43 @@
             "en": "No, I don't have a car. I have a motorbike!"
           }
         ]
-      }
+      },
+      "exercises": [
+        {
+          "type": "fill",
+          "id": "x-b14-form-1",
+          "roman": "___ paas gaari hai.",
+          "urdu": "___ پاس گاڑی ہے۔",
+          "en": "I have a car.",
+          "options": [
+            "Mera",
+            "Mujhe",
+            "Mere"
+          ],
+          "answer": 2,
+          "explain": "Before paas, mera becomes mere: mere paas = \"near me\" = I have. Mujhe is for wanting and liking.",
+          "phraseIds": [
+            "w-mere"
+          ]
+        },
+        {
+          "type": "fill",
+          "id": "x-b14-form-2",
+          "roman": "Kya aap ___ paas charger hai?",
+          "urdu": "کیا آپ ___ پاس چارجر ہے؟",
+          "en": "Do you have a charger?",
+          "options": [
+            "ka",
+            "ke",
+            "ko"
+          ],
+          "answer": 1,
+          "explain": "Before paas it is always ke: aap ke paas = you have. Just as mera becomes mere.",
+          "phraseIds": [
+            "w-ke"
+          ]
+        }
+      ]
     },
     {
       "id": "b15",
@@ -1604,7 +1820,43 @@
           }
         ]
       },
-      "roleplayId": "c-level3"
+      "roleplayId": "c-level3",
+      "exercises": [
+        {
+          "type": "fill",
+          "id": "x-b15-form-1",
+          "roman": "Mujhe bazaar ___ hai.",
+          "urdu": "مجھے بازار ___ ہے۔",
+          "en": "I need to go to the market.",
+          "options": [
+            "jaana",
+            "ja",
+            "jaunga"
+          ],
+          "answer": 0,
+          "explain": "\"Need to\" = mujhe + the -na form + hai. Jaana = to go. Jaunga (I will go) belongs with main.",
+          "phraseIds": [
+            "w-jaana"
+          ]
+        },
+        {
+          "type": "fill",
+          "id": "x-b15-form-2",
+          "roman": "Mujhe paani ___ hai.",
+          "urdu": "مجھے پانی ___ ہے۔",
+          "en": "I want to drink water.",
+          "options": [
+            "pee",
+            "peena",
+            "piya"
+          ],
+          "answer": 1,
+          "explain": "After mujhe ... hai use the -na form: peena = to drink, khaana = to eat, jaana = to go.",
+          "phraseIds": [
+            "w-peena"
+          ]
+        }
+      ]
     }
   ],
   "level": 3,

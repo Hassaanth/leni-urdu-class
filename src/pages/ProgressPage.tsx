@@ -345,7 +345,7 @@ function ReportCard() {
             })}
           <div className="row wrap" style={{ marginTop: 8 }}>
             <a className="btn small" href="#/test/placement">
-              📝 {s.tests.placement ? 'Retake' : 'Take'} the placement test
+              {s.tests.placement ? 'Retake' : 'Take'} the placement test
             </a>
           </div>
         </div>

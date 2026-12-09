@@ -479,7 +479,7 @@ export function LessonPage({ id }: { id?: string }) {
         </div>
       )}
       <div className="card">
-        <strong>🎯 Goal</strong>
+        <strong>Goal</strong>
         <p style={{ margin: '4px 0 0' }}>{lesson.objective}</p>
       </div>
       {lesson.tips && lesson.tips.length > 0 && (

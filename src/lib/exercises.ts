@@ -791,7 +791,7 @@ export function authoredExercises(
         out.push({ kind: 'complete', id: ex.id, context: ex.context, prompt: ex.prompt, options: ex.options, answer: ex.answer, explain: ex.explain, phraseIds: [] });
         break;
       case 'fill':
-        out.push({ kind: 'fill', id: ex.id, roman: ex.roman, urdu: ex.urdu, en: ex.en, options: ex.options, answer: ex.answer, explain: ex.explain, phraseIds: [] });
+        out.push({ kind: 'fill', id: ex.id, roman: ex.roman, urdu: ex.urdu, en: ex.en, options: ex.options, answer: ex.answer, explain: ex.explain, phraseIds: ex.phraseIds ?? [] });
         break;
       case 'mcq':
         out.push({ kind: 'mcq', id: ex.id, prompt: ex.prompt, options: ex.options.map((o) => ({ label: o })), answer: ex.answer, explain: ex.explain, phraseIds: [], optionsAreRoman: false });
@@ -1047,6 +1047,10 @@ function situationSitting(lesson: Lesson, course: Course, idx: CourseIndexes, op
 
 /** Sentence lessons stay short: the pattern comes quickly, then the learner builds. */
 export const PATTERN_BUILDS = { steady: 6, relaxed: 5, fast: 6 } as const;
+/** A sentence lesson ends its sentences with at most this many "which form fits?" gap questions. */
+export const PATTERN_FORMS = 2;
+/** With fewer steps than this left for sentences, a sentence lesson keeps one gap question. */
+export const PATTERN_FORMS_ROOM = 6;
 
 /** The sentences that use none of the given (not yet taught) words. */
 function buildsWithout(builds: Phrase[], later: Phrase[]): Phrase[] {
@@ -1219,7 +1223,13 @@ function patternSitting(lesson: Lesson, idx: CourseIndexes, opts: BuildOptions &
     for (const b of examples) seen.add(b.id);
   }
   // 5. Build sentences: as many as fit in one short sitting
-  const tail = lastPart ? (lesson.dialogue ? 1 : 0) + 1 : 0;
+  // "Which form fits?": the lesson's own gap sentences (mera or meri, hai or hain, raha or rahi),
+  // the one place the form the pattern teaches is chosen and marked. They come in the last part,
+  // after the sentences and before the conversation; a crowded part keeps one.
+  let forms = lastPart ? authoredExercises(lesson, rand, { only: ['fill'], max: PATTERN_FORMS }) : [];
+  const ends = lastPart ? (lesson.dialogue ? 1 : 0) + 1 : 0;
+  if (SITTING_CAP - out.length - ends - forms.length < PATTERN_FORMS_ROOM) forms = forms.slice(0, 1);
+  const tail = ends + forms.length;
   const room = SITTING_CAP - out.length - tail;
   const isDone = (b: Phrase) => !!opts.doneBuilds?.has(b.id);
   const pool = part > 1 ? [...usable.filter((b) => !isDone(b)), ...shuffle(usable.filter(isDone), rand)] : [...usable.slice(0, 4), ...shuffle(usable.slice(4), rand)];
@@ -1248,6 +1258,8 @@ function patternSitting(lesson: Lesson, idx: CourseIndexes, opts: BuildOptions &
     // recall the first sentence after a gap
     if (j === 4 && withRecall && chosen[0]) out.push(say(chosen[0], 'recall'));
   });
+  // Choose the form the pattern teaches (a wrong pick is explained, and asked again)
+  out.push(...forms);
   if (lastPart) {
     // 6. Have the conversation
     if (lesson.dialogue) out.push({ kind: 'dialogue', id: nid('dialogue-speak'), mode: 'speak', dialogue: lesson.dialogue });
